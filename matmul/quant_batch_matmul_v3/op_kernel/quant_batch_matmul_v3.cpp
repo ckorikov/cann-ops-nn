@@ -187,7 +187,7 @@ extern "C" __global__ __aicore__ void quant_batch_matmul_v3(GM_ADDR x1, GM_ADDR 
         op.Process();
     }
 
-#if defined(__CCE_AICORE__) && __CCE_AICORE__ == 200
+#if defined(__CCE_AICORE__) && (__CCE_AICORE__ == 200 || __CCE_AICORE__ == 100)
     if (TILING_KEY_IS(100001)) {  // false true
         BmmDequantInitOutput<DTYPE_Y> clearOp;
         clearOp.Init(y, user1, &tilingData, &tPipe);

@@ -123,6 +123,7 @@ public:
             .ExtendCfgInfo("aclnnSupport.value", "support_aclnn");
 
         this->AICore().AddConfig("ascend310p", config_310p);
+        this->AICore().AddConfig("ascend910", config_310p);
 
         OpAICoreConfig config910d;
         config910d.Input("x1")

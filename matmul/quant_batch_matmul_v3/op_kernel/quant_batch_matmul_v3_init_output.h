@@ -28,7 +28,7 @@ public:
         InitTilingData(tilingData);
         // init global buffer
         yGm_.SetGlobalBuffer((__gm__ yType *)y);
-#if defined(__CCE_AICORE__) && __CCE_AICORE__ == 200
+#if defined(__CCE_AICORE__) && (__CCE_AICORE__ == 200 || __CCE_AICORE__ == 100)
         workspaceGm_.SetGlobalBuffer((__gm__ int32_t *)workSpace);
         tPipe->InitBuffer(localBuffer_, tilingData->params.ubSize);
         ClearWorkSpace();
@@ -96,7 +96,7 @@ public:
         SyncAllCores();
     }
 
-#if defined(__CCE_AICORE__) && __CCE_AICORE__ == 200
+#if defined(__CCE_AICORE__) && (__CCE_AICORE__ == 200 || __CCE_AICORE__ == 100)
     __aicore__ inline void ClearWorkSpace()
     {
         LocalTensor<int32_t> tmpUb = localBuffer_.Get<int32_t>();
@@ -147,7 +147,7 @@ public:
 private:
     uint64_t outputSize_;
     GlobalTensor<yType> yGm_;
-#if defined(__CCE_AICORE__) && __CCE_AICORE__ == 200
+#if defined(__CCE_AICORE__) && (__CCE_AICORE__ == 200 || __CCE_AICORE__ == 100)
     GlobalTensor<int32_t> workspaceGm_;
     TBuf<TPosition::VECCALC> localBuffer_;
 #else
