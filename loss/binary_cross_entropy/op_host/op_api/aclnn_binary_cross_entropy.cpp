@@ -80,7 +80,7 @@ static bool CheckDtypeValid(const aclTensor *self,
 }
 
 static bool CheckShapeValid(const aclTensor *self, const aclTensor *target,
-    const aclTensor *weight, const aclTensor *out) {
+    [[maybe_unused]] const aclTensor *weight, [[maybe_unused]] const aclTensor *out) {
   OP_CHECK_SHAPE_NOT_EQUAL(self, target, return false);
   return true;
 }

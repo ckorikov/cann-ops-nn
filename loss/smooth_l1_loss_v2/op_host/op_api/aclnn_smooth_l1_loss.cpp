@@ -107,7 +107,7 @@ static bool CheckShape(const aclTensor* self,const aclTensor* target, int64_t re
   return true;
 }
 
-static aclnnStatus CheckParams(const aclTensor *self, const aclTensor *target, int64_t reduction, float beta,
+static aclnnStatus CheckParams(const aclTensor *self, const aclTensor *target, int64_t reduction, [[maybe_unused]] float beta,
                                aclTensor *result) {
   // 1. 检查参数是否为空指针
   CHECK_RET(CheckNotNullTensor(self, target, result), ACLNN_ERR_PARAM_NULLPTR);

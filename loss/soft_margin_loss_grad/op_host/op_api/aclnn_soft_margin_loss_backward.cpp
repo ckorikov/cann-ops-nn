@@ -90,7 +90,7 @@ static const aclTensor* BroadcastTensor(const aclTensor* self, const op::Shape b
 }
 
 static inline aclnnStatus CheckParams(const aclTensor* gradOutput, const aclTensor* self, const aclTensor* target,
-                                      int64_t reduction, const aclTensor* out) {
+                                      [[maybe_unused]] int64_t reduction, const aclTensor* out) {
   // 1. 检查参数是否为空指针
   CHECK_RET(CheckNotNull4Tensor(gradOutput, self, target, out), ACLNN_ERR_PARAM_NULLPTR);
 

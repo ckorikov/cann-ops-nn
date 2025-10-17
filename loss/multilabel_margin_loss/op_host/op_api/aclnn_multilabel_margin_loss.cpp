@@ -84,7 +84,7 @@ static bool CheckShape(const aclTensor* self, const aclTensor* target, const acl
   if (selfDimNum <= 1) {
     size_t dim = selfDimNum == 0 ? 1 : self->GetViewShape().GetDim(0);
     OP_CHECK(
-      target->GetViewShape().GetDimNum() <= 1 && target->GetViewShape().GetShapeSize() == dim,
+      target->GetViewShape().GetDimNum() <= 1 && target->GetViewShape().GetShapeSize() == (int64_t) dim,
       OP_LOGE(ACLNN_ERR_PARAM_INVALID, "inconsistent target size: %s for self of size: %s",
               op::ToString(target->GetViewShape()).GetString(),
               op::ToString(self->GetViewShape()).GetString()),
@@ -93,8 +93,8 @@ static bool CheckShape(const aclTensor* self, const aclTensor* target, const acl
     size_t nFrame = self->GetViewShape().GetDim(0);
     size_t dim = self->GetViewShape().GetDim(1);
     OP_CHECK(
-      target->GetViewShape().GetDimNum() == 2 && target->GetViewShape().GetDim(0) == nFrame &&
-      target->GetViewShape().GetDim(1) == dim,
+      target->GetViewShape().GetDimNum() == 2 && target->GetViewShape().GetDim(0) == (int64_t) nFrame &&
+      target->GetViewShape().GetDim(1) == (int64_t) dim,
       OP_LOGE(ACLNN_ERR_PARAM_INVALID, "inconsistent target size: %s for self of size: %s",
               op::ToString(target->GetViewShape()).GetString(),
               op::ToString(self->GetViewShape()).GetString()),

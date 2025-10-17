@@ -170,7 +170,7 @@ static bool CheckShape(
 }
 
 static aclnnStatus CheckParams(
-    const aclTensor* self, const aclTensor* target, const aclTensor* weight, int64_t reduction, int64_t ignoreIndex,
+    const aclTensor* self, const aclTensor* target, const aclTensor* weight, int64_t reduction, [[maybe_unused]] int64_t ignoreIndex,
     const aclTensor* out, const aclTensor* totalWeightOut)
 {
     // 1. 检查参数是否为空指针

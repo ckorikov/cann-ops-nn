@@ -99,7 +99,7 @@ static bool CheckReduction(int64_t reduction, const aclTensor* out) {
 }
 
 static bool CheckShape(const aclTensor* self, const aclTensor* target, const aclTensor* weight,
-                       const aclTensor* posWeight, const aclTensor* out) {
+                       const aclTensor* posWeight, [[maybe_unused]] const aclTensor* out) {
   // 所有算子的维度都不能超过8
   OP_CHECK_MAX_DIM(self, MAX_SUPPORT_DIMS_NUMS, return false);
   OP_CHECK_MAX_DIM(target, MAX_SUPPORT_DIMS_NUMS, return false);
@@ -214,7 +214,7 @@ static aclnnStatus HandleMeanAndSumReductionOut(int64_t reduction, const aclTens
 
 static aclnnStatus BinaryCrossEntropyWithLogitsStub(const aclTensor* self, const aclTensor* target,
                                                     const aclTensor* weight, const aclTensor* posWeight,
-                                                    int64_t reduction, aclTensor* out, uint64_t* workspaceSize,
+                                                    int64_t reduction, aclTensor* out, [[maybe_unused]] uint64_t* workspaceSize,
                                                     aclOpExecutor* executor) {
   // 连续性转换
   auto selfContiguous = l0op::Contiguous(self, executor);

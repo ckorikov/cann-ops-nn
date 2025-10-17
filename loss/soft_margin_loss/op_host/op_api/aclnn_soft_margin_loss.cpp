@@ -46,7 +46,7 @@ static const std::initializer_list<op::DataType> ASCEND910B_DTYPE_SUPPORT_LIST =
     op::DataType::DT_FLOAT, op::DataType::DT_FLOAT16, op::DataType::DT_BF16
 };
 
-static bool CheckDtypeValid(const aclTensor* self, const aclTensor* target, const aclTensor* out, int64_t reduction) {
+static bool CheckDtypeValid(const aclTensor* self, const aclTensor* target, const aclTensor* out, [[maybe_unused]] int64_t reduction) {
   const std::initializer_list<op::DataType> currentDtypeSupportList = GetDtypeSupportListV1(ASCEND910B_DTYPE_SUPPORT_LIST, ASCEND910_DTYPE_SUPPORT_LIST);
   OP_CHECK_DTYPE_NOT_SUPPORT(self, currentDtypeSupportList, return false);
   OP_CHECK_DTYPE_NOT_SUPPORT(target, currentDtypeSupportList, return false);

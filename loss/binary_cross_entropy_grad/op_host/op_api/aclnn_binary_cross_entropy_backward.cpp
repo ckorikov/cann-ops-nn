@@ -119,7 +119,7 @@ static bool CheckDtypeValid(const aclTensor *gradOutput, const aclTensor *self,
   return true;
 }
 
-static bool CheckFormat(const aclTensor *gradOutput, const aclTensor *self,
+static bool CheckFormat([[maybe_unused]] const aclTensor *gradOutput, const aclTensor *self,
     const aclTensor *target, const aclTensor *weightOptional) {
   // self、target的数据格式必须相同
   if (self->GetStorageFormat() != target->GetStorageFormat()) {

@@ -167,7 +167,7 @@ static bool CheckShape(
 
 static aclnnStatus CheckParams(
     const aclTensor* gradOutput, const aclTensor* self, const aclTensor* target, const aclTensor* weight,
-    int64_t reduction, int64_t ignoreIndex, const aclTensor* totalWeight, aclTensor* out)
+    [[maybe_unused]] int64_t reduction, int64_t ignoreIndex, const aclTensor* totalWeight, aclTensor* out)
 {
     // 1. 检查参数是否为空指针
     CHECK_RET(CheckNotNull(gradOutput, self, target, weight, totalWeight, out), ACLNN_ERR_PARAM_NULLPTR);
