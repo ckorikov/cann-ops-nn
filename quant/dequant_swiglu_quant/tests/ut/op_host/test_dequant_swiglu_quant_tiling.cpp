@@ -128,8 +128,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_000)
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -217,8 +217,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_000_x_dtype_bf16)
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -306,8 +306,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_000_x_dtype_bf16_gr
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -392,8 +392,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_spe_000)
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -480,8 +480,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_x_dtype
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -565,8 +565,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_group_d
                     .NodeInputTd(6, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -651,8 +651,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_x_shape
                     .NodeInputTd(6, ge::DT_INT32, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -737,8 +737,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_bias)
                     .NodeInputTd(6, ge::DT_INT32, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -823,8 +823,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_weight_
                     .NodeInputTd(6, ge::DT_INT32, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -909,8 +909,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_activat
                     .NodeInputTd(6, ge::DT_INT32, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -995,8 +995,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_not_support_quant_s
                     .NodeInputTd(6, ge::DT_INT32, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -1084,15 +1084,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1185,15 +1185,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1286,15 +1286,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1387,15 +1387,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1488,15 +1488,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1589,15 +1589,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1690,15 +1690,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1791,15 +1791,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1892,15 +1892,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -1993,15 +1993,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2094,15 +2094,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2195,15 +2195,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2296,15 +2296,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2393,15 +2393,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_x_dtype_int32_bias_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2490,15 +2490,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_swiglumode_illegal)
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(5)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(5)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2588,15 +2588,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_bias_speGroupType_t
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(0)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(0)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2684,15 +2684,15 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_swiglumode_1_speGro
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)},
-                                {"swiglu_mode", ge::AnyValue::CreateFrom<int64_t>(1)},
-                                {"clamp_limit", ge::AnyValue::CreateFrom<float>(7.0)},
-                                {"glu_alpha", ge::AnyValue::CreateFrom<float>(1.702)},
-                                {"glu_bias", ge::AnyValue::CreateFrom<float>(1.0)},
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)},
+                                {"swiglu_mode", Ops::NN::AnyValue::CreateFrom<int64_t>(1)},
+                                {"clamp_limit", Ops::NN::AnyValue::CreateFrom<float>(7.0)},
+                                {"glu_alpha", Ops::NN::AnyValue::CreateFrom<float>(1.702)},
+                                {"glu_bias", Ops::NN::AnyValue::CreateFrom<float>(1.0)},
                                 })
                     .TilingData(param.get())
                     .Workspace(ws_size)
@@ -2782,8 +2782,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_x_dtype_fail)
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -2872,8 +2872,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_x_shape_fail_0)
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -2962,8 +2962,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_x_shape_fail_1)
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3052,8 +3052,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_x_shape_fail_2)
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3141,8 +3141,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_w_scale_no_exis
                       .NodeInputTd(3, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3231,8 +3231,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_w_scale_shape_f
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3321,8 +3321,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_w_scale_shape_f
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3409,8 +3409,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_w_scale_shape_f
                       .NodeInputTd(3, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3499,8 +3499,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_w_scale_fail_3)
                       .NodeInputTd(4, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3590,11 +3590,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_1111_nlast_dim)
                       .NodeInputTd(4, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(2)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(0)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(0)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3685,11 +3685,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_101110_error)
                       .NodeInputTd(5, ge::DT_INT32, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(2)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(0)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(0)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3780,11 +3780,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_activate_scale_
                       .NodeInputTd(5, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(true)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(2)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(true)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3875,11 +3875,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_bias_type_fail)
                       .NodeInputTd(5, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(2)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -3970,11 +3970,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_quant_scale_typ
                       .NodeInputTd(5, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(2)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -4065,11 +4065,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_dst_type_error)
                       .NodeInputTd(5, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(20)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rint")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-1)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(20)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rint")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-1)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -4160,11 +4160,11 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_v35_round_mode_erro
                       .NodeInputTd(5, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")},
-                                {"dst_type", ge::AnyValue::CreateFrom<int64_t>(2)},
-                                {"round_mode", ge::AnyValue::CreateFrom<string>("rinttt")},
-                                {"activate_dim", ge::AnyValue::CreateFrom<int64_t>(-2)}})
+                      .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")},
+                                {"dst_type", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
+                                {"round_mode", Ops::NN::AnyValue::CreateFrom<string>("rinttt")},
+                                {"activate_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(-2)}})
                       .TilingData(param.get())
                       .Workspace(ws_size)
                       .Build();
@@ -4252,8 +4252,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement2_activa
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("dynamic")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("dynamic")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4347,8 +4347,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_quant_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4441,8 +4441,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_quant_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4535,8 +4535,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_quant_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4626,8 +4626,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_quant_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4717,8 +4717,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_qs_qo_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4808,8 +4808,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_qo_nul
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
@@ -4899,8 +4899,8 @@ TEST_F(DequantSwigluQuantTiling, dequant_swiglu_quant_tiling_requirement3_qo_qs_
                     .NodeInputTd(6, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(0, ge::DT_INT8, ge::FORMAT_ND, ge::FORMAT_ND)
                     .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                    .NodeAttrs({{"activate_left", ge::AnyValue::CreateFrom<bool>(false)},
-                                {"quant_mode", ge::AnyValue::CreateFrom<string>("static")}})
+                    .NodeAttrs({{"activate_left", Ops::NN::AnyValue::CreateFrom<bool>(false)},
+                                {"quant_mode", Ops::NN::AnyValue::CreateFrom<string>("static")}})
                     .TilingData(param.get())
                     .Workspace(ws_size)
                     .Build();
