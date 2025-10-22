@@ -30,33 +30,46 @@ using namespace AscendC;
 extern "C" __global__ __aicore__ void add_rms_norm(
     GM_ADDR x1, GM_ADDR x2, GM_ADDR gamma, GM_ADDR y, GM_ADDR rstd, GM_ADDR x, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(10);
+    TILING_KEY_IS(20);
+    TILING_KEY_IS(30);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(21);
+    TILING_KEY_IS(31);
+    TILING_KEY_IS(12);
+    TILING_KEY_IS(22);
+    TILING_KEY_IS(32);
+    TILING_KEY_IS(13);
+    TILING_KEY_IS(23);
+    TILING_KEY_IS(33);
+    TILING_KEY_IS(14);
     TPipe pipe;
     GET_TILING_DATA(tilingData, tiling);
-    if constexpr(TILING_KEY_IS(10)) {
+    #if TILING_KEY_VAR == 10
         GENERAL_OP_IMPL(KernelAddRmsNorm, half);
-    } else if constexpr(TILING_KEY_IS(20)) {
+    #elif TILING_KEY_VAR == 20
         GENERAL_OP_IMPL(KernelAddRmsNorm, float);
-    } else if constexpr(TILING_KEY_IS(30)) {
+    #elif TILING_KEY_VAR == 30
         GENERAL_OP_IMPL(KernelAddRmsNorm, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         GENERAL_OP_IMPL(KernelAddRmsNormSplitD, half);
-    } else if constexpr(TILING_KEY_IS(21)) {
+    #elif TILING_KEY_VAR == 21
         GENERAL_OP_IMPL(KernelAddRmsNormSplitD, float);
-    } else if constexpr(TILING_KEY_IS(31)) {
+    #elif TILING_KEY_VAR == 31
         GENERAL_OP_IMPL(KernelAddRmsNormSplitD, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         GENERAL_OP_IMPL(KernelAddRmsNormMergeN, half);
-    } else if constexpr(TILING_KEY_IS(22)) {
+    #elif TILING_KEY_VAR == 22
         GENERAL_OP_IMPL(KernelAddRmsNormMergeN, float);
-    } else if constexpr(TILING_KEY_IS(32)) {
+    #elif TILING_KEY_VAR == 32
         GENERAL_OP_IMPL(KernelAddRmsNormMergeN, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(13)) {
+    #elif TILING_KEY_VAR == 13
         GENERAL_OP_IMPL(KernelAddRmsNormSingleN, half);
-    } else if constexpr(TILING_KEY_IS(23)) {
+    #elif TILING_KEY_VAR == 23
         GENERAL_OP_IMPL(KernelAddRmsNormSingleN, float);
-    } else if constexpr(TILING_KEY_IS(33)) {
+    #elif TILING_KEY_VAR == 33
         GENERAL_OP_IMPL(KernelAddRmsNormSingleN, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(14)) {
+    #elif TILING_KEY_VAR == 14
         GENERAL_OP_IMPL(KernelAddRmsNormMultiN, half);
-    }
+    #endif
 }

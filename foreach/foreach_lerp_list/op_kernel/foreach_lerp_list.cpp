@@ -42,6 +42,6 @@ extern "C" __global__ __aicore__ void foreach_lerp_list(
         ForeachLerpListND<bfloat16_t> op;
         op.Init(x1, x2, weight, y, userWS, &tilingData);
         op.Process();
-    #endif
 #endif
+    #endif
 }

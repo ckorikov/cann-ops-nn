@@ -50,6 +50,6 @@ extern "C" __global__ __aicore__ void foreach_mul_list(
         ForeachNoScalarBinary<bfloat16_t, float, Mul> op;
         op.Init(inputs_1, inputs_2, outputs, userWS, &tilingData);
         op.Process();
-    #endif
 #endif
+    #endif
 }

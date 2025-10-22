@@ -21,24 +21,27 @@ extern "C" __global__ __aicore__ void cross_entropy_loss(
     GM_ADDR input, GM_ADDR target, GM_ADDR weight, GM_ADDR loss, GM_ADDR log_prob, GM_ADDR zloss, GM_ADDR lse_for_zloss,
     GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(3);
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIV_1_0);
     GET_TILING_DATA(tilingData, tiling);
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         CrossEntropyLoss<bfloat16_t> crossEntropyLossOp;
         crossEntropyLossOp.Init(input, target, weight, loss, log_prob, zloss, lse_for_zloss, usrWorkspace, tilingData);
         crossEntropyLossOp.Process();
-    }
+    #endif
 
-    if constexpr(TILING_KEY_IS(2)) {
+    #if TILING_KEY_VAR == 2
         CrossEntropyLoss<half> crossEntropyLossOp;
         crossEntropyLossOp.Init(input, target, weight, loss, log_prob, zloss, lse_for_zloss, usrWorkspace, tilingData);
         crossEntropyLossOp.Process();
-    }
+    #endif
 
-    if constexpr(TILING_KEY_IS(3)) {
+    #if TILING_KEY_VAR == 3
         CrossEntropyLoss<float> crossEntropyLossOp;
         crossEntropyLossOp.Init(input, target, weight, loss, log_prob, zloss, lse_for_zloss, usrWorkspace, tilingData);
         crossEntropyLossOp.ProcessFp32();
-    }
+    #endif
 }

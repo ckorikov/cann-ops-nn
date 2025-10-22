@@ -18,31 +18,37 @@ using namespace AscendC;
 extern "C" __global__ __aicore__ void repeat_interleave_grad(
     GM_ADDR input_grad, GM_ADDR repeats, GM_ADDR output_grad, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(10);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(12);
     GET_TILING_DATA(tiling_data_in, tiling);
     const RepeatInterleaveGradTilingData* __restrict tiling_data = &tiling_data_in;
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         KernelRepeatInterleaveGrad<half, int32_t> op;
         op.Init(input_grad, repeats, output_grad, workspace, tiling_data);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         KernelRepeatInterleaveGrad<bfloat16_t, int32_t> op;
         op.Init(input_grad, repeats, output_grad, workspace, tiling_data);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         KernelRepeatInterleaveGrad<float, int32_t> op;
         op.Init(input_grad, repeats, output_grad, workspace, tiling_data);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(10)) {
+    #elif TILING_KEY_VAR == 10
         KernelRepeatInterleaveGrad<half, int64_t> op;
         op.Init(input_grad, repeats, output_grad, workspace, tiling_data);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         KernelRepeatInterleaveGrad<bfloat16_t, int64_t> op;
         op.Init(input_grad, repeats, output_grad, workspace, tiling_data);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         KernelRepeatInterleaveGrad<float, int64_t> op;
         op.Init(input_grad, repeats, output_grad, workspace, tiling_data);
         op.Process();
-    }
+    #endif
 }

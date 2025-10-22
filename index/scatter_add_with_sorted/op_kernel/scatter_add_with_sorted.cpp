@@ -40,33 +40,45 @@
 extern "C" __global__ __aicore__ void scatter_add_with_sorted(
     GM_ADDR var, GM_ADDR value, GM_ADDR sorted_index, GM_ADDR pos, GM_ADDR output, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(3);
+    TILING_KEY_IS(4);
+    TILING_KEY_IS(5);
+    TILING_KEY_IS(6);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(12);
+    TILING_KEY_IS(13);
+    TILING_KEY_IS(14);
+    TILING_KEY_IS(15);
+    TILING_KEY_IS(16);
     GET_TILING_DATA(tiling_data, tiling);
     const ScatterAddWithSortedTilingData* __restrict tilingDevice = &tiling_data;
     TPipe pipe;
 
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         CALL_OP_IMPL_SCATTER(float);
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         CALL_OP_IMPL_SCATTER(half);
-    } else if constexpr(TILING_KEY_IS(3)) {
+    #elif TILING_KEY_VAR == 3
         CALL_OP_IMPL_SCATTER(int);
-    } else if constexpr(TILING_KEY_IS(4)) {
+    #elif TILING_KEY_VAR == 4
         CALL_OP_IMPL_SCATTER(uint8_t);
-    } else if constexpr(TILING_KEY_IS(5)) {
+    #elif TILING_KEY_VAR == 5
         CALL_OP_IMPL_SCATTER(int8_t);
-    } else if constexpr(TILING_KEY_IS(6)) {
+    #elif TILING_KEY_VAR == 6
         CALL_OP_IMPL_SCATTER(bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         CALL_OP_IMPL_FLOAT(float);
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         CALL_OP_IMPL_FLOAT(half);
-    } else if constexpr(TILING_KEY_IS(13)) {
+    #elif TILING_KEY_VAR == 13
         CALL_OP_IMPL_INT(int);
-    } else if constexpr(TILING_KEY_IS(14)) {
+    #elif TILING_KEY_VAR == 14
         CALL_OP_IMPL_INT(uint8_t);
-    } else if constexpr(TILING_KEY_IS(15)) {
+    #elif TILING_KEY_VAR == 15
         CALL_OP_IMPL_INT(int8_t);
-    } else if constexpr(TILING_KEY_IS(16)) {
+    #elif TILING_KEY_VAR == 16
         CALL_OP_IMPL_FLOAT(bfloat16_t);
-    }
+    #endif
 }

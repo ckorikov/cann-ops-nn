@@ -40,32 +40,42 @@ using namespace RmsNorm;
 extern "C" __global__ __aicore__ void rms_norm(
     GM_ADDR x, GM_ADDR gamma, GM_ADDR y, GM_ADDR rstd, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(RMSNORM_TILING_NORMAL);
+    TILING_KEY_IS(RMSNORM_TILING_SPILT_D);
+    TILING_KEY_IS(RMSNORM_TILING_MERGE_N);
+    TILING_KEY_IS(RMSNORM_TILING_SINGLE_ROW);
+    TILING_KEY_IS(1110);
+    TILING_KEY_IS(1120);
+    TILING_KEY_IS(1130);
+    TILING_KEY_IS(1010);
+    TILING_KEY_IS(1020);
+    TILING_KEY_IS(1030);
     GET_TILING_DATA(tilingData, tiling);
 #if defined(__CCE_AICORE__) && __CCE_AICORE__ != 310
-    if constexpr(TILING_KEY_IS(RMSNORM_TILING_NORMAL)) {
+    #if TILING_KEY_VAR == RMSNORM_TILING_NORMAL
         GENERAL_OP_IMPL(KernelRmsNorm, DTYPE_X, DTYPE_GAMMA);
-    } else if constexpr(TILING_KEY_IS(RMSNORM_TILING_SPILT_D)) {
+    #elif TILING_KEY_VAR == RMSNORM_TILING_SPILT_D
         GENERAL_OP_IMPL(KernelRmsNormSplitD, DTYPE_X, DTYPE_GAMMA);
 #if defined(__CCE_AICORE__) && __CCE_AICORE__ != 100
-    } else if constexpr(TILING_KEY_IS(RMSNORM_TILING_MERGE_N)) {
+    #elif TILING_KEY_VAR == RMSNORM_TILING_MERGE_N
         GENERAL_OP_IMPL(KernelRmsNormMergeN, DTYPE_X, DTYPE_GAMMA);
-    } else if constexpr(TILING_KEY_IS(RMSNORM_TILING_SINGLE_ROW)) {
+    #elif TILING_KEY_VAR == RMSNORM_TILING_SINGLE_ROW
         GENERAL_OP_IMPL(KernelRmsNormSingleRow, DTYPE_X, DTYPE_GAMMA);
 #endif
 #if !(defined(__NPU_ARCH__) && __NPU_ARCH__ == 3003)
-    } else if constexpr(TILING_KEY_IS(1110)) {
+    #elif TILING_KEY_VAR == 1110
         GENERAL_OP_IMPL(KernelRmsNormWholeReduceSum, half, true);
-    } else if constexpr(TILING_KEY_IS(1120)) {
+    #elif TILING_KEY_VAR == 1120
         GENERAL_OP_IMPL(KernelRmsNormWholeReduceSum, float, true);
-    } else if constexpr(TILING_KEY_IS(1130)) {
+    #elif TILING_KEY_VAR == 1130
         GENERAL_OP_IMPL(KernelRmsNormWholeReduceSum, bfloat16_t, true);
-    } else if constexpr(TILING_KEY_IS(1010)) {
+    #elif TILING_KEY_VAR == 1010
         GENERAL_OP_IMPL(KernelRmsNormWholeReduceSum, half, false);
-    } else if constexpr(TILING_KEY_IS(1020)) {
+    #elif TILING_KEY_VAR == 1020
         GENERAL_OP_IMPL(KernelRmsNormWholeReduceSum, float, false);
-    } else if constexpr(TILING_KEY_IS(1030)) {
+    #elif TILING_KEY_VAR == 1030
         GENERAL_OP_IMPL(KernelRmsNormWholeReduceSum, bfloat16_t, false);
 #endif
-    }
+    #endif
 #endif
 }

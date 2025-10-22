@@ -19,6 +19,18 @@ using namespace ForeachCopy;
 
 extern "C" __global__ __aicore__ void foreach_copy(GM_ADDR x, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(3);
+    TILING_KEY_IS(4);
+    TILING_KEY_IS(5);
+    TILING_KEY_IS(6);
+    TILING_KEY_IS(7);
+    TILING_KEY_IS(8);
+    TILING_KEY_IS(9);
+    TILING_KEY_IS(10);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(12);
     GET_TILING_DATA(tilingData, tiling);
 
     // foreach(vector) not need workspace
@@ -28,41 +40,41 @@ extern "C" __global__ __aicore__ void foreach_copy(GM_ADDR x, GM_ADDR y, GM_ADDR
     op.Init(x, y, userWS, &tilingData); \
     op.Process()
 
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         ForeachCopyND<half> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         ForeachCopyND<float> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3)) {
+    #elif TILING_KEY_VAR == 3
         ForeachCopyND<int> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(4)) {
+    #elif TILING_KEY_VAR == 4
         ForeachCopyND<bfloat16_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(5)) {
+    #elif TILING_KEY_VAR == 5
         ForeachCopyND<int16_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(6)) {
+    #elif TILING_KEY_VAR == 6
         ForeachCopyND<uint16_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(7)) {
+    #elif TILING_KEY_VAR == 7
         ForeachCopyND<int8_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(8)) {
+    #elif TILING_KEY_VAR == 8
         ForeachCopyND<uint8_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(9)) {
+    #elif TILING_KEY_VAR == 9
         ForeachCopyND<uint32_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(10)) {
+    #elif TILING_KEY_VAR == 10
         ForeachCopyND<uint64_t> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         ForeachCopyND<double> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         ForeachCopyND<bool> op;
         INIT_AND_PROCESS;
-    }
+    #endif
 }

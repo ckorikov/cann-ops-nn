@@ -18,18 +18,20 @@
 #include "inplace_scatter_add_small_tail.h"
 
 extern "C" __global__ __aicore__ void inplace_scatter_add(GM_ADDR var, GM_ADDR indices, GM_ADDR updates, GM_ADDR var_ref, GM_ADDR workspace, GM_ADDR tiling) {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
     GET_TILING_DATA(tiling_data, tiling);
     AscendC::TPipe tpipe;
 
 #if (defined(DTYPE_VAR) && defined(DTYPE_INDICES))
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         InplaceScatterAddNS::SmallTailOp<DTYPE_VAR, DTYPE_INDICES> op;
         op.Init(var, indices, updates, &tiling_data, &tpipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         InplaceScatterAddNS::BigTailOp<DTYPE_VAR, DTYPE_INDICES> op;
         op.Init(var, indices, updates, &tiling_data, &tpipe);
         op.Process();
-    }
+    #endif
 #endif
 }

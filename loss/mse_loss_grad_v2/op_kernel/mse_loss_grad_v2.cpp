@@ -24,6 +24,9 @@ using namespace AscendC;
 extern "C" __global__ __aicore__ void mse_loss_grad_v2(
     GM_ADDR predict, GM_ADDR label, GM_ADDR dout, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(3);
     GET_TILING_DATA(tiling_data, tiling);
 #define INIT_AND_PROCESS                                                                        \
     op.Init(                                                                                    \
@@ -32,23 +35,23 @@ extern "C" __global__ __aicore__ void mse_loss_grad_v2(
     op.Process()
 
 #if __CCE_AICORE__ == 200
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         KernelMseLossGrad310P<float> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         KernelMseLossGrad310P<half> op;
         INIT_AND_PROCESS;
-    }
+    #endif
 #else
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         KernelMseLossGrad910<float> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         KernelMseLossGrad910<half> op;
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3)) {
+    #elif TILING_KEY_VAR == 3
         KernelMseLossGrad910<bfloat16_t> op;
         INIT_AND_PROCESS;
-    }
+    #endif
 #endif
 }

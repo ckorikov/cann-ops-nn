@@ -1699,9 +1699,21 @@ extern "C" __global__ __aicore__ void deep_norm(
     GM_ADDR x, GM_ADDR gx, GM_ADDR beta, GM_ADDR gamma, GM_ADDR mean, GM_ADDR rstd, GM_ADDR y, GM_ADDR workspace,
     GM_ADDR tiling)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(4);
+    TILING_KEY_IS(5);
+    TILING_KEY_IS(6);
+    TILING_KEY_IS(12);
+    TILING_KEY_IS(13);
+    TILING_KEY_IS(14);
+    TILING_KEY_IS(16);
+    TILING_KEY_IS(17);
+    TILING_KEY_IS(18);
     GET_TILING_DATA(tiling_data, tiling);
 
-    if constexpr(TILING_KEY_IS(0)) { // bf16 && D <= 4096
+    #if TILING_KEY_VAR == 0 // bf16 && D <= 4096
         KernelDeepNorm<bfloat16_t> op;
         op.Init(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1709,7 +1721,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessBF16LELimit();
-    } else if constexpr(TILING_KEY_IS(1)) { // fp16 && D <= 4096
+    #elif TILING_KEY_VAR == 1 // fp16 && D <= 4096
         KernelDeepNorm<half> op;
         op.Init(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1717,7 +1729,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp16LELimit();
-    } else if constexpr(TILING_KEY_IS(2)) { // fp32 && D <= 4096
+    #elif TILING_KEY_VAR == 2 // fp32 && D <= 4096
         KernelDeepNorm<float> op;
         op.Init(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1725,7 +1737,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp32LELimit();
-    } else if constexpr(TILING_KEY_IS(4)) { // bf16 && D > 4096
+    #elif TILING_KEY_VAR == 4 // bf16 && D > 4096
         KernelDeepNorm<bfloat16_t> op;
         op.InitExtra(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1733,7 +1745,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessBf16GTLimit();
-    } else if constexpr(TILING_KEY_IS(5)) { // fp16 && D > 4096
+    #elif TILING_KEY_VAR == 5 // fp16 && D > 4096
         KernelDeepNorm<half> op;
         op.InitExtra(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1741,7 +1753,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp16GTLimit();
-    } else if constexpr(TILING_KEY_IS(6)) { // fp32 && D > 4096
+    #elif TILING_KEY_VAR == 6 // fp32 && D > 4096
         KernelDeepNorm<float> op;
         op.InitExtra(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1749,7 +1761,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp32GTLimit();
-    } else if constexpr(TILING_KEY_IS(12)) { // bf16 && D in common (>15360)
+    #elif TILING_KEY_VAR == 12 // bf16 && D in common (>15360)
         KernelDeepNorm<bfloat16_t> op;
         op.InitCommon(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1757,7 +1769,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessBf16Common();
-    } else if constexpr(TILING_KEY_IS(13)) { // fp16 && D in common (>15360)
+    #elif TILING_KEY_VAR == 13 // fp16 && D in common (>15360)
         KernelDeepNorm<half> op;
         op.InitCommon(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1765,7 +1777,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp16Common();
-    } else if constexpr(TILING_KEY_IS(14)) { // fp32 && D in common (>8192)
+    #elif TILING_KEY_VAR == 14 // fp32 && D in common (>8192)
         KernelDeepNorm<float> op;
         op.InitCommon(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1773,7 +1785,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp32Common();
-    } else if constexpr(TILING_KEY_IS(16)) { // bf16 && D <= 500
+    #elif TILING_KEY_VAR == 16 // bf16 && D <= 500
         KernelDeepNorm<bfloat16_t> op;
         op.InitShort(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1781,7 +1793,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessBf16Short();
-    } else if constexpr(TILING_KEY_IS(17)) { // fp16 && D <= 500
+    #elif TILING_KEY_VAR == 17 // fp16 && D <= 500
         KernelDeepNorm<half> op;
         op.InitShort(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1789,7 +1801,7 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp16Short();
-    } else if constexpr(TILING_KEY_IS(18)) { // fp32 && D <= 500
+    #elif TILING_KEY_VAR == 18 // fp32 && D <= 500
         KernelDeepNorm<float> op;
         op.InitShort(
             x, gx, beta, gamma, mean, rstd, y, tiling_data.num_core, tiling_data.num_last_dim,
@@ -1797,5 +1809,5 @@ extern "C" __global__ __aicore__ void deep_norm(
             tiling_data.first_dim_per_times, tiling_data.updated_last_dim, tiling_data.updated_last_times,
             tiling_data.eps_str, tiling_data.ave_str, tiling_data.alpha_str);
         op.ProcessFp32Short();
-    }
+    #endif
 }

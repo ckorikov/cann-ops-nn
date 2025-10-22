@@ -26,20 +26,24 @@ extern "C" __global__ __aicore__ void add_rms_norm_dynamic_quant_v2(
     GM_ADDR x1, GM_ADDR x2, GM_ADDR gamma, GM_ADDR smooth1, GM_ADDR smooth2, GM_ADDR y1, GM_ADDR y2, GM_ADDR y3,
     GM_ADDR y4, GM_ADDR x, GM_ADDR outScale1, GM_ADDR outScale2, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(3);
     TPipe pipe;
     GET_TILING_DATA(tilingData, tiling);
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);
 
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         // 0 Tiling, Do Nothing.
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         KernelAddRmsNormDynamicQuantV2Normal<DTYPE_X1, 1> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         KernelAddRmsNormDynamicQuantV2SingleRow<DTYPE_X1, 2> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3)) {
+    #elif TILING_KEY_VAR == 3
         KernelAddRmsNormDynamicQuantV2SliceD<DTYPE_X1, 3> op(&pipe);
         INIT_AND_PROCESS;
-    }
+    #endif
 }

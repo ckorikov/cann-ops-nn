@@ -27,6 +27,19 @@ using namespace GroupNormSilu;
 extern "C" __global__ __aicore__ void group_norm_silu(
     GM_ADDR x, GM_ADDR gamma, GM_ADDR beta, GM_ADDR silu, GM_ADDR mean, GM_ADDR rstd, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1011);
+    TILING_KEY_IS(1012);
+    TILING_KEY_IS(102);
+    TILING_KEY_IS(1031);
+    TILING_KEY_IS(1032);
+    TILING_KEY_IS(104);
+    TILING_KEY_IS(1051);
+    TILING_KEY_IS(1052);
+    TILING_KEY_IS(106);
+    TILING_KEY_IS(1071);
+    TILING_KEY_IS(1072);
+    TILING_KEY_IS(108);
+    TILING_KEY_IS(109);
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_VECTOR_CORE);
     if (workspace == nullptr) {
         return;
@@ -39,57 +52,57 @@ extern "C" __global__ __aicore__ void group_norm_silu(
 
     GET_TILING_DATA(tilingData, tiling);
 
-    if constexpr(TILING_KEY_IS(1011)) {
+    #if TILING_KEY_VAR == 1011
         GroupNormSilu::GroupNormSiluSmallB16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1012)) {
+    #elif TILING_KEY_VAR == 1012
         GroupNormSilu::GroupNormSiluSmallB16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(102)) {
+    #elif TILING_KEY_VAR == 102
         GroupNormSilu::GroupNormSiluSmallB32<float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1031)) {
+    #elif TILING_KEY_VAR == 1031
         GroupNormSilu::GroupNormSiluB16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1032)) {
+    #elif TILING_KEY_VAR == 1032
         GroupNormSilu::GroupNormSiluB16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(104)) {
+    #elif TILING_KEY_VAR == 104
         GroupNormSilu::GroupNormSiluB32<float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1051)) {
+    #elif TILING_KEY_VAR == 1051
         GroupNormSilu::GroupNormSiluG16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1052)) {
+    #elif TILING_KEY_VAR == 1052
         GroupNormSilu::GroupNormSiluG16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(106)) {
+    #elif TILING_KEY_VAR == 106
         GroupNormSilu::GroupNormSiluG32<float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1071)) {
+    #elif TILING_KEY_VAR == 1071
         GroupNormSilu::GroupNormSiluHW1B16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1072)) {
+    #elif TILING_KEY_VAR == 1072
         GroupNormSilu::GroupNormSiluHW1B16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(108)) {
+    #elif TILING_KEY_VAR == 108
         GroupNormSilu::GroupNormSiluHW1B32<float> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(109)) {
+    #elif TILING_KEY_VAR == 109
         GroupNormSilu::GroupNormSiluSD<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, silu, mean, rstd, userWS, &tilingData);
         op.Process();
-    }
+    #endif
 }

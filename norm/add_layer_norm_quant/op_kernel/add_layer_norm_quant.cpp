@@ -22,6 +22,42 @@ extern "C" __global__ __aicore__ void add_layer_norm_quant(
     GM_ADDR zeroOffset1, GM_ADDR zeroOffset2, GM_ADDR y1, GM_ADDR y2, GM_ADDR x, GM_ADDR outScale1, GM_ADDR outScale2,
     GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1120);
+    TILING_KEY_IS(1121);
+    TILING_KEY_IS(1122);
+    TILING_KEY_IS(2120);
+    TILING_KEY_IS(2121);
+    TILING_KEY_IS(2122);
+    TILING_KEY_IS(3120);
+    TILING_KEY_IS(3121);
+    TILING_KEY_IS(3122);
+    TILING_KEY_IS(1020);
+    TILING_KEY_IS(1021);
+    TILING_KEY_IS(1022);
+    TILING_KEY_IS(2020);
+    TILING_KEY_IS(2021);
+    TILING_KEY_IS(2022);
+    TILING_KEY_IS(3020);
+    TILING_KEY_IS(3021);
+    TILING_KEY_IS(3022);
+    TILING_KEY_IS(1100);
+    TILING_KEY_IS(1101);
+    TILING_KEY_IS(1102);
+    TILING_KEY_IS(2100);
+    TILING_KEY_IS(2101);
+    TILING_KEY_IS(2102);
+    TILING_KEY_IS(3100);
+    TILING_KEY_IS(3101);
+    TILING_KEY_IS(3102);
+    TILING_KEY_IS(1000);
+    TILING_KEY_IS(1001);
+    TILING_KEY_IS(1002);
+    TILING_KEY_IS(2000);
+    TILING_KEY_IS(2001);
+    TILING_KEY_IS(2002);
+    TILING_KEY_IS(3000);
+    TILING_KEY_IS(3001);
+    TILING_KEY_IS(3002);
     TPipe pipe;
     GET_TILING_DATA(tilingData, tiling);
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);
@@ -33,167 +69,164 @@ extern "C" __global__ __aicore__ void add_layer_norm_quant(
     op.Process()
 
     // SingleRowDynamic
-    if constexpr(TILING_KEY_IS(1120)) {
+    #if TILING_KEY_VAR == 1120
         KernelAddLayerNormDynamicQuantSingleRow<half, 1120> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(1121)) {
+    #elif TILING_KEY_VAR == 1121
         KernelAddLayerNormDynamicQuantSingleRow<half, 1121> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(1122)) {
+    #elif TILING_KEY_VAR == 1122
         KernelAddLayerNormDynamicQuantSingleRow<half, 1122> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2120)) {
+    #elif TILING_KEY_VAR == 2120
         KernelAddLayerNormDynamicQuantSingleRow<float, 2120> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2121)) {
+    #elif TILING_KEY_VAR == 2121
         KernelAddLayerNormDynamicQuantSingleRow<float, 2121> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2122)) {
+    #elif TILING_KEY_VAR == 2122
         KernelAddLayerNormDynamicQuantSingleRow<float, 2122> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3120)) {
+    #elif TILING_KEY_VAR == 3120
         KernelAddLayerNormDynamicQuantSingleRow<bfloat16_t, 3120> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3121)) {
+    #elif TILING_KEY_VAR == 3121
         KernelAddLayerNormDynamicQuantSingleRow<bfloat16_t, 3121> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3122)) {
+    #elif TILING_KEY_VAR == 3122
         KernelAddLayerNormDynamicQuantSingleRow<bfloat16_t, 3122> op(&pipe);
         INIT_AND_PROCESS;
-    }
 
     // SingleRowStatic
-    else if constexpr(TILING_KEY_IS(1020)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 1020
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<half, 1020> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<half, 1020> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(1021)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 1021
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<half, 1021> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<half, 1021> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(1022)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 1022
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<half, 1022> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<half, 1022> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(2020)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 2020
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<float, 2020> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<float, 2020> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(2021)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 2021
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<float, 2021> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<float, 2021> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(2022)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 2022
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<float, 2022> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<float, 2022> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(3020)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 3020
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<bfloat16_t, 3020> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<bfloat16_t, 3020> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(3021)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 3021
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<bfloat16_t, 3021> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<bfloat16_t, 3021> op(&pipe);
             INIT_AND_PROCESS;
         }
-    } else if constexpr(TILING_KEY_IS(3022)) {
-        if constexpr(tilingData.scaleOffsetMode >= 200) {
+    #elif TILING_KEY_VAR == 3022
+        if (tilingData.scaleOffsetMode >= 200) {
             KernelAddLayerNormDualStaticQuantSingleRow<bfloat16_t, 3022> op(&pipe);
             INIT_AND_PROCESS;
-        } else constexpr{
+        } else {
             KernelAddLayerNormSoleStaticQuantSingleRow<bfloat16_t, 3022> op(&pipe);
             INIT_AND_PROCESS;
         }
-    }
 
     // NormalDynamic
-    else if constexpr(TILING_KEY_IS(1100)) {
+    #elif TILING_KEY_VAR == 1100
         KernelAddLayerNormDynamicQuantNormal<half, 1100> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(1101)) {
+    #elif TILING_KEY_VAR == 1101
         KernelAddLayerNormDynamicQuantNormal<half, 1101> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(1102)) {
+    #elif TILING_KEY_VAR == 1102
         KernelAddLayerNormDynamicQuantNormal<half, 1102> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2100)) {
+    #elif TILING_KEY_VAR == 2100
         KernelAddLayerNormDynamicQuantNormal<float, 2100> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2101)) {
+    #elif TILING_KEY_VAR == 2101
         KernelAddLayerNormDynamicQuantNormal<float, 2101> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2102)) {
+    #elif TILING_KEY_VAR == 2102
         KernelAddLayerNormDynamicQuantNormal<float, 2102> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3100)) {
+    #elif TILING_KEY_VAR == 3100
         KernelAddLayerNormDynamicQuantNormal<bfloat16_t, 3100> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3101)) {
+    #elif TILING_KEY_VAR == 3101
         KernelAddLayerNormDynamicQuantNormal<bfloat16_t, 3101> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3102)) {
+    #elif TILING_KEY_VAR == 3102
         KernelAddLayerNormDynamicQuantNormal<bfloat16_t, 3102> op(&pipe);
         INIT_AND_PROCESS;
-    }
 
     // NormalStatic
-    else if constexpr(TILING_KEY_IS(1000)) {
+    #elif TILING_KEY_VAR == 1000
         KernelAddLayerNormStaticQuantNormal<half, half, 1000> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(1001)) {
+    #elif TILING_KEY_VAR == 1001
         KernelAddLayerNormStaticQuantNormal<half, half, 1001> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(1002)) {
+    #elif TILING_KEY_VAR == 1002
         KernelAddLayerNormStaticQuantNormal<half, half, 1002> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2000)) {
+    #elif TILING_KEY_VAR == 2000
         KernelAddLayerNormStaticQuantNormal<float, float, 2000> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2001)) {
+    #elif TILING_KEY_VAR == 2001
         KernelAddLayerNormStaticQuantNormal<float, float, 2001> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2002)) {
+    #elif TILING_KEY_VAR == 2002
         KernelAddLayerNormStaticQuantNormal<float, float, 2002> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3000)) {
+    #elif TILING_KEY_VAR == 3000
         KernelAddLayerNormStaticQuantNormal<bfloat16_t, bfloat16_t, 3000> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3001)) {
+    #elif TILING_KEY_VAR == 3001
         KernelAddLayerNormStaticQuantNormal<bfloat16_t, bfloat16_t, 3001> op(&pipe);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3002)) {
+    #elif TILING_KEY_VAR == 3002
         KernelAddLayerNormStaticQuantNormal<bfloat16_t, bfloat16_t, 3002> op(&pipe);
         INIT_AND_PROCESS;
-    }
+    #endif
 }

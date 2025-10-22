@@ -18,6 +18,8 @@ namespace AscendC {
 extern "C" __global__ __aicore__ void linear_index_v2(
     GM_ADDR indexList, GM_ADDR stride, GM_ADDR valueSize, GM_ADDR output, GM_ADDR workSpace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
     if (workSpace == nullptr) {
         return;
     }
@@ -27,12 +29,12 @@ extern "C" __global__ __aicore__ void linear_index_v2(
     }
     GET_TILING_DATA(tilingData, tiling);
     AscendC::TPipe pipe;
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         LinearIndexKernelV2<int64_t> op(indexList, stride, valueSize, output, workSpace, tilingData, pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         LinearIndexKernelV2<int32_t> op(indexList, stride, valueSize, output, workSpace, tilingData, pipe);
         op.Process();
-    }
+    #endif
 }
 } // namespace AscendC

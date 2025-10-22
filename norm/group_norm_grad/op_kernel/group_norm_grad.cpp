@@ -18,27 +18,33 @@ extern "C" __global__ __aicore__ void group_norm_grad(
     GM_ADDR dy, GM_ADDR mean, GM_ADDR rstd, GM_ADDR x, GM_ADDR gamma, GM_ADDR dx, GM_ADDR dgamma, GM_ADDR dbeta,
     GM_ADDR workspace, GM_ADDR tilingdata)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(10);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(12);
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);
     GET_TILING_DATA(tiling_data, tilingdata);
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         GroupNormGrad<float, false> opFP32(dy, mean, rstd, x, gamma, dx, dgamma, dbeta, usrWorkspace, &tiling_data);
         opFP32.Process();
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         GroupNormGrad<half, false> opFP16(dy, mean, rstd, x, gamma, dx, dgamma, dbeta, usrWorkspace, &tiling_data);
         opFP16.Process();
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         GroupNormGrad<bfloat16_t, false> opBF16(
             dy, mean, rstd, x, gamma, dx, dgamma, dbeta, usrWorkspace, &tiling_data);
         opBF16.Process();
-    } else if constexpr(TILING_KEY_IS(10)) {
+    #elif TILING_KEY_VAR == 10
         GroupNormGrad<float, true> opFP32Det(dy, mean, rstd, x, gamma, dx, dgamma, dbeta, usrWorkspace, &tiling_data);
         opFP32Det.Process();
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         GroupNormGrad<half, true> opFP16Det(dy, mean, rstd, x, gamma, dx, dgamma, dbeta, usrWorkspace, &tiling_data);
         opFP16Det.Process();
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         GroupNormGrad<bfloat16_t, true> opBF16Det(
             dy, mean, rstd, x, gamma, dx, dgamma, dbeta, usrWorkspace, &tiling_data);
         opBF16Det.Process();
-    }
+    #endif
 }

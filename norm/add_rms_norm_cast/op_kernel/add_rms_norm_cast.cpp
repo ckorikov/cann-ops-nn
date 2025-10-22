@@ -30,21 +30,28 @@ extern "C" __global__ __aicore__ void add_rms_norm_cast(
     GM_ADDR x1, GM_ADDR x2, GM_ADDR gamma, GM_ADDR y1, GM_ADDR y2, GM_ADDR rstd, GM_ADDR x, GM_ADDR workspace,
     GM_ADDR tiling)
 {
+    TILING_KEY_IS(10);
+    TILING_KEY_IS(30);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(31);
+    TILING_KEY_IS(13);
+    TILING_KEY_IS(33);
+    TILING_KEY_IS(14);
     TPipe pipe;
     GET_TILING_DATA(tilingData, tiling);
-    if constexpr(TILING_KEY_IS(10)) {
+    #if TILING_KEY_VAR == 10
         GENERAL_OP_IMPL(KernelAddRmsNormCast, half);
-    } else if constexpr(TILING_KEY_IS(30)) {
+    #elif TILING_KEY_VAR == 30
         GENERAL_OP_IMPL(KernelAddRmsNormCast, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         GENERAL_OP_IMPL(KernelAddRmsNormCastSplitD, half);
-    } else if constexpr(TILING_KEY_IS(31)) {
+    #elif TILING_KEY_VAR == 31
         GENERAL_OP_IMPL(KernelAddRmsNormCastSplitD, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(13)) {
+    #elif TILING_KEY_VAR == 13
         GENERAL_OP_IMPL(KernelAddRmsNormCastSingleN, half);
-    } else if constexpr(TILING_KEY_IS(33)) {
+    #elif TILING_KEY_VAR == 33
         GENERAL_OP_IMPL(KernelAddRmsNormCastSingleN, bfloat16_t);
-    } else if constexpr(TILING_KEY_IS(14)) {
+    #elif TILING_KEY_VAR == 14
         GENERAL_OP_IMPL(KernelAddRmsNormCastMultiN, half);
-    }
+    #endif
 }

@@ -27,56 +27,68 @@ using namespace GroupNormSwish;
 extern "C" __global__ __aicore__ void group_norm_swish(
     GM_ADDR x, GM_ADDR gamma, GM_ADDR beta, GM_ADDR y, GM_ADDR mean, GM_ADDR rstd, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(111);
+    TILING_KEY_IS(112);
+    TILING_KEY_IS(113);
+    TILING_KEY_IS(114);
+    TILING_KEY_IS(121);
+    TILING_KEY_IS(122);
+    TILING_KEY_IS(123);
+    TILING_KEY_IS(124);
+    TILING_KEY_IS(211);
+    TILING_KEY_IS(212);
+    TILING_KEY_IS(213);
+    TILING_KEY_IS(214);
     GET_TILING_DATA(tilingData, tiling);
     TPipe pipe;
 
-    if constexpr(TILING_KEY_IS(111)) {
+    #if TILING_KEY_VAR == 111
         GroupNormSwish::GroupNormSwishHW1B16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(112)) {
+    #elif TILING_KEY_VAR == 112
         GroupNormSwish::GroupNormSwishSmallB16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(113)) {
+    #elif TILING_KEY_VAR == 113
         GroupNormSwish::GroupNormSwishNormB16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(114)) {
+    #elif TILING_KEY_VAR == 114
         GroupNormSwish::GroupNormSwishLargeB16<DTYPE_X, DTYPE_X> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(121)) {
+    #elif TILING_KEY_VAR == 121
         GroupNormSwish::GroupNormSwishHW1B16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(122)) {
+    #elif TILING_KEY_VAR == 122
         GroupNormSwish::GroupNormSwishSmallB16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(123)) {
+    #elif TILING_KEY_VAR == 123
         GroupNormSwish::GroupNormSwishNormB16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(124)) {
+    #elif TILING_KEY_VAR == 124
         GroupNormSwish::GroupNormSwishLargeB16<DTYPE_X, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(211)) {
+    #elif TILING_KEY_VAR == 211
         GroupNormSwish::GroupNormSwishHW1B32<float, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(212)) {
+    #elif TILING_KEY_VAR == 212
         GroupNormSwish::GroupNormSwishSmallB32<float, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(213)) {
+    #elif TILING_KEY_VAR == 213
         GroupNormSwish::GroupNormSwishNormB32<float, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(214)) {
+    #elif TILING_KEY_VAR == 214
         GroupNormSwish::GroupNormSwishLargeB32<float, float> op;
         op.Init(x, gamma, beta, y, mean, rstd, &tilingData, &pipe);
         op.Process();
-    }
+    #endif
 }

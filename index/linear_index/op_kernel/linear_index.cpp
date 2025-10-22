@@ -24,21 +24,27 @@
 extern "C" __global__ __aicore__ void linear_index(
     GM_ADDR indices, GM_ADDR var, GM_ADDR output, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(12);
+    TILING_KEY_IS(21);
+    TILING_KEY_IS(22);
     GET_TILING_DATA(tiling_data, tiling);
     const LinearIndexTilingData* __restrict tilingDevice = &tiling_data;
     TPipe pipe;
 
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         CALL_OP_IMPL(int, 0);
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         CALL_OP_IMPL(int64_t, 0);
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         CALL_OP_IMPL(int, 1);
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         CALL_OP_IMPL(int64_t, 1);
-    } else if constexpr(TILING_KEY_IS(21)) {
+    #elif TILING_KEY_VAR == 21
         CALL_OP_IMPL(int, 2);
-    } else if constexpr(TILING_KEY_IS(22)) {
+    #elif TILING_KEY_VAR == 22
         CALL_OP_IMPL(int64_t, 2);
-    }
+    #endif
 }

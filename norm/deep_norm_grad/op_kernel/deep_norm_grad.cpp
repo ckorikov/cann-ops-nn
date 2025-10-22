@@ -27,33 +27,42 @@ extern "C" __global__ __aicore__ void deep_norm_grad(
     GM_ADDR dy, GM_ADDR x, GM_ADDR gx, GM_ADDR gamma, GM_ADDR mean, GM_ADDR rstd, GM_ADDR dx, GM_ADDR dgx,
     GM_ADDR dbeta, GM_ADDR dgamma, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(10);
+    TILING_KEY_IS(11);
+    TILING_KEY_IS(12);
+    TILING_KEY_IS(20);
+    TILING_KEY_IS(21);
+    TILING_KEY_IS(20);
     GET_TILING_DATA(tiling_data, tiling);
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);
     //       mergeN  cutD  LargeNSmallD
     // fp32   0       1     2
     // fp16  10      11    12
     // bf16  20      21    22
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         GENERAL_OP_IMPL(KernelDeepNormGradMergeN, float);
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         GENERAL_OP_IMPL(KernelDeepNormGradCutD, float);
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         GENERAL_OP_IMPL(KernelDeepNormGradLargeNSmallD, float);
-    } else if constexpr(TILING_KEY_IS(10)) {
+    #elif TILING_KEY_VAR == 10
         GENERAL_OP_IMPL(KernelDeepNormGradMergeN, half);
-    } else if constexpr(TILING_KEY_IS(11)) {
+    #elif TILING_KEY_VAR == 11
         GENERAL_OP_IMPL(KernelDeepNormGradCutD, half);
-    } else if constexpr(TILING_KEY_IS(12)) {
+    #elif TILING_KEY_VAR == 12
         GENERAL_OP_IMPL(KernelDeepNormGradLargeNSmallD, half);
-    } else {
+    #else
 #if __CCE_AICORE__ == 220
-        if constexpr(TILING_KEY_IS(20)) {
+        #if TILING_KEY_VAR == 20
             GENERAL_OP_IMPL(KernelDeepNormGradMergeN, bfloat16_t);
-        } else if constexpr(TILING_KEY_IS(21)) {
+        #elif TILING_KEY_VAR == 21
             GENERAL_OP_IMPL(KernelDeepNormGradCutD, bfloat16_t);
-        } else if constexpr(TILING_KEY_IS(22)) {
+        #elif TILING_KEY_VAR == 22
             GENERAL_OP_IMPL(KernelDeepNormGradLargeNSmallD, bfloat16_t);
-        }
+        #endif
 #endif
-    }
+    #endif
 }

@@ -51,6 +51,6 @@ extern "C" __global__ __aicore__ void foreach_sub_scalar_list(
         ForeachOneScalarListBinaryLevelZeroApi<bfloat16_t, float, Sub, 2, 1> op;
         op.Init(x, scalar, y, userWS, &tilingData);
         op.Process();
-    #endif
 #endif
+    #endif
 }

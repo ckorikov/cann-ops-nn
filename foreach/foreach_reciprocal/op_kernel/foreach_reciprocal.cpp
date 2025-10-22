@@ -45,6 +45,6 @@ extern "C" __global__ __aicore__ void foreach_reciprocal(GM_ADDR x, GM_ADDR y, G
         ForeachImplictOutputLevelZeroApi<bfloat16_t, float, Div, 2, 1> op;
         op.Init(x, y, userWS, &tilingData, float(1));
         op.Process();
-    #endif
 #endif
+    #endif
 }

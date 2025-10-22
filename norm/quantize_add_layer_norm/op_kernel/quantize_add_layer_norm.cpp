@@ -20,6 +20,18 @@ extern "C" __global__ __aicore__ void quantize_add_layer_norm(
     GM_ADDR x1, GM_ADDR x2, GM_ADDR gamma, GM_ADDR beta, GM_ADDR bias, GM_ADDR scales, GM_ADDR zeroPoints, GM_ADDR y,
     GM_ADDR x, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(3000);
+    TILING_KEY_IS(2000);
+    TILING_KEY_IS(1000);
+    TILING_KEY_IS(114);
+    TILING_KEY_IS(121);
+    TILING_KEY_IS(122);
+    TILING_KEY_IS(123);
+    TILING_KEY_IS(124);
+    TILING_KEY_IS(211);
+    TILING_KEY_IS(212);
+    TILING_KEY_IS(213);
+    TILING_KEY_IS(214);
     TPipe pipe;
     GET_TILING_DATA(tiling_data, tiling);
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);

@@ -51,6 +51,18 @@ extern "C" __global__ __aicore__ void layer_norm_v4(
     GM_ADDR x, GM_ADDR normalized_shape, GM_ADDR gamma, GM_ADDR beta, GM_ADDR y, GM_ADDR mean, GM_ADDR rstd,
     GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(211);
+    TILING_KEY_IS(210);
+    TILING_KEY_IS(100);
+    TILING_KEY_IS(110);
+    TILING_KEY_IS(111);
+    TILING_KEY_IS(120);
+    TILING_KEY_IS(122);
+    TILING_KEY_IS(LNV4_TRANSPOSE_FLOAT_FLOAT);
+    TILING_KEY_IS(LNV4_TRANSPOSE_HALF_FLOAT);
+    TILING_KEY_IS(LNV4_TRANSPOSE_HALF_HALF);
+    TILING_KEY_IS(LNV4_TRANSPOSE_BF16_FLOAT);
+    TILING_KEY_IS(LNV4_TRANSPOSE_BF16_BF16);
     if (workspace == nullptr) {
         return;
     }
@@ -60,47 +72,47 @@ extern "C" __global__ __aicore__ void layer_norm_v4(
         return;
     }
 #if __CCE_AICORE__ == 200
-    if constexpr(TILING_KEY_IS(211)) {
+    #if TILING_KEY_VAR == 211
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(half, half);
         return;
-    } else if constexpr(TILING_KEY_IS(210)) {
+    #elif TILING_KEY_VAR == 210
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(half, float);
         return;
-    }
+    #endif
 #else
     if (g_coreType == AIC) {
         return;
     }
-    if constexpr(TILING_KEY_IS(100)) {
+    #if TILING_KEY_VAR == 100
         INVOKE_LAYER_NORM_V4_SINGLE_READ_IMPL(float, float);
         return;
-    } else if constexpr(TILING_KEY_IS(110)) {
+    #elif TILING_KEY_VAR == 110
         INVOKE_LAYER_NORM_V4_SINGLE_READ_IMPL(half, float);
         return;
-    } else if constexpr(TILING_KEY_IS(111)) {
+    #elif TILING_KEY_VAR == 111
         INVOKE_LAYER_NORM_V4_SINGLE_READ_IMPL(half, half);
         return;
-    } else if constexpr(TILING_KEY_IS(120)) {
+    #elif TILING_KEY_VAR == 120
         INVOKE_LAYER_NORM_V4_SINGLE_READ_IMPL(bfloat16_t, float);
         return;
-    } else if constexpr(TILING_KEY_IS(122)) {
+    #elif TILING_KEY_VAR == 122
         INVOKE_LAYER_NORM_V4_SINGLE_READ_IMPL(bfloat16_t, bfloat16_t);
         return;
-    } else if constexpr(TILING_KEY_IS(LNV4_TRANSPOSE_FLOAT_FLOAT)) {
+    #elif TILING_KEY_VAR == LNV4_TRANSPOSE_FLOAT_FLOAT
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(float, float);
         return;
-    } else if constexpr(TILING_KEY_IS(LNV4_TRANSPOSE_HALF_FLOAT)) {
+    #elif TILING_KEY_VAR == LNV4_TRANSPOSE_HALF_FLOAT
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(half, float);
         return;
-    } else if constexpr(TILING_KEY_IS(LNV4_TRANSPOSE_HALF_HALF)) {
+    #elif TILING_KEY_VAR == LNV4_TRANSPOSE_HALF_HALF
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(half, half);
         return;
-    } else if constexpr(TILING_KEY_IS(LNV4_TRANSPOSE_BF16_FLOAT)) {
+    #elif TILING_KEY_VAR == LNV4_TRANSPOSE_BF16_FLOAT
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(bfloat16_t, float);
         return;
-    } else if constexpr(TILING_KEY_IS(LNV4_TRANSPOSE_BF16_BF16)) {
+    #elif TILING_KEY_VAR == LNV4_TRANSPOSE_BF16_BF16
         INVOKE_LAYER_NORM_V4_TRANSPOSE_IMPL(bfloat16_t, bfloat16_t);
         return;
-    }
+    #endif
 #endif
 }

@@ -20,22 +20,25 @@ using namespace ApplyTopKTopPWithSortedOp;
 
 extern "C" __global__ __aicore__ void apply_top_k_top_p_with_sorted(GM_ADDR sorted_value, GM_ADDR sorted_indices,
     GM_ADDR p, GM_ADDR k, GM_ADDR out, GM_ADDR workSpace, GM_ADDR tiling) {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(2);
     TPipe pipe;
     GET_TILING_DATA(tilingData, tiling);
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         ApplyTopKTopPWithSortedOp::ApplyTopKTopPWithSorted<DTYPE_OUT, float, DTYPE_OUT> op;
         op.InitTilingData(tilingData, sorted_value, sorted_indices, p, k, out);
         op.InitBuffer(&pipe);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         ApplyTopKTopPWithSortedOp::ApplyTopKTopPWithSorted<DTYPE_OUT, float, DTYPE_OUT> op;
         op.InitTilingData(tilingData, sorted_value, sorted_indices, p, k, out);
         op.InitBuffer(&pipe);
         op.ProcessTopK();
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         ApplyTopKTopPWithSortedOp::ApplyTopKTopPWithSorted<DTYPE_OUT, float, DTYPE_OUT> op;
         op.InitTilingData(tilingData, sorted_value, sorted_indices, p, k, out);
         op.InitBuffer(&pipe);
         op.ProcessTopP();
-    }
+    #endif
 }

@@ -50,6 +50,6 @@ extern "C" __global__ __aicore__ void foreach_minimum_list(
         ForeachNoScalarBinary<bfloat16_t, float, Min> op;
         op.Init(inputs_1, inputs_2, outputs, userWS, &tilingData);
         op.Process();
-    #endif
 #endif
+    #endif
 }

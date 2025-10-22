@@ -682,17 +682,19 @@ private:
 } // namespace CrossV2NS
 extern "C" __global__ __aicore__ void cross_v2(GM_ADDR x1, GM_ADDR x2, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
 {
+    TILING_KEY_IS(0);
+    TILING_KEY_IS(1);
     using namespace CrossV2NS;
     GET_TILING_DATA(tiling_data, tiling);
-    if constexpr(TILING_KEY_IS(0)) {
+    #if TILING_KEY_VAR == 0
         KernelCrossOneStep<DTYPE_X1> op;
         op.Init(x1, x2, y, tiling_data.tileNum, tiling_data.tileDataNum, tiling_data.tailDataNum);
         op.Process();
-    } else if constexpr(TILING_KEY_IS(1)) {
+    #elif TILING_KEY_VAR == 1
         KernelCross<DTYPE_X1> op;
         op.Init(
             x1, x2, y, tiling_data.stepSize, tiling_data.tileNum, tiling_data.tileNumPerBatch, tiling_data.tileDataNum,
             tiling_data.tailDataNum);
         op.Process();
-    }
+    #endif
 }

@@ -20,6 +20,12 @@ extern "C" __global__ __aicore__ void inplace_index_add_with_sorted(
     GM_ADDR var, GM_ADDR value, GM_ADDR sorted_indices, GM_ADDR pos, GM_ADDR alpha, GM_ADDR output, GM_ADDR workspace,
     GM_ADDR tiling)
 {
+    TILING_KEY_IS(1);
+    TILING_KEY_IS(4);
+    TILING_KEY_IS(5);
+    TILING_KEY_IS(2);
+    TILING_KEY_IS(3);
+    TILING_KEY_IS(6);
     if (workspace == nullptr) {
         return;
     }
@@ -35,29 +41,29 @@ extern "C" __global__ __aicore__ void inplace_index_add_with_sorted(
 #define INIT_AND_PROCESS                             \
     op.Init(var, value, sorted_indices, pos, alpha); \
     op.Process()
-    if constexpr(TILING_KEY_IS(1)) {
+    #if TILING_KEY_VAR == 1
         // InplaceIndexAddWithSorted FLOAT axis = 0, AVG index on each core
         InplaceIndexAddWithSortedAvg<float> op(&pipe, &tilingData);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(4)) {
+    #elif TILING_KEY_VAR == 4
         // InplaceIndexAddWithSorted INT16 axis = 0, AVG index on each core
         InplaceIndexAddWithSortedAvg<int16_t> op(&pipe, &tilingData);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(5)) {
+    #elif TILING_KEY_VAR == 5
         // InplaceIndexAddWithSorted INT32 axis = 0, AVG index on each core
         InplaceIndexAddWithSortedAvg<int32_t> op(&pipe, &tilingData);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(2)) {
+    #elif TILING_KEY_VAR == 2
         // InplaceIndexAddWithSorted HALF axis = 0, same index on the same core
         InplaceIndexAddWithSortedFix<half> op(&pipe, &tilingData);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(3)) {
+    #elif TILING_KEY_VAR == 3
         // InplaceIndexAddWithSorted BF16 axis = 0, same index on the same core
         InplaceIndexAddWithSortedFix<bfloat16_t> op(&pipe, &tilingData);
         INIT_AND_PROCESS;
-    } else if constexpr(TILING_KEY_IS(6)) {
+    #elif TILING_KEY_VAR == 6
         // InplaceIndexAddWithSorted FLOAT axis = 0, same index on the same core
         InplaceIndexAddWithSortedFix<float> op(&pipe, &tilingData);
         INIT_AND_PROCESS;
-    }
+    #endif
 }
