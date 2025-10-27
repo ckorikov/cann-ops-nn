@@ -12,6 +12,8 @@
  * \brief
  */
 
+
+
 #ifndef EMBEDDING_BAG_FP16_H_DETERMINIST_H
 #define EMBEDDING_BAG_FP16_H_DETERMINIST_H
 

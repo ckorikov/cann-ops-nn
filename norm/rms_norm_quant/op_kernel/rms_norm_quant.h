@@ -13,6 +13,8 @@
  * \brief
  */
 
+
+
 #ifndef RMS_NORM_QUANT_KERNEL_COMMON_H
 #define RMS_NORM_QUANT_KERNEL_COMMON_H
 #include "kernel_operator.h"

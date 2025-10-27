@@ -15,6 +15,8 @@
 #define REDUCE_COMMON_REGBASE_H_RMS_NORM
 #include "kernel_operator.h"
 
+
+
 namespace NormCommon {
 using namespace AscendC;
 using AscendC::MicroAPI::CreateMask;

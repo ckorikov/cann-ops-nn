@@ -15,6 +15,8 @@
 #ifndef OPS_NORM_ADD_RMS_NORM_PROTO_H_
 #define OPS_NORM_ADD_RMS_NORM_PROTO_H_
 
+
+
 #include "graph/operator_reg.h"
 
 namespace ge {
