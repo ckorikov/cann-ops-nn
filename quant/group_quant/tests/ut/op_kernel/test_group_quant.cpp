@@ -22,7 +22,7 @@
 using namespace std;
 
 extern "C" __global__ __aicore__ void group_quant(
-    GM_ADDR x, GM_ADDR scale, GM_ADDR offset, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling);
+    GM_ADDR x, GM_ADDR scale, GM_ADDR groupIndex, GM_ADDR offset, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling);
 
 class GroupQuantTest : public testing::Test {
 protected:
@@ -68,10 +68,11 @@ TEST_F(GroupQuantTest, op_demo_case)
     tilingDatafromBin->preCoreNum = 6;
     tilingDatafromBin->xRowNumPreCore = 1;
     tilingDatafromBin->xRowNumPostCore = 1;
+    reinterpret_cast<int32_t*>(groupIndex)[tilingDatafromBin->dimE - 1] = tilingDatafromBin->dimS;
 
     ICPU_SET_TILING_KEY(0);
     AscendC::SetKernelMode(KernelMode::AIV_MODE);
-    ICPU_RUN_KF(group_quant, blockDim, x, scale, offset, y, workspace, (uint8_t*)(tilingDatafromBin));
+    ICPU_RUN_KF(group_quant, blockDim, x, scale, groupIndex, offset, y, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(x);
     AscendC::GmFree(scale);
@@ -116,6 +117,7 @@ TEST_F(GroupQuantTest, op_demo_case)
 //     tilingDatafromBin->xRowNumPostCore = 1;
 
 //     ICPU_SET_TILING_KEY(0);
+//     AscendC::SetKernelMode(KernelMode::AIV_MODE);
 //     ICPU_RUN_KF(group_quant, blockDim, x, scale, offset, y, workspace, (uint8_t*)(tilingDatafromBin));
 
 //     AscendC::GmFree(x);
@@ -161,6 +163,8 @@ TEST_F(GroupQuantTest, op_demo_case)
 //     tilingDatafromBin->xRowNumPostCore = 1;
 
 //     ICPU_SET_TILING_KEY(0);
+//     AscendC::SetKernelMode(KernelMode::AIV_MODE);
+
 //     ICPU_RUN_KF(group_quant, blockDim, x, scale, offset, y, workspace, (uint8_t*)(tilingDatafromBin));
 
 //     AscendC::GmFree(x);
