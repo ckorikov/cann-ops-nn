@@ -85,8 +85,7 @@ void TestCTCLossV3Kernel(
     tilingDatafromBin->sliceLength = 1024;
     tilingDatafromBin->sliceLengthTail = 1024;
     tilingDatafromBin->probSliceNum = 1;
-    // tilingDatafromBin->alphaLength = alpha;
-    tilingDatafromBin->maxTargetLength = S;
+    tilingDatafromBin->maxTargetLength = 2;
     tilingDatafromBin->timeStep = Time;
     tilingDatafromBin->symbleSet = C;
     tilingDatafromBin->batchSize = N;
