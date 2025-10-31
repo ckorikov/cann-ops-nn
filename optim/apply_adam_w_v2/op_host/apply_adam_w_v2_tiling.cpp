@@ -73,7 +73,6 @@ static void PrintTilingData(ApplyAdamWV2TilingData& tilingData)
     OP_LOGI("ApplyAdamWV2", "eps: %f", tilingData.get_eps());
     OP_LOGI("ApplyAdamWV2", "amsgrad: %ld", tilingData.get_amsgrad());
     OP_LOGI("ApplyAdamWV2", "maximize: %ld", tilingData.get_maximize());
-    OP_LOGI("ApplyAdamWV2", "KeyofTiling: %ld", tilingData.get_tilingKey());
 }
 
 static inline bool IsInvalidType(const DataType dtype)
