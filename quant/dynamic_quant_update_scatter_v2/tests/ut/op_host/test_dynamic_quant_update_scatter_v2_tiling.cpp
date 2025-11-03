@@ -55,7 +55,7 @@ static string to_string(const std::stringstream& tiling_data)
     for(size_t i = 0; i < data.length(); i += sizeof(int32_t)) {
         memcpy(&tmp, data.c_str() + i, sizeof(tmp));
         result += std::to_string(tmp);
-        result += "";
+        result += " ";
     }
 
     return result;
@@ -69,7 +69,7 @@ static string to_string(void *buf, size_t size)
     size_t len = size / sizeof(T);
     for(size_t i = 0; i < len; i++) {
         result += std::to_string(data[i]);
-        result += "";
+        result += " ";
     }
     return result;
 }
