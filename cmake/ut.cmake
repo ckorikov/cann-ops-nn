@@ -27,6 +27,7 @@ function(add_optiling_ut_modules OP_TILING_MODULE_NAME)
         ${OPBASE_INC_DIRS}
         ${PROJECT_SOURCE_DIR}/common/inc
         ${ASCEND_DIR}/include
+        ${ASCEND_DIR}/pkg_inc
         ${ASCEND_DIR}/include/exe_graph
         ${OP_TILING_INCLUDE}
         ${ASCEND_DIR}/include/base/context_builder
@@ -72,6 +73,7 @@ function(add_infershape_ut_modules OP_INFERSHAPE_MODULE_NAME)
         ${OPBASE_INC_DIRS}
         ${PROJECT_SOURCE_DIR}/common/inc
         ${ASCEND_DIR}/include
+        ${ASCEND_DIR}/pkg_inc
         ${ASCEND_DIR}/include/exe_graph
         ${ASCEND_DIR}/include/base/context_builder
     )
@@ -112,6 +114,7 @@ function(add_opapi_ut_modules OP_API_MODULE_NAME)
             ${OP_API_UT_COMMON_INC}
             ${UT_PATH}/op_api/stub
             ${ASCEND_DIR}/include
+            ${ASCEND_DIR}/pkg_ince
             ${ASCEND_DIR}/include/aclnn
             ${ASCEND_DIR}/include/aclnnop
             )
