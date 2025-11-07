@@ -30,7 +30,7 @@
 
 using namespace std;
 
-extern "C" global aicore void expand_into_jagged_permute(
+extern "C" __global__ __aicore__ void expand_into_jagged_permute(
     GM_ADDR permute, GM_ADDR inputOffsets, GM_ADDR outputOffsets, GM_ADDR outputPermute, GM_ADDR workspace,
     GM_ADDR tiling);
 
