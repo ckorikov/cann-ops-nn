@@ -79,7 +79,7 @@ TEST_F(expand_into_jagged_permute_test, test_int32)
     tilingDatafromBin->oneTaskLen = 128;
     tilingDatafromBin->oneTaskOffsetLen = 5;
     tilingDatafromBin->inputLen = 1;
-    tilingDatafromBin->outputSize = 6
+    tilingDatafromBin->outputSize = 6;
     tilingDatafromBin->offsetLen = 4;
 
     ICPU_SET_TILING_KEY(0);
