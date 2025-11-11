@@ -75,6 +75,11 @@ ge::graphStatus SigmoidGradTiling::RunBigKernelTiling()
         return ge::GRAPH_FAILED;
     }
     dataType = tilingContext->GetInputDesc(0)->GetDataType();
+    dataType1 = tilingContext->GetInputDesc(1)->GetDataType();
+    if (dataType != dataType1) {
+        OP_LOGE(tilingContext, "Input data types are not the same");
+        return ge::GRAPH_FAILED;
+    }
 
     // 设置tiling key
     uint64_t tilingKey = 0;
@@ -91,8 +96,20 @@ ge::graphStatus SigmoidGradTiling::RunBigKernelTiling()
 
     // 获取输入的shape
     auto srcShape = tilingContext->GetInputShape(0);
+    auto srcShape1 = tilingContext->GetInputShape(1);
     inputShape = srcShape->GetOriginShape();
+    inputShape1 = srcShape1->GetOriginShape();
     inputShapeSize = inputShape.GetShapeSize();
+    if (inputShape.GetDimNum() != inputShape1.GetDimNum()) {
+        OP_LOGE(tilingContext, "Input shapes are not the same");
+        return ge::GRAPH_FAILED;
+    }
+    for (int i = 0; i < inputShape.GetDimNum(); i++) {
+        if (inputShape.GetDim(i) != inputShape1.GetDim(i)) {
+            OP_LOGE(tilingContext, "Input shapes are not the same");
+            return ge::GRAPH_FAILED;
+        }
+    }
 
     // 获取平台信息
     auto platformInfo = platform_ascendc::PlatformAscendC(tilingContext->GetPlatformInfo());
