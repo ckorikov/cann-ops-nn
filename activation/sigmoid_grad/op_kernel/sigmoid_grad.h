@@ -37,8 +37,12 @@ private:
     TBuf<QuePosition::VECCALC> ubTBuf;
     LocalTensor<uint8_t> tmpTensor;
 
+    LocalTensor<T> x1Tmp;
+    LocalTensor<T> x2Tmp;
+
     LocalTensor<T> x1Tensor;
     LocalTensor<T> x2Tensor;
+
     LocalTensor<float> x1TensorFp32;
     LocalTensor<float> x2TensorFp32;
     LocalTensor<float> tmpTensorFp32;
@@ -65,9 +69,9 @@ __aicore__ inline void SigmoidGradND<T>::Init(
 
     elementNum = tilingData->elementNum;
     needCoreNum = tilingData->needCoreNum;
+
     blockIdx = GetBlockIdx();
-    
-    pipe.InitBuffer(ubTBuf, MAX_UB_SIZE / 2);  // 使用单 buffer，减少初始化开销
+    pipe.InitBuffer(ubTBuf, MAX_UB_SIZE);
     tmpTensor = ubTBuf.Get<uint8_t>();
 }
 
@@ -97,48 +101,64 @@ __aicore__ inline void SigmoidGradND<T>::Process()
     }
 
     int64_t calNum = PP_ELEMENT_NUM;
+
     int64_t lastCoreNum = loopRemain == 0 ? needCoreNum - 1 : loopRemain - 1;
-    
+    pingPongFlag = 0;
     SetFlag<HardEvent::MTE3_MTE2>(EVENT_ID0);
-    
+    SetFlag<HardEvent::MTE3_MTE2>(EVENT_ID1);
     for (int64_t i = 0; i < loopNum; i++) {
         int64_t localOffset = i * PP_ELEMENT_NUM;
 
+        // 最后一轮的最后一个核处理余数
         if (remain > 0 && i == loopNum - 1 && blockIdx == lastCoreNum) {
             calNum = remain;
         }
-        
+        eventId = pingPongFlag ? EVENT_ID1 : EVENT_ID0;
         CopyInAndCast(eachCoreStartOffset + localOffset, calNum);
+
         ComputeStep(calNum);
+
         CastAndCopyOut(eachCoreStartOffset + localOffset, calNum);
+
+        pingPongFlag = 1 - pingPongFlag;
     }
     WaitFlag<HardEvent::MTE3_MTE2>(EVENT_ID0);
+    WaitFlag<HardEvent::MTE3_MTE2>(EVENT_ID1);
 }
 
 template <typename T>
 __aicore__ inline void SigmoidGradND<T>::CopyInAndCast(int64_t inputOffset, int64_t dataCount)
 {
-    WaitFlag<HardEvent::MTE3_MTE2>(EVENT_ID0);
-
-    // 简化 buffer 布局：直接使用固定偏移
-    x1Tensor = tmpTensor[0].ReinterpretCast<T>();
-    x2Tensor = tmpTensor[PP_ELEMENT_NUM * sizeof(float)].ReinterpretCast<T>();
+    x1Tensor = pingPongFlag ? tmpTensor[MAX_UB_SIZE / 2].ReinterpretCast<T>() : tmpTensor[0].ReinterpretCast<T>();
+    x2Tensor = pingPongFlag ? tmpTensor[PP_ELEMENT_NUM * sizeof(float) + MAX_UB_SIZE / 2].ReinterpretCast<T>() :
+                              tmpTensor[PP_ELEMENT_NUM * sizeof(float)].ReinterpretCast<T>();
+    WaitFlag<HardEvent::MTE3_MTE2>(eventId);
 
     DataCopyExtParams dataCopyParams{1, static_cast<uint32_t>(dataCount * sizeof(T)), 0, 0, 0};
     DataCopyPadExtParams<T> padParams{false, 0, 0, 0};
-    
-    DataCopyPad(x1Tensor, inputGMX[inputOffset], dataCopyParams, padParams);
-    DataCopyPad(x2Tensor, inputGMY[inputOffset], dataCopyParams, padParams);
-    SetFlag<HardEvent::MTE2_V>(EVENT_ID0);
-    WaitFlag<HardEvent::MTE2_V>(EVENT_ID0);
-    
+    if (std::is_same_v<T, bfloat16_t> || std::is_same_v<T, half>) {
+        int64_t elementByte = PP_ELEMENT_NUM * sizeof(T);
+        x1Tmp = pingPongFlag ? tmpTensor[elementByte + MAX_UB_SIZE / 2].ReinterpretCast<T>() :
+                               tmpTensor[elementByte].ReinterpretCast<T>();
+        x2Tmp = pingPongFlag ?
+                    tmpTensor[elementByte + PP_ELEMENT_NUM * sizeof(float) + MAX_UB_SIZE / 2].ReinterpretCast<T>() :
+                    tmpTensor[elementByte + PP_ELEMENT_NUM * sizeof(float)].ReinterpretCast<T>();
+        DataCopyPad(x1Tmp, inputGMX[inputOffset], dataCopyParams, padParams);
+        DataCopyPad(x2Tmp, inputGMY[inputOffset], dataCopyParams, padParams);
+    } else {
+        DataCopyPad(x1Tensor, inputGMX[inputOffset], dataCopyParams, padParams);
+        DataCopyPad(x2Tensor, inputGMY[inputOffset], dataCopyParams, padParams);
+    }
+
+    SetFlag<HardEvent::MTE2_V>(eventId);
+    WaitFlag<HardEvent::MTE2_V>(eventId);
+
     x1TensorFp32 = x1Tensor.template ReinterpretCast<float>();
     x2TensorFp32 = x2Tensor.template ReinterpretCast<float>();
-    
     if (std::is_same_v<T, bfloat16_t> || std::is_same_v<T, half>) {
-        Cast(x1TensorFp32, x1Tensor, RoundMode::CAST_NONE, dataCount);
+        Cast(x1TensorFp32, x1Tmp, RoundMode::CAST_NONE, dataCount);
         PipeBarrier<PIPE_V>();
-        Cast(x2TensorFp32, x2Tensor, RoundMode::CAST_NONE, dataCount);
+        Cast(x2TensorFp32, x2Tmp, RoundMode::CAST_NONE, dataCount);
         PipeBarrier<PIPE_V>();
     }
 }
@@ -146,15 +166,29 @@ __aicore__ inline void SigmoidGradND<T>::CopyInAndCast(int64_t inputOffset, int6
 template <typename T>
 __aicore__ inline void SigmoidGradND<T>::ComputeStep(int64_t dataCount)
 {
+    // 计算步骤:
     // grad_input = grad_output * output * (1 - output)
-    tmpTensorFp32 = tmpTensor[PP_ELEMENT_NUM * sizeof(float) * 2].template ReinterpretCast<float>();
+    // x1TensorFp32 是 grad_output (kernel 参数 x，API 第1个参数)
+    // x2TensorFp32 是 output (kernel 参数 y，API 第2个参数)
+    // 结果写回 x1TensorFp32，最后拷贝到 grad_input
+
+    // 分配临时缓冲区用于计算
+    // 使用 tmpTensor 中未被占用的区域（在 x1/x2 的 FP32 和 FP16/BF16 临时缓冲之后）
+    int64_t elementByte = PP_ELEMENT_NUM * sizeof(float);
+    tmpTensorFp32 = (pingPongFlag ? tmpTensor[elementByte * 2 + MAX_UB_SIZE / 2] : 
+                                    tmpTensor[elementByte * 2]).template ReinterpretCast<float>();
+
 
     Duplicate(tmpTensorFp32, float(1.0), dataCount);
     PipeBarrier<PIPE_V>();
+
     Sub(tmpTensorFp32, tmpTensorFp32, x2TensorFp32, dataCount);
     PipeBarrier<PIPE_V>();
+
+
     Mul(tmpTensorFp32, x2TensorFp32, tmpTensorFp32, dataCount);
     PipeBarrier<PIPE_V>();
+
     Mul(x1TensorFp32, x1TensorFp32, tmpTensorFp32, dataCount);
     PipeBarrier<PIPE_V>();
 }
@@ -162,6 +196,7 @@ __aicore__ inline void SigmoidGradND<T>::ComputeStep(int64_t dataCount)
 template <typename T>
 __aicore__ inline void SigmoidGradND<T>::CastAndCopyOut(int64_t outputOffset, int64_t dataCount)
 {
+    // 结果在 x1TensorFp32 中，需要转换并写回到 x1Tensor
     if (std::is_same_v<T, half>) {
         Cast(x1Tensor, x1TensorFp32, RoundMode::CAST_NONE, dataCount);
         PipeBarrier<PIPE_V>();
@@ -169,11 +204,11 @@ __aicore__ inline void SigmoidGradND<T>::CastAndCopyOut(int64_t outputOffset, in
         Cast(x1Tensor, x1TensorFp32, RoundMode::CAST_RINT, dataCount);
         PipeBarrier<PIPE_V>();
     }
-    SetFlag<HardEvent::V_MTE3>(EVENT_ID0);
-    WaitFlag<HardEvent::V_MTE3>(EVENT_ID0);
+    SetFlag<HardEvent::V_MTE3>(eventId);
+    WaitFlag<HardEvent::V_MTE3>(eventId);
     DataCopyExtParams dataCopyParams{1, static_cast<uint32_t>(dataCount * sizeof(T)), 0, 0, 0};
     DataCopyPad(outputGMZ[outputOffset], x1Tensor, dataCopyParams);
-    SetFlag<HardEvent::MTE3_MTE2>(EVENT_ID0);
+    SetFlag<HardEvent::MTE3_MTE2>(eventId);
 }
 
 } // namespace SigmoidGrad
