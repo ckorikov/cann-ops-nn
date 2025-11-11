@@ -150,26 +150,21 @@
   </tr>
 </tbody></table>
 
-- Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件：
-  - x1只支持INT4, INT8数据类型。x1不能为null。
-  - x2只支持INT4, INT8数据类型。x2不能为null。
-  - x1_scale只支持FLOAT32数据类型。
-  - x2_scale只支持INT64, UINT64, BFLOAT16, FLOAT32数据类型。
-  - x2_offset只支持FLOAT16, FLOAT32数据类型。
-  - y_offset只支持FLOAT32数据类型。
-  - bias支持INT32, FLOAT16, FLOAT32, BFLOAT16数据类型。
-  - y只支持INT8, INT32, FLOAT16, BFLOAT16数据类型。
-  - y_scale, x1_offset暂不支持。
-- Atlas A3 训练系列产品/Atlas A3 推理系列产品：
-  - x1只支持INT4, INT8数据类型。x1不能为null。
-  - x2只支持INT4, INT8数据类型。x2不能为null。
-  - x1_scale只支持FLOAT32数据类型。
-  - x2_scale只支持INT64, UINT64, BFLOAT16, FLOAT32数据类型。
-  - x2_offset只支持FLOAT16, FLOAT32数据类型。
-  - y_offset只支持FLOAT32数据类型。
-  - bias支持INT32, FLOAT16, FLOAT32, BFLOAT16数据类型。
-  - y只支持INT8, INT32, FLOAT16, BFLOAT16数据类型。
-  - y_scale, x1_offset暂不支持。
+- Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品：
+
+  | x1                        | x2                        | x1Scale     | x2Scale         | x2Offset    | yScale   | bias         | yOffset    | out                                    |
+  | ------------------------- | ------------------------- | ----------- | -----------     | ----------- | -------  | ------------ | -----------| -------------------------------------- |
+  | INT8                      | INT32                     | FLOAT32     | UINT64          | null        | null     | null         | FLOAT32    | FLOAT16/BFLOAT16                       |
+  | INT8                      | INT8                      | null        | UINT64/INT64    | null        | null     | null/INT32   | null       | FLOAT16                                |
+  | INT8                      | INT8                      | null        | UINT64/INT64    | null/FLOAT32| null     | null/INT32   | null       | INT8                                   |
+  | INT8                      | INT8                      | null/FLOAT32| BFLOAT16        | null        | null     | null/INT32/BFLOAT16/FLOAT32   | null       | BFLOAT16              |
+  | INT8                      | INT8                      | FLOAT32     | FLOAT32         | null        | null     | null/INT32/FLOAT16/FLOAT32    | null       | FLOAT16               |
+  | INT4/INT32                | INT4/INT32                | null        | UINT64/INT64    | null        | null     | null/INT32   | null       | INT32                                  |
+  | INT8                      | INT8                      | null        | FLOAT32/BFLOAT16| null        | null     | null/INT32   | null       | FLOAT16                                |
+  | INT8                      | INT8                      | FLOAT32        | FLOAT32| null        | null     | FLOAT32   | null       | BFLOAT16                                |
+  | INT4/INT32                | INT4/INT32                | FLOAT32     | FLOAT32/BFLOAT16| null        | null     | null/INT32/BFLOAT16/FLOAT32   | null       | BFLOAT16              |
+  | INT4/INT32                | INT4/INT32                | FLOAT32     | FLOAT32         | null        | null     | null/INT32/FLOAT16/FLOAT32    | null       | FLOAT16               |
+  | INT4                | INT4                | FLOAT32     | FLOAT32         | FLOAT16        | null     | null    | null       | BFLOAT16               |
 
 ## 约束说明
 
