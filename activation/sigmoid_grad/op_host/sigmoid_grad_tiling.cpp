@@ -39,8 +39,10 @@ public:
 
 private:
     ge::DataType dataType = ge::DT_UNDEFINED;
+    ge::DataType dataType1 = ge::DT_UNDEFINED;
     gert::TilingContext* tilingContext = nullptr;
     gert::Shape inputShape;
+    gert::Shape inputShape1;
     SigmoidGradTilingData tilingData;
     int64_t inputShapeSize = 0;
     const int64_t workspaceSize_ = SIZE_16 * LENGTH_1024 * LENGTH_1024;
