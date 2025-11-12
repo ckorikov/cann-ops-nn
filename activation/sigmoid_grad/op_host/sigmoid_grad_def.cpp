@@ -26,24 +26,24 @@ public:
         this->Input("x")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
+            .Format({ge::FORMAT_NC1HWC0, ge::FORMAT_ND, ge::FORMAT_FRACTAL_NZ, ge::FORMAT_C1HWNCoCO})
+            .UnknownShapeFormat({ge::FORMAT_NC1HWC0, ge::FORMAT_ND, ge::FORMAT_FRACTAL_NZ, ge::FORMAT_C1HWNCoCO})
             .AutoContiguous();
 
         // 输入2: y - 前向sigmoid的输出
         this->Input("y")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
+            .Format({ge::FORMAT_NC1HWC0, ge::FORMAT_ND, ge::FORMAT_FRACTAL_NZ, ge::FORMAT_C1HWNCoCO})
+            .UnknownShapeFormat({ge::FORMAT_NC1HWC0, ge::FORMAT_ND, ge::FORMAT_FRACTAL_NZ, ge::FORMAT_C1HWNCoCO})
             .AutoContiguous();
 
         // 输出: z - sigmoid输入的梯度
         this->Output("z")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
+            .Format({ge::FORMAT_NC1HWC0, ge::FORMAT_ND, ge::FORMAT_FRACTAL_NZ, ge::FORMAT_C1HWNCoCO})
+            .UnknownShapeFormat({ge::FORMAT_NC1HWC0, ge::FORMAT_ND, ge::FORMAT_FRACTAL_NZ, ge::FORMAT_C1HWNCoCO})
             .AutoContiguous();
 
         // AICore配置

@@ -40,7 +40,7 @@ TEST_F(sigmoid_grad_test, test_sigmoid_grad_float_0)
 {
     system(
         "cp -rf "
-        "../../../../experimental/activation/sigmoid_grad/tests/ut/op_kernel/sigmoid_grad_data ./");
+        "../../../activation/sigmoid_grad/tests/ut/op_kernel/sigmoid_grad_data ./");
     system("chmod -R 755 ./sigmoid_grad_data/");
     system("cd ./sigmoid_grad_data/ && python3 gen_data.py '(2, 4)' '(2, 4)' 'float32'");
     size_t M = 2;
@@ -92,7 +92,7 @@ TEST_F(sigmoid_grad_test, test_sigmoid_grad_float16_1)
 {
     system(
         "cp -rf "
-        "../../../../experimental/activation/sigmoid_grad/tests/ut/op_kernel/sigmoid_grad_data ./");
+        "../../../activation/sigmoid_grad/tests/ut/op_kernel/sigmoid_grad_data ./");
     system("chmod -R 755 ./sigmoid_grad_data/");
     system("cd ./sigmoid_grad_data/ && python3 gen_data.py '(2, 4)' '(2, 4)' 'float16'");
     size_t M = 2;
@@ -144,7 +144,7 @@ TEST_F(sigmoid_grad_test, test_sigmoid_grad_bfloat16_2)
 {
     system(
         "cp -rf "
-        "../../../../experimental/activation/sigmoid_grad/tests/ut/op_kernel/sigmoid_grad_data ./");
+        "../../../activation/sigmoid_grad/tests/ut/op_kernel/sigmoid_grad_data ./");
     system("chmod -R 755 ./sigmoid_grad_data/");
     system("cd ./sigmoid_grad_data/ && python3 gen_data.py '(2, 4)' '(2, 4)' 'bfloat16_t'");
     size_t M = 2;
