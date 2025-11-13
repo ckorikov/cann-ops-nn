@@ -17,51 +17,78 @@
 
 namespace ops {
 
-class SigmoidGrad : public OpDef
-{
-public:
-    explicit SigmoidGrad(const char* name) : OpDef(name)
+    class SigmoidGrad : public OpDef
     {
-        // 输入1: x - 损失函数对sigmoid输出的梯度
-        this->Input("x")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .AutoContiguous();
+    public:
+        explicit SigmoidGrad(const char* name) : OpDef(name)
+        {
+            // 输入1: x - 损失函数对sigmoid输出的梯度
+            this->Input("x")
+                    .ParamType(REQUIRED)
+                    .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
+                    .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND,
+                             ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,
+                             ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,
+                             ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0})
+                    .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND,
+                                         ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,
+                                         ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,
+                                         ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0})
+                    .AutoContiguous();
 
-        // 输入2: y - 前向sigmoid的输出
-        this->Input("y")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .AutoContiguous();
+            // 输入2: y - 前向sigmoid的输出
+            this->Input("y")
+                    .ParamType(REQUIRED)
+                    .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
+                    .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND,
+                             ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,
+                             ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,
+                             ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0})
+                    .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND,
+                                         ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,
+                                         ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,
+                                         ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0})
+                    .AutoContiguous();
 
-        // 输出: z - sigmoid输入的梯度
-        this->Output("z")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .AutoContiguous();
+            // 输出: z - sigmoid输入的梯度
+            this->Output("z")
+                    .ParamType(REQUIRED)
+                    .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16,
+                               ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
+                    .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND,
+                             ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,
+                             ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,
+                             ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0})
+                    .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND,
+                                         ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,ge::FORMAT_NC1HWC0,
+                                         ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,ge::FORMAT_FRACTAL_NZ,
+                                         ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0,ge::FORMAT_C1HWNCoC0})
+                    .AutoContiguous();
 
-        // AICore配置
-        OpAICoreConfig aicoreConfig;
-        aicoreConfig.DynamicCompileStaticFlag(true)
-            .DynamicFormatFlag(false)
-            .DynamicRankSupportFlag(true)
-            .DynamicShapeSupportFlag(true)
-            .NeedCheckSupportFlag(false)
-            .PrecisionReduceFlag(true)
-            .ExtendCfgInfo("opFile.value", "sigmoid_grad");  // 对应kernel入口文件名
+            // AICore配置
+            OpAICoreConfig aicoreConfig;
+            aicoreConfig.DynamicCompileStaticFlag(true)
+                    .DynamicFormatFlag(false)
+                    .DynamicRankSupportFlag(true)
+                    .DynamicShapeSupportFlag(true)
+                    .NeedCheckSupportFlag(false)
+                    .PrecisionReduceFlag(true)
+                    .ExtendCfgInfo("opFile.value", "sigmoid_grad");  // 对应kernel入口文件名
 
-        // 支持的芯片版本
-        this->AICore().AddConfig("ascend910b", aicoreConfig);
-        this->AICore().AddConfig("ascend910_93", aicoreConfig);
-    }
-};
+            // 支持的芯片版本
+            this->AICore().AddConfig("ascend910b", aicoreConfig);
+            this->AICore().AddConfig("ascend910_93", aicoreConfig);
+        }
+    };
 
-OP_ADD(SigmoidGrad);  // 添加算子信息库
+    OP_ADD(SigmoidGrad);  // 添加算子信息库
 
 } // namespace ops
