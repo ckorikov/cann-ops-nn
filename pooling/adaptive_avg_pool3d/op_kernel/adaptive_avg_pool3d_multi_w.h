@@ -347,7 +347,6 @@ __aicore__ inline void KernelAdaptiveAvgPool3dMultiW<T, QUEUE_DEPTH>::Process()
         ReduceMeanMultiWindow(outputPointIdx, bufIdx, curWindowWNum);
     }
 }
-
 } // namespace AdaptiveAvgPool3d
 
 #endif // ADAPTIVE_AVG_POOL3D_MULTI_W_H_
