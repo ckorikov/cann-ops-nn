@@ -1,0 +1,44 @@
+[
+    {
+        "case_name": "SigmoidGrad_Test_001",
+        "op_name": "SigmoidGrad",
+        "case_path": "",
+        "expect_func": "sigmoid_grad_expect.py:sigmoid_grad",
+        "input_desc": [
+            {
+                "name": "x",
+                "index": 0,
+                "format": "ND",
+                "data_type": "float",
+                "param_type": "required",
+                "shape": [2, 3],
+                "data_path": "",
+                "value_range": [-5, 5]
+            },
+            {
+                "name": "y",
+                "index": 1,
+                "format": "ND",
+                "data_type": "float",
+                "param_type": "required",
+                "shape": [2, 3],
+                "data_path": "",
+                "value_range": [0, 1]
+            }
+        ],
+        "output_desc": [
+            {
+                "name": "z",
+                "index": 0,
+                "format": "ND",
+                "data_type": "float",
+                "param_type": "required",
+                "shape": [2, 3],
+                "data_path": "",
+                "golden_path": "",
+                "err_threshold": [0.001, 0.001]
+            }
+        ],
+        "attr_desc": []
+    }
+]
