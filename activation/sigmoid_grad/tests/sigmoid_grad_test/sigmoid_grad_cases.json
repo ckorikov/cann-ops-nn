@@ -1,9 +1,9 @@
 [
     {
-        "case_name": "SigmoidGrad_Test_001",
+        "case_name": "Test_001",
         "op_name": "SigmoidGrad",
         "case_path": "",
-        "expect_func": "sigmoid_grad_expect.py:sigmoid_grad",
+        "expect_func": "/sigmoid_grad_expect.py:sigmoid_grad",
         "input_desc": [
             {
                 "name": "x",
