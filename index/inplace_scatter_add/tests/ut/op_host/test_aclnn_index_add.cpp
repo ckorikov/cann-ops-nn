@@ -7,157 +7,728 @@
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-
-#include <iostream>
+#include <array>
 #include <vector>
-#include "acl/acl.h"
-#include "aclnnop/aclnn_index_add.h"
+#include "gtest/gtest.h"
 
-#define CHECK_RET(cond, return_expr) \
-  do {                               \
-    if (!(cond)) {                   \
-      return_expr;                   \
-    }                                \
-  } while (0)
+#include "../../../op_host/op_api/aclnn_index_add.h"
 
-#define LOG_PRINT(message, ...)     \
-  do {                              \
-    printf(message, ##__VA_ARGS__); \
-  } while (0)
+#include "op_api_ut_common/op_api_ut.h"
+#include "op_api_ut_common/scalar_desc.h"
+#include "op_api_ut_common/tensor_desc.h"
 
-int64_t GetShapeSize(const std::vector<int64_t>& shape) {
-  int64_t shapeSize = 1;
-  for (auto i : shape) {
-    shapeSize *= i;
-  }
-  return shapeSize;
+using namespace op;
+using namespace std;
+
+class l2_index_add_test : public testing::Test {
+ protected:
+  static void SetUpTestCase() { std::cout << "indexadd_test SetUp" << std::endl; }
+
+  static void TearDownTestCase() { std::cout << "indexadd_test TearDown" << std::endl; }
+};
+
+TEST_F(l2_index_add_test, case_NULLPTR) {
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT((aclTensor*)nullptr, 0, (aclTensor*)nullptr, (aclTensor*)nullptr, (aclScalar*)nullptr), OUTPUT((aclTensor*)nullptr));
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
 }
 
-int Init(int32_t deviceId, aclrtStream* stream) {
-  // 固定写法，资源初始化
-  auto ret = aclInit(nullptr);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclInit failed. ERROR: %d\n", ret); return ret);
-  ret = aclrtSetDevice(deviceId);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSetDevice failed. ERROR: %d\n", ret); return ret);
-  ret = aclrtCreateStream(stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtCreateStream failed. ERROR: %d\n", ret); return ret);
-  return 0;
+TEST_F(l2_index_add_test, case_NULLPTR01) {
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT((aclTensor*)nullptr, 0, (aclTensor*)nullptr, (aclTensor*)nullptr, (aclScalar*)nullptr), OUTPUT((aclTensor*)nullptr));
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
 }
 
-template <typename T>
-int CreateAclTensor(const std::vector<T>& hostData, const std::vector<int64_t>& shape, void** deviceAddr,
-                    aclDataType dataType, aclTensor** tensor) {
-  auto size = GetShapeSize(shape) * sizeof(T);
-  // 调用aclrtMalloc申请device侧内存
-  auto ret = aclrtMalloc(deviceAddr, size, ACL_MEM_MALLOC_HUGE_FIRST);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtMalloc failed. ERROR: %d\n", ret); return ret);
-  // 调用aclrtMemcpy将host侧数据拷贝到device侧内存上
-  ret = aclrtMemcpy(*deviceAddr, size, hostData.data(), size, ACL_MEMCPY_HOST_TO_DEVICE);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtMemcpy failed. ERROR: %d\n", ret); return ret);
+TEST_F(l2_index_add_test, case_NULLPTR02) {
 
-  // 计算连续tensor的strides
-  std::vector<int64_t> strides(shape.size(), 1);
-  for (int64_t i = shape.size() - 2; i >= 0; i--) {
-    strides[i] = shape[i + 1] * strides[i + 1];
-  }
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT((aclTensor*)nullptr, 0, (aclTensor*)nullptr, (aclTensor*)nullptr, (aclScalar*)nullptr), OUTPUT((aclTensor*)nullptr));
 
-  // 调用aclCreateTensor接口创建aclTensor
-  *tensor = aclCreateTensor(shape.data(), shape.size(), dataType, strides.data(), 0, aclFormat::ACL_FORMAT_ND,
-                            shape.data(), shape.size(), *deviceAddr);
-  return 0;
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
 }
 
-int main() {
-  // 1. （固定写法）device/stream初始化，参考acl API手册
-  // 根据自己的实际device填写deviceId
-  int32_t deviceId = 0;
-  aclrtStream stream;
-  auto ret = Init(deviceId, &stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("Init acl failed. ERROR: %d\n", ret); return ret);
+TEST_F(l2_index_add_test, case_NULLPTR03) {
 
-  // 2. 构造输入与输出，需要根据API的接口自定义构造
-  std::vector<int64_t> selfShape = {4, 2};
-  std::vector<int64_t> indexShape = {4};
-  std::vector<int64_t> sourceShape = {4, 2};
-  std::vector<int64_t> outShape = {4, 2};
-  void* selfDeviceAddr = nullptr;
-  void* indexDeviceAddr = nullptr;
-  void* sourceDeviceAddr = nullptr;
-  void* outDeviceAddr = nullptr;
-  aclTensor* self = nullptr;
-  aclTensor* index = nullptr;
-  aclTensor* source = nullptr;
-  aclScalar* alpha = nullptr;
-  aclTensor* out = nullptr;
-  std::vector<float> selfHostData = {0, 1, 2, 3, 4, 5, 6, 7};
-  std::vector<int> indexHostData = {0, 1, 2, 3};
-  std::vector<float> sourceHostData = {1, 1, 1, 2, 2, 2, 3, 3};
-  std::vector<float> outHostData(8, 0);
-  int64_t dim = 0;
-  float alphaValue = 1.0f;
-  // 创建self aclTensor
-  ret = CreateAclTensor(selfHostData, selfShape, &selfDeviceAddr, aclDataType::ACL_FLOAT, &self);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建index aclTensor
-  ret = CreateAclTensor(indexHostData, indexShape, &indexDeviceAddr, aclDataType::ACL_INT32, &index);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建source aclTensor
-  ret = CreateAclTensor(sourceHostData, sourceShape, &sourceDeviceAddr, aclDataType::ACL_FLOAT, &source);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建out aclTensor
-  ret = CreateAclTensor(outHostData, outShape, &outDeviceAddr, aclDataType::ACL_FLOAT, &out);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建alpha aclScalar
-  alpha = aclCreateScalar(&alphaValue, aclDataType::ACL_FLOAT);
-  CHECK_RET(alpha != nullptr, return ret);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT((aclTensor*)nullptr, 0, (aclTensor*)nullptr, (aclTensor*)nullptr, (aclScalar*)nullptr), OUTPUT((aclTensor*)nullptr));
 
-  // 3. 调用CANN算子库API，需要修改为具体的Api名称
-  uint64_t workspaceSize = 0;
-  aclOpExecutor* executor;
-  // 调用aclnnIndexAdd第一段接口
-  ret = aclnnIndexAddGetWorkspaceSize(self, dim, index, source, alpha, out, &workspaceSize, &executor);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnIndexAddGetWorkspaceSize failed. ERROR: %d\n", ret); return ret);
-  // 根据第一段接口计算出的workspaceSize申请device内存
-  void* workspaceAddr = nullptr;
-  if (workspaceSize > 0) {
-    ret = aclrtMalloc(&workspaceAddr, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST);
-    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("allocate workspace failed. ERROR: %d\n", ret); return ret);
-  }
-  // 调用aclnnIndexAdd第二段接口
-  ret = aclnnIndexAdd(workspaceAddr, workspaceSize, executor, stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnIndexAdd failed. ERROR: %d\n", ret); return ret);
-
-  // 4. （固定写法）同步等待任务执行结束
-  ret = aclrtSynchronizeStream(stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSynchronizeStream failed. ERROR: %d\n", ret); return ret);
-
-  // 5. 获取输出的值，将device侧内存上的结果拷贝至host侧，需要根据具体API的接口定义修改
-  auto size = GetShapeSize(outShape);
-  std::vector<float> resultData(size, 0);
-  ret = aclrtMemcpy(resultData.data(), resultData.size() * sizeof(resultData[0]), outDeviceAddr,
-                    size * sizeof(resultData[0]), ACL_MEMCPY_DEVICE_TO_HOST);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("copy result from device to host failed. ERROR: %d\n", ret); return ret);
-  for (int64_t i = 0; i < size; i++) {
-    LOG_PRINT("result[%ld] is: %f\n", i, resultData[i]);
-  }
-
-  // 6. 释放aclTensor和aclScalar，需要根据具体API的接口定义修改
-  aclDestroyTensor(self);
-  aclDestroyTensor(index);
-  aclDestroyTensor(source);
-  aclDestroyScalar(alpha);
-  aclDestroyTensor(out);
-
-  // 7. 释放device资源，需要根据具体API的接口定义修改
-  aclrtFree(selfDeviceAddr);
-  aclrtFree(indexDeviceAddr);
-  aclrtFree(sourceDeviceAddr);
-  aclrtFree(outDeviceAddr);
-  if (workspaceSize > 0) {
-    aclrtFree(workspaceAddr);
-  }
-  aclrtDestroyStream(stream);
-  aclrtResetDevice(deviceId);
-  aclFinalize();
-  return 0;
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
 }
+
+TEST_F(l2_index_add_test, case_NULLPTR04_workspace) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  // SAMPLE: only test GetWorkspaceSize
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(nullptr);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
+}
+
+TEST_F(l2_index_add_test, case_FLOAT) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, Ascend910B_case_BF16) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, Ascend910B_case_BF16_one_element) {
+  auto tensor_desc = TensorDesc({1}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({1}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0});
+  auto source_desc = TensorDesc({1}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, Ascend910B_case_BF16_dim1) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 1;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 1});
+  auto source_desc = TensorDesc({5, 3}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_BF16_910_not_supported) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT32, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 1;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 1});
+  auto source_desc = TensorDesc({5, 3}, ACL_INT32, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto out_desc = TensorDesc({5, 3}, ACL_BF16, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(out_desc));
+
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+
+TEST_F(l2_index_add_test, Ascend910B_case_FLOAT16) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 1;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({5, 3}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_self_dtype_INT64) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT64, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_source_dtype_INT64) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT64, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_source_error_dim) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3, 5}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_index_dtype_FLOAT) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_FLOAT, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_index_dtype_FLOAT_source_dtype_INT32) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT32, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_index_dtype_FLOAT_out_dtype_INT32) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto out_desc = TensorDesc({5, 3}, ACL_INT32, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(out_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_NCHW) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_NHWC) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+
+TEST_F(l2_index_add_test, case_HWCN) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_HWCN).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_HWCN).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_HWCN).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_NDHWC) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NDHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NDHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NDHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_NCDHW) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCDHW).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCDHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCDHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_FLOAT16) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+
+TEST_F(l2_index_add_test, case_INT32) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT32, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT32, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int32_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_INT16) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int16_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_INT8) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int8_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+}
+
+TEST_F(l2_index_add_test, case_UINT8) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_UINT8, ACL_FORMAT_NHWC).ValueRange(1, 5);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_UINT8, ACL_FORMAT_NHWC).ValueRange(1, 5);
+  auto scalar_desc = ScalarDesc(static_cast<uint8_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_DOUBLE) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_INT64) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int64_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+
+TEST_F(l2_index_add_test, case_self_LARGE_SHAPE) {
+  auto tensor_desc = TensorDesc({7, 9, 11, 3, 4, 6, 9, 2, 2}, ACL_FLOAT, ACL_FORMAT_ND).ValueRange(-2, 2);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_source_LARGE_SHAPE) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_ND).ValueRange(-2, 2);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 9, 11, 3, 4, 6, 9, 2, 2}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_self_source_LARGE_SHAPE) {
+  auto tensor_desc = TensorDesc({7, 9, 11, 3, 4, 6, 9, 2, 2}, ACL_FLOAT, ACL_FORMAT_ND).ValueRange(-2, 2);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 9, 11, 3, 4, 6, 9, 2, 2}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+// CheckNotNull
+TEST_F(l2_index_add_test, case_NOT_NULL) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(nullptr, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
+  auto ut1 = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, nullptr, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  aclRet = ut1.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
+  auto ut3 = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, nullptr), OUTPUT(tensor_desc));
+  aclRet = ut3.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
+}
+
+// CheckDtypeValid
+TEST_F(l2_index_add_test, case_DTYPE) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_UINT32, ACL_FORMAT_ND).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_ND).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_UINT32, ACL_FORMAT_ND).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_shape_exception) {
+  auto tensor_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 3;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int32_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_shape_exception01) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT32, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({4}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT32, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int32_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_out_nullptr) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int8_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc),
+                      OUTPUT((aclTensor*)nullptr));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_NULLPTR);
+}
+
+TEST_F(l2_index_add_test, case_LARGE_SHAPE01) {
+  auto tensor_desc = TensorDesc({7, 9, 11, 3, 4, 6, 9, 2, 2}, ACL_FLOAT, ACL_FORMAT_ND).ValueRange(-2, 2);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 9, 11, 3, 4, 6, 9, 2, 2}, ACL_DOUBLE, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_shape_exception02) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 5}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int8_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc),
+                      OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_shape_exception03) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3, 3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int8_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc),
+                      OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_index_int64) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT64, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT8, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(static_cast<int8_t>(1));
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc),
+                      OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_self_shape_0_1_2_0) {
+  auto tensor_desc = TensorDesc({0,1,2,0}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 2;
+  auto index_desc = TensorDesc({2}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 1});
+  auto source_desc = TensorDesc({0,1,2,0}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+
+  ut.TestPrecision();
+}
+
+TEST_F(l2_index_add_test, case_self_shape_0) {
+  auto tensor_desc = TensorDesc({}, ACL_FLOAT16, ACL_FORMAT_NHWC);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0});
+  auto source_desc = TensorDesc({}, ACL_FLOAT16, ACL_FORMAT_NHWC);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+
+}
+
+TEST_F(l2_index_add_test, case_self_shape_1) {
+  auto tensor_desc = TensorDesc({8}, ACL_FLOAT16, ACL_FORMAT_NHWC);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({8}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0});
+  auto source_desc = TensorDesc({8}, ACL_FLOAT16, ACL_FORMAT_NHWC);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_self_error_shape_0) {
+  auto tensor_desc = TensorDesc({}, ACL_FLOAT16, ACL_FORMAT_NHWC);
+  int32_t dims = 2;
+  auto index_desc = TensorDesc({1}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0});
+  auto source_desc = TensorDesc({}, ACL_FLOAT16, ACL_FORMAT_NHWC);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+
+}
+
+TEST_F(l2_index_add_test, case_INT64_01) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_INT64, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_INT64, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.2f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_BOOL) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_BOOL, ACL_FORMAT_NHWC);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_BOOL, ACL_FORMAT_NHWC);
+  auto scalar_desc = ScalarDesc(1.2f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+
+
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_DIM) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = -2;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACL_SUCCESS);
+}
+
+TEST_F(l2_index_add_test, case_invalid_index) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  int32_t dims = 0;
+  auto index_desc = TensorDesc({3, 1}, ACL_INT32, ACL_FORMAT_NHWC).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT16, ACL_FORMAT_NHWC).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+TEST_F(l2_index_add_test, case_DIM_out_range) {
+  auto tensor_desc = TensorDesc({5, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  int32_t dims = -5;
+  auto index_desc = TensorDesc({3}, ACL_INT32, ACL_FORMAT_NCHW).Value(vector<int32_t>{0, 2, 4});
+  auto source_desc = TensorDesc({3, 3}, ACL_FLOAT, ACL_FORMAT_NCHW).ValueRange(-10, 10);
+  auto scalar_desc = ScalarDesc(1.0f);
+
+  auto ut = OP_API_UT(aclnnIndexAdd, INPUT(tensor_desc, dims, index_desc, source_desc, scalar_desc), OUTPUT(tensor_desc));
+  // SAMPLE: only test GetWorkspaceSize
+  uint64_t workspace_size = 0;
+  aclnnStatus aclRet = ut.TestGetWorkspaceSize(&workspace_size);
+  EXPECT_EQ(aclRet, ACLNN_ERR_PARAM_INVALID);
+}
+
+
+
+
