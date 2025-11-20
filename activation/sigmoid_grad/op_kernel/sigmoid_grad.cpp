@@ -19,7 +19,7 @@ enum class SigmoidGradTilingKey : uint32_t
 {
     TILING_KEY_EXAMPLE_FLOAT = 0,
     TILING_KEY_EXAMPLE_HALF = 1,
-    TILING_KEY_EXAMPLE_BF16 = 2
+    TILING_KEY_EXAMPLE_BF16 = 2,
 };
 
 template <uint32_t schMode>

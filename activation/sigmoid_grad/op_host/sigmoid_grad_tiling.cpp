@@ -24,9 +24,12 @@ namespace optiling {
 
 using namespace Ops::NN::OpTiling;
 const uint32_t BLOCK_SIZE = 32;
+const int32_t MAX_CORE_NUM = 32;
+const uint32_t MIN_TILE_SIZE = 16;
 const uint32_t BUFFER_NUM = 2;
-
+const uint32_t VEC_LEN = 8;
 const uint32_t WS_SYS_SIZE = 16U * 1024U * 1024U;
+constexpr int32_t ATTRPOS0 = 0;
 const int32_t DIMS_LIMIT = 4;
 constexpr uint32_t INDEXZERO = 0;
 constexpr uint32_t INDEXONE = 1;
@@ -75,7 +78,6 @@ ge::graphStatus GetShapeAttrsInfo(gert::TilingContext* context, int64_t& totalId
     auto hDim = inputShapeX.GetDim(INDEXTWO);
     auto wDim = inputShapeX.GetDim(INDEXTHREE);
     totalIdx = nDim * cDim * hDim * wDim;
-
     // dtype校验
     const std::set<ge::DataType> supportedDtype = {ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16};
     auto inputDesc = context->GetInputDesc(0);
@@ -143,7 +145,7 @@ static ge::graphStatus SigmoidGradTilingFunc(gert::TilingContext* context)
     uint64_t inputLengthBytes = static_cast<uint64_t>(totalIdx) * inputBytes;
 
     // ub-based tileBlockNum guard (避免为0)
-    uint32_t ubDataNumber = (inputBytes == 1ULL) ? 5U : 3U;
+    uint32_t ubDataNumber = (inputBytes == 1ULL) ? 7U : 7U;
     uint64_t tmp = (ubSize / BLOCK_SIZE / BUFFER_NUM);
     uint32_t tileBlockNum = 1U;
     if (tmp > 0) {
