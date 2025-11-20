@@ -16,9 +16,7 @@
 #include "register/op_def_registry.h"
 
 namespace ops {
-
-    class SigmoidGrad : public OpDef
-    {
+class SigmoidGrad : public OpDef{
     public:
         explicit SigmoidGrad(const char* name) : OpDef(name)
         {
