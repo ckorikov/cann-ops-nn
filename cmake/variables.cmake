@@ -16,6 +16,7 @@ set(OPHOST_NAME ophost_${PKG_NAME})
 set(OPAPI_NAME opapi_${PKG_NAME})
 set(OPGRAPH_NAME opgraph_${PKG_NAME})
 set(GRAPH_PLUGIN_NAME graph_plugin_${PKG_NAME})
+set(ONNX_PLUGIN_NAME op_${PKG_NAME}_onnx_plugin)
 set(VENDOR_PACKAGE_NAME ${VENDOR_NAME}_nn)
 
 if(NOT CANN_3RD_LIB_PATH)
@@ -98,6 +99,7 @@ else()
   set(COMMON_INC_INSTALL_DIR          ops_nn/include)
   set(COMMON_LIB_INSTALL_DIR          ops_nn/lib)
   set(VERSION_INFO_INSTALL_DIR        ops_nn)
+  set(ONNX_PLUGIN_LIB_INSTALL_DIR     ops_nn/built-in/framework/lib/linux/${CMAKE_SYSTEM_PROCESSOR})
 endif()
 
 # util path
@@ -183,6 +185,10 @@ set(AICPU_INCLUDE
   ${HCCL_EXTERNAL_INCLUDE}
   ${OPS_NN_DIR}/common/include/common
   ${METADEF_INCLUDE_DIRS}
+)
+
+set(ONNX_PLUGIN_COMMON_INCLUDE
+  ${OPS_NN_DIR}/common/inc/framework
 )
 
 set(AICPU_DEFINITIONS

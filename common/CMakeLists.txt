@@ -13,3 +13,24 @@ foreach(SUB_DIR ${CURRENT_DIRS})
         add_subdirectory(${SUB_DIR})
     endif()
 endforeach()
+
+
+if(BUILD_WITH_INSTALLED_DEPENDENCY_CANN_PKG)
+  npu_op_library(${ONNX_PLUGIN_NAME}_common_obj GRAPH)
+else()
+  add_library(${ONNX_PLUGIN_NAME}_common_obj OBJECT)
+endif()
+
+file(GLOB ONNX_PLUGIN_NAME_COMMON_CPP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/framework/*.cpp")
+
+target_sources(${ONNX_PLUGIN_NAME}_common_obj PRIVATE ${ONNX_PLUGIN_NAME_COMMON_CPP_SOURCES})
+
+target_include_directories(${ONNX_PLUGIN_NAME}_common_obj
+  PRIVATE
+  ${ONNX_PLUGIN_COMMON_INCLUDE}
+)
+
+target_link_libraries(${ONNX_PLUGIN_NAME}_common_obj
+  PRIVATE
+  $<BUILD_INTERFACE:intf_pub_cxx17>
+)

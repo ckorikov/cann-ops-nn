@@ -9,7 +9,7 @@
 # ============================================================================
 
 set -e
-RELEASE_TARGETS=("ophost" "opapi")
+RELEASE_TARGETS=("ophost" "opapi" "onnxplugin")
 SUPPORT_COMPUTE_UNIT_SHORT=("ascend910b" "ascend910_93" "ascend310p" "ascend910")
 TRIGER_UTS=()
 
@@ -20,7 +20,7 @@ SUPPORTED_SHORT_OPTS="hj:vO:uf:-:"
 SUPPORTED_LONG_OPTS=(
   "help" "ops=" "soc=" "vendor_name=" "debug" "noexec" "opkernel" "jit" "pkg"
   "disable_asan" "make_clean_all" "make_clean"
-  "ophost" "opapi" "run_example" "example_name=" "genop=" "genop_aicpu=" "experimental"
+  "ophost" "opapi" "run_example" "example_name=" "genop=" "genop_aicpu=" "experimental" "onnxplugin"
 )
 
 in_array() {
@@ -208,6 +208,19 @@ usage() {
         echo "    bash build.sh --opapi --debug"
         return
         ;;
+      onnxplugin)
+        echo "ONNXPlugin Build Options:"
+        echo $dotted_line
+        echo "    --onnxplugin           Build onnxplugin library"
+        echo "    -j[n]                  Compile thread nums, default is 8, eg: -j8"
+        echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3], eg:-O3"
+        echo "    --debug                Build with debug mode"
+        echo $dotted_line
+        echo "Examples:"
+        echo "    bash build.sh --onnxplugin -j16 -O3"
+        echo "    bash build.sh --onnxplugin --debug"
+        return
+        ;;
       run_example)
         echo "Run example Options:"
         echo $dotted_line
@@ -273,6 +286,7 @@ usage() {
   echo "    --opapi build opapi_nn.so"
   echo "    --ophost build ophost_nn.so"
   echo "    --opkernel build binary kernel"
+  echo "    --onnxplugin build op_nn_onnx_plugin.so"
   echo "    --pkg build run pkg"
   echo "    --jit build run pkg without kernel bin"
   echo "    --experimental Build experimental version"
@@ -381,6 +395,10 @@ set_create_libs() {
       BUILD_LIBS+=("opapi_${REPOSITORY_NAME}")
       ENABLE_CREATE_LIB=TRUE
     fi
+    if [[ "$ONNX_PLUGIN" == "TRUE" ]]; then
+      BUILD_LIBS+=("op_${REPOSITORY_NAME}_onnx_plugin")
+      ENABLE_CREATE_LIB=TRUE
+    fi
   fi
 }
 
@@ -470,6 +488,7 @@ checkopts() {
   OP_KERNEL_UT=FALSE
   OP_API=FALSE
   OP_HOST=FALSE
+  ONNX_PLUGIN=FALSE
   OP_KERNEL=FALSE
   ENABLE_CREATE_LIB=FALSE
   ENABLE_RUN_EXAMPLE=FALSE
@@ -516,6 +535,7 @@ checkopts() {
           --make_clean_all | --make_clean) SHOW_HELP="clean" ;;
           --ophost) SHOW_HELP="ophost" ;;
           --opapi) SHOW_HELP="opapi" ;;
+          --onnxplugin) SHOW_HELP="onnxplugin" ;;
           --run_example) SHOW_HELP="run_example" ;;
           --genop) SHOW_HELP="genop" ;;
         esac
@@ -624,6 +644,8 @@ checkopts() {
             OP_API=TRUE
           elif [[ "$OPTARG" == "opkernel" ]]; then
             OP_KERNEL=TRUE
+          elif [[ "$OPTARG" == "onnxplugin" ]]; then
+            ONNX_PLUGIN=TRUE
           else
             usage
             exit 1
