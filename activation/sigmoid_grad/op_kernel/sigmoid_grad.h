@@ -113,14 +113,14 @@ __aicore__ inline void SigmoidGrad<T>::Compute(int32_t progress)
     AscendC::LocalTensor<T> yLocal = inputQueueY.DeQue<T>();
     AscendC::LocalTensor<T> zLocal = outputQueueZ.AllocTensor<T>();
     auto tmpX = tmpBuf2.Get<float>();
-    if constexpr (std::is_same_v<T, float>) { // Float32
+    if constexpr (std::is_same_v<T, float>) {
         AscendC::Duplicate(tmpX, float(1.0), this->processDataNum);
         AscendC::Sub(tmpX, tmpX, yLocal, this->processDataNum);
         AscendC::Mul(tmpX, yLocal, tmpX, this->processDataNum);
         AscendC::Mul(zLocal, tmpX, xLocal, this->processDataNum);
     } else {
-        AscendC::LocalTensor<V> xFloat = tmpBuf0.Get<V>(); 
-        AscendC::LocalTensor<V> yFloat = tmpBuf1.Get<V>();
+        auto xFloat = tmpBuf0.Get<float>(); 
+        auto yFloat = tmpBuf1.Get<float>();
 
         AscendC::Cast(xFloat, xLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
         AscendC::Cast(yFloat, yLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
@@ -128,8 +128,8 @@ __aicore__ inline void SigmoidGrad<T>::Compute(int32_t progress)
         AscendC::Duplicate(tmpX, float(1.0), this->processDataNum);
         AscendC::Sub(tmpX, tmpX, yFloat, this->processDataNum);
         AscendC::Mul(tmpX, yFloat, tmpX, this->processDataNum);
-        AscendC::Mul(xLocal, tmpX, xFloat, this->processDataNum);
-        AscendC::Cast(zLocal, xLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
+        AscendC::Mul(xFloat, tmpX, xFloat, this->processDataNum);
+        AscendC::Cast(zLocal, xFloat, AscendC::RoundMode::CAST_RINT, this->processDataNum);
     }
     inputQueueX.FreeTensor(xLocal);
     inputQueueY.FreeTensor(yLocal);

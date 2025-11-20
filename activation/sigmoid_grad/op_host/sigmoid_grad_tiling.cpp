@@ -22,7 +22,7 @@
 
 namespace optiling {
 
-using namespace Ops::nn::OpTiling;
+using namespace Ops::NN::OpTiling;
 const uint32_t BLOCK_SIZE = 32;
 const uint32_t BUFFER_NUM = 2;
 
@@ -66,10 +66,11 @@ ge::graphStatus GetShapeAttrsInfo(gert::TilingContext* context, int64_t& totalId
         OP_LOGE(context, "SigmoidGrad: inputx,inputy,outputz shape should equal"),
         return ge::GRAPH_FAILED);
 
-    totalIdx = 1;
-    for(uint32_t i = 0; i < inputShapeX.GetDimNum(); i++) {
-        totalIdx *= inputShapeX.GetDim(i);
-    }
+    auto nDim = inputShapeX.GetDim(INDEXZERO);
+    auto cDim = inputShapeX.GetDim(INDEXONE);
+    auto hDim = inputShapeX.GetDim(INDEXTWO);
+    auto wDim = inputShapeX.GetDim(INDEXTHREE);
+    totalIdx = nDim * cDim * hDim * wDim;
 
     // dtype校验
     const std::set<ge::DataType> supportedDtype = {ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16};
