@@ -66,7 +66,7 @@ ge::graphStatus SigmoidGradTiling::RunBigKernelTiling()
     if (srcTensor == nullptr) {
         return ge::GRAPH_FAILED;
     }
-    
+
     // 获取数据类型
     auto inputDesc = tilingContext->GetInputDesc(0);
     if (inputDesc == nullptr) {
@@ -117,10 +117,6 @@ ge::graphStatus SigmoidGradTiling::RunBigKernelTiling()
 
     // 设置block维度
     tilingContext->SetBlockDim(needCoreNum);
-
-    OP_LOGD(tilingContext, "SigmoidGrad tiling success: elementNum=%ld, needCoreNum=%lu, tilingKey=%lu",
-            inputShapeSize, needCoreNum, tilingKey);
-
     return ge::GRAPH_SUCCESS;
 }
 
