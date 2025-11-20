@@ -1,3 +1,13 @@
+/**
+ * This program is free software, you can redistribute it and/or modify.
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * This file is a part of the CANN Open Software.
+ * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * Please refer to the License for details. You may not use this file except in compliance with the License.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * See LICENSE in the root of the software repository for the full text of the License.
+ */
+
 /*!
  * \file sigmoid_grad.h
  * \brief
@@ -166,20 +176,17 @@ __aicore__ inline void SigmoidGradND<T>::CopyInAndCast(int64_t inputOffset, int6
 template <typename T>
 __aicore__ inline void SigmoidGradND<T>::ComputeStep(int64_t dataCount)
 {
-
     // 分配临时缓冲区用于计算
     // 使用 tmpTensor 中未被占用的区域（在 x1/x2 的 FP32 和 FP16/BF16 临时缓冲之后）
     int64_t elementByte = PP_ELEMENT_NUM * sizeof(float);
     tmpTensorFp32 = (pingPongFlag ? tmpTensor[elementByte * 2 + MAX_UB_SIZE / 2] : 
                                     tmpTensor[elementByte * 2]).template ReinterpretCast<float>();
 
-
     Duplicate(tmpTensorFp32, float(1.0), dataCount);
     PipeBarrier<PIPE_V>();
 
     Sub(tmpTensorFp32, tmpTensorFp32, x2TensorFp32, dataCount);
     PipeBarrier<PIPE_V>();
-
 
     Mul(tmpTensorFp32, x2TensorFp32, tmpTensorFp32, dataCount);
     PipeBarrier<PIPE_V>();

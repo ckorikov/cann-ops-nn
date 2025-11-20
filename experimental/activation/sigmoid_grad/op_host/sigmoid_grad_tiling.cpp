@@ -67,7 +67,6 @@ ge::graphStatus SigmoidGradTiling::RunBigKernelTiling()
         return ge::GRAPH_FAILED;
     }
     
-
     // 获取数据类型
     auto inputDesc = tilingContext->GetInputDesc(0);
     if (inputDesc == nullptr) {
