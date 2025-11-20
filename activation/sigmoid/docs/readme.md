@@ -5,9 +5,9 @@
 通过对Sigmoid算子TBE版本的功能分析，当前支持的能力如下：
 1. 输入x支持bfloat16、float16、float32三种数据类型。
 2. 支持高性能（HIGH_PERFORMANCE）和高精度（HIGH_PRECISION）实现模式。
-3. 在Ascend310P上使用多项式逼近实现高性能，在Tiny/Nano芯片上对float32类型进行优化实现，其他情况使用表达式进行标准实现。
+3. 在Ascend310P上使用多项式逼近实现高性能，在Tiny/Nano芯片上对float16类型进行优化实现，其他情况使用表达式进行标准实现。
 Sigmoid算子TBE版本的整体流程图如下图所示：
-![TBE.jpeg](https://raw.gitcode.com/user-images/assets/8104934/e9894413-c0ac-41fd-b436-741fd45d7db8/TBE.jpeg 'TBE.jpeg')
+![tbe2.jpeg](https://raw.gitcode.com/user-images/assets/8104934/cf362634-39ee-4fda-ba07-b9d58c5075de/tbe2.jpeg 'tbe2.jpeg')
 ## 算子原型
 |名称  | 类别 | dtype | format | shape | 介绍
 |--|--|--|--|--|--|
@@ -31,14 +31,28 @@ UB内存大小和核心数量获取：通过平台信息获取UB内存大小和�
 UB内存大小获取：通过GetCoreMemSize函数获取UB内存的大小，用于后续的数据切分计算。
 Tile块计算：根据UB内存大小和预定义的BLOCK_SIZE及BUFFER_NUM和不同类型下的ubDataNum，计算出每个Tile块的数据数量。
 数据切分：将输入数据按照计算出的Tile块大小进行切分，计算出每个core需要处理的数据块数量和最后一个block的剩余数据量。
-设置切分参数：将计算出的切分参数（如每个core的数据量、Tile块大小等）设置到RealDivTilingData对象中。
+设置切分参数：将计算出的切分参数（如每个core的数据量、Tile块大小等）设置到SigmoidTilingData对象中。
 这些策略确保了数据在多个核心之间的均匀分布，并且在单个核心内进行了合理的切分，以提高并行处理的效率。
 ### 3) tilingkey规划策略
-不进行tilingkey划分，在kernel侧利用输入数据的类型来走不同的分支。
+利用tilingKey，使不同Soc能够按照TBE中计算策略执行。
+tilingKey设计方案如下：
+```cpp
+if (SocVersion == platform_ascendc::SocVersion::ASCEND310P){
+        tilingKey = 1;
+    } else if (dataType == ge::DT_FLOAT16 && isTinyOrNano){
+        tilingKey = 2;
+    } else if (SocVersion == platform_ascendc::SocVersion::ASCEND910){
+        tilingKey = 3;
+    } else if (SocVersion == platform_ascendc::SocVersion::ASCEND910B || 
+    SocVersion == platform_ascendc::SocVersion::ASCEND910_93){
+        tilingKey = 4;
+    }
+```
 ## kernel侧设计方案
 进行Init和Process两个阶段，其中Process包括数据搬入（CopyIn）、计算（Compute）、搬出（CopyOut）三个阶段。
 1. 依照TBE实现，根据Soc型号和实现模式进行计算方式选择。高精度和高性能模式可以使用宏编译进行区分。
-2. Ascend C的Sigmoid算子流程见下图。![ascend.jpeg](https://raw.gitcode.com/user-images/assets/8104934/5aa74764-f7b2-4ffe-a577-bd2a74d3622a/ascend.jpeg 'ascend.jpeg')
+2. Ascend C的Sigmoid算子流程见下图。
+![ascend2.jpeg](https://raw.gitcode.com/user-images/assets/8104934/fea6d25f-54d1-49d4-bc67-605c0a481f1b/ascend2.jpeg 'ascend2.jpeg')
 ## 关联的Issue
 暂无
 ## 测试
@@ -47,7 +61,11 @@ Tile块计算：根据UB内存大小和预定义的BLOCK_SIZE及BUFFER_NUM和不
 新增readme.md文档
 ## 类型标签
 [ ] Bug修复
+
 [ ] 新特性
+
 [ ] 性能优化
+
 [ ] 文档更新
+
 [x] 其他，请描述：社区任务算子设计文档
