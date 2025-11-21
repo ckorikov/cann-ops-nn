@@ -19,6 +19,7 @@
 #include "tiling_base/tiling_templates_registry.h"
 #include "examples/add_example/op_kernel/add_example_tiling_data.h"
 #include "examples/add_example/op_kernel/add_example_tiling_key.h"
+#include <iostream>
 
 namespace optiling {
 
@@ -80,6 +81,7 @@ ge::graphStatus GetShapeAttrsInfo(gert::TilingContext* context, int64_t& totalId
             context, "AddExample: inputx,inputy,outputz shape dim = %zu, %zu, %zu, should be equal 4",
             inputShapeX.GetDimNum(), inputShapeY.GetDimNum(), outShapeZ.GetDimNum()),
         return ge::GRAPH_FAILED);
+    std::cout << "[my] 1.1" << std::endl;
 
     // 获取shape dim值
     auto nDim = inputShapeX.GetDim(INDEXZERO);
@@ -96,6 +98,7 @@ ge::graphStatus GetShapeAttrsInfo(gert::TilingContext* context, int64_t& totalId
         OP_LOGE(context, "invalid dtype");
         return ge::GRAPH_FAILED;
     }
+    std::cout << "[my] 1.2" << std::endl;
     return ge::GRAPH_SUCCESS;
 }
 
@@ -110,12 +113,15 @@ ge::graphStatus GetWorkspaceSize(gert::TilingContext* context)
 // tiling 分发入口
 static ge::graphStatus AddExampleTilingFunc(gert::TilingContext* context)
 {
+    std::cout << "[my] ----------------------------------------------" << std::endl;
+    std::cout << "[my] entering AddExampleTilingFunc" << std::endl;
     // 1、获取平台运行信息
     uint64_t ubSize;
     int64_t coreNum;
     OP_CHECK_IF(
         GetPlatformInfo(context, ubSize, coreNum) != ge::GRAPH_SUCCESS, OP_LOGE(context, "GetPlatformInfo error"),
         return ge::GRAPH_FAILED);
+    std::cout << "[my] 1" << std::endl;
     // 2、获取shape、属性信息
     int64_t totalIdx;
     ge::DataType dataType;
@@ -123,17 +129,21 @@ static ge::graphStatus AddExampleTilingFunc(gert::TilingContext* context)
     OP_CHECK_IF(
         GetShapeAttrsInfo(context, totalIdx, dataType) != ge::GRAPH_SUCCESS,
         OP_LOGE(context, "GetShapeAttrsInfo error"), return ge::GRAPH_FAILED);
+    std::cout << "[my] 2" << std::endl;
     // 3、获取WorkspaceSize信息
     OP_CHECK_IF(
         GetWorkspaceSize(context) != ge::GRAPH_SUCCESS, OP_LOGE(context, "GetWorkspaceSize error"),
         return ge::GRAPH_FAILED);
+    std::cout << "[my] 3" << std::endl;
 
     // 4、设置tiling信息
     AddExampleTilingData* tiling = context->GetTilingData<AddExampleTilingData>();
     OP_CHECK_NULL_WITH_CONTEXT(context, tiling);
+    std::cout << "[my] 4" << std::endl;
     OP_CHECK_IF(
         memset_s(tiling, sizeof(AddExampleTilingData), 0, sizeof(AddExampleTilingData)) != EOK,
         OP_LOGE(context, "set tiling data error"), return ge::GRAPH_FAILED);
+    std::cout << "[my] 5" << std::endl;
     tiling->totalLength = totalIdx;
     tiling->tileNum = TILE_NUM;
 
@@ -148,8 +158,10 @@ static ge::graphStatus AddExampleTilingFunc(gert::TilingContext* context)
         context->SetTilingKey(tilingKey);
     } else {
         OP_LOGE(context, "get dtype error");
+        std::cout << "[my] 6" << std::endl;
         return ge::GRAPH_FAILED;
     }
+    std::cout << "[my] 7" << std::endl;
     return ge::GRAPH_SUCCESS;
 }
 
