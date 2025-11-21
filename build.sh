@@ -914,6 +914,8 @@ build_single_example() {
 build_example() {
   echo $dotted_line
 
+  export ASCEND_SLOG_PRINT_TO_STDOUT=1
+
   if [ ! -d "${BUILD_PATH}" ]; then
     mkdir -p "${BUILD_PATH}"
   fi
