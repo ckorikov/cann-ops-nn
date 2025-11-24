@@ -13,11 +13,16 @@
  * \file sigmoid_grad_tiling_data.h
  * \brief tiling data struct
 */
-#ifndef _ROTARY_POSITION_EMBEDDING_GRAD_TILING_DATA_H_
-#define _ROTARY_POSITION_EMBEDDING_GRAD_TILING_DATA_H_
-
-struct SigmoidGradTilingData {
-    int64_t elementNum;
-    int64_t needCoreNum;
-};
+#ifndef SIGMOID_GRAD_TILING_DATA_H_
+#define SIGMOID_GRAD_TILING_DATA_H_
+struct SigmoidGradTilingData{
+    uint64_t smallCoreDataNum;
+    uint64_t bigCoreDataNum;
+    uint64_t finalBigTileNum;
+    uint64_t finalSmallTileNum;
+    uint64_t tileDataNum;
+    uint64_t smallTailDataNum;
+    uint64_t bigTailDataNum;
+    uint64_t tailBlockNum;
+} ;
 #endif

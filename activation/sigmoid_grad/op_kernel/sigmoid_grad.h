@@ -47,7 +47,7 @@ private:
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::QuePosition::VECIN, BUFFER_NUM> inQueueX;
     AscendC::TQue<AscendC::QuePosition::VECOUT, BUFFER_NUM> inQueueY;
-    Ascendc::TQue<AscendC::QuePosition::VECOUT, BUFFER_NUM> outputQueueZ;
+    AscendC::TQue<AscendC::QuePosition::VECOUT, BUFFER_NUM> outQueueZ;
     AscendC::TBuf<AscendC::QuePosition::VECCALC> tmp1;
     AscendC::TBuf<AscendC::QuePosition::VECCALC> tmp2;
     AscendC::TBuf<AscendC::QuePosition::VECCALC> tmp3;
@@ -97,10 +97,13 @@ __aicore__ inline void KernelSigmoidGrad<TYPE_X>::Init(
 template <typename TYPE_X>
 __aicore__ inline void KernelSigmoidGrad<TYPE_X>::CopyIn(int32_t progress)
 {
+    uint32_t offset = progress * this->tileDataNum;
+    uint32_t remain = this->coreDataNum - offset;
+    uint32_t cpSize = (this->processDataNum < remain) ? this->processDataNum : remain;
     AscendC::LocalTensor<TYPE_X> xLocal = inQueueX.AllocTensor<TYPE_X>();
     AscendC::LocalTensor<TYPE_X> yLocal = inQueueY.AllocTensor<TYPE_X>();
-    AscendC::DataCopy(xLocal, xGm[progress * this->tileDataNum], this->processDataNum);
-    AscendC::DataCopy(yLocal, yGm[progress * this->tileDataNum], this->processDataNum);
+    AscendC::DataCopy(xLocal, xGm[offset], cpSize);
+    AscendC::DataCopy(yLocal, yGm[offset], cpSize);
     inQueueX.EnQue(xLocal);
     inQueueY.EnQue(yLocal);
 }
@@ -108,8 +111,11 @@ __aicore__ inline void KernelSigmoidGrad<TYPE_X>::CopyIn(int32_t progress)
 template <typename TYPE_X>
 __aicore__ inline void KernelSigmoidGrad<TYPE_X>::CopyOut(int32_t progress)
 {
+    uint32_t offset = progress * this->tileDataNum;
+    uint32_t remain = this->coreDataNum - offset;
+    uint32_t cpSize = (this->processDataNum < remain) ? this->processDataNum : remain;
     AscendC::LocalTensor<TYPE_X> zLocal = outQueueZ.DeQue<TYPE_X>();
-    AscendC::DataCopy(zGm[progress * this->tileDataNum], zLocal, this->processDataNum);
+    AscendC::DataCopy(zGm[offset], zLocal, cpSize);
     outQueueZ.FreeTensor(zLocal);
 }
 
@@ -132,7 +138,7 @@ __aicore__ inline void KernelSigmoidGrad<TYPE_X>::Compute(int32_t progress)
         AscendC::PipeBarrier<PIPE_V>();
         AscendC::Mul(p1, p1, yFP32, this->processDataNum);
         AscendC::PipeBarrier<PIPE_V>();
-        AscendC::Mul(xFP32, xFp32, p1, this->processDataNum);
+        AscendC::Mul(xFP32, xFP32, p1, this->processDataNum);
         AscendC::PipeBarrier<PIPE_V>();
         AscendC::Cast(zLocal, xFP32, AscendC::RoundMode::CAST_RINT, this->processDataNum);
     } else {
@@ -142,7 +148,7 @@ __aicore__ inline void KernelSigmoidGrad<TYPE_X>::Compute(int32_t progress)
         AscendC::PipeBarrier<PIPE_V>();
         AscendC::Mul(zLocal, xLocal, p1, this->processDataNum);
     }
-    outQueueX.EnQue<TYPE_X>(zLocal);
+    outQueueZ.EnQue<TYPE_X>(zLocal);
     inQueueX.FreeTensor(xLocal);
     inQueueY.FreeTensor(yLocal);
 }

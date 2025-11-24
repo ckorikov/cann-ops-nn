@@ -9,68 +9,40 @@
  */
 
 /*!
- * \file sigmoid_grad_infershape.cpp
- * \brief InferShape and InferDataType implementation for SigmoidGrad operator
+ * \file sigmoid_grad_infer.cpp
+ * \brief
  */
-
-#include "log/log.h"
 #include "register/op_impl_registry.h"
+#include "log/log.h"
 
 using namespace ge;
 
 namespace ops {
+static constexpr int64_t IDX_0 = 0;
 
-static constexpr int64_t IDX_0 = 0;  // grad_output index
-static constexpr int64_t IDX_1 = 1;  // output index
-
-/**
- * @brief InferShape for SigmoidGrad
- * 
- * SigmoidGrad computes: grad_input = grad_output * output * (1 - output)
- * The output shape is the same as input shapes (all inputs must have the same shape)
- */
-static ge::graphStatus InferShape4SigmoidGrad(gert::InferShapeContext* context)
+static ge::graphStatus InferShapeSigmoidGrad(gert::InferShapeContext* context)
 {
-    OP_LOGD(context, "Begin to do InferShape4SigmoidGrad");
+    OP_LOGD(context->GetNodeName(), "Begin to do InferShapeSigmoidGrad");
 
-    // Get input shapes
-    const gert::Shape* gradOutputShape = context->GetInputShape(IDX_0);
-    OP_CHECK_NULL_WITH_CONTEXT(context, gradOutputShape);
-    
-    const gert::Shape* outputShape = context->GetInputShape(IDX_1);
-    OP_CHECK_NULL_WITH_CONTEXT(context, outputShape);
+    // get input shapes
+    const gert::Shape* xShape = context->GetInputShape(IDX_0);
+    OP_CHECK_NULL_WITH_CONTEXT(context, xShape);
 
-    // Get output shape
-    gert::Shape* gradInputShape = context->GetOutputShape(IDX_0);
-    OP_CHECK_NULL_WITH_CONTEXT(context, gradInputShape);
+    // get output shapes
+    gert::Shape* yShape = context->GetOutputShape(IDX_0);
+    OP_CHECK_NULL_WITH_CONTEXT(context, yShape);
 
-    // For element-wise operation, output shape is the same as input shape
-    // We use gradOutputShape as the reference
-    size_t dimNum = gradOutputShape->GetDimNum();
-    gradInputShape->SetDimNum(dimNum);
-    
-    for (size_t i = 0; i < dimNum; i++) {
-        int64_t dim = gradOutputShape->GetDim(i);
-        gradInputShape->SetDim(i, dim);
+    // 填充输出shape大小
+    auto xShapeSize = xShape->GetDimNum();
+    yShape->SetDimNum(xShapeSize);
+    for (size_t i = 0; i < xShapeSize; i++) {
+        int64_t dim = xShape->GetDim(i);
+        yShape->SetDim(i, dim);
     }
 
-    OP_LOGD(context, "End to do InferShape4SigmoidGrad");
+    OP_LOGD(context->GetNodeName(), "End to do InferShapeSigmoidGrad");
     return GRAPH_SUCCESS;
 }
 
-static graphStatus InferDataType4SigmoidGrad(gert::InferDataTypeContext* context)
-{
-    OP_LOGD(context, "Begin to do InferDataType4SigmoidGrad");
-
-    auto input_dtype = context->GetInputDataType(IDX_0);
-
-    context->SetOutputDataType(IDX_0, input_dtype);
-
-    OP_LOGD(context, "End to do InferDataType4SigmoidGrad");
-
-    return GRAPH_SUCCESS;
-}
-
-IMPL_OP_INFERSHAPE(SigmoidGrad).InferShape(InferShape4SigmoidGrad).InferDataType(InferDataType4SigmoidGrad);
-
+IMPL_OP_INFERSHAPE(SigmoidGrad).InferShape(InferShapeSigmoidGrad);
 } // namespace ops
