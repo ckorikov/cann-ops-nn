@@ -13,8 +13,8 @@
 #include "opdev/op_executor.h"
 
 namespace l0op {
-const aclTensor *ReluGrad(const aclTensor *gradOutput,
-                          const aclTensor *self,
+const aclTensor *ReluGrad(const aclTensor *input_gradients,
+                          const aclTensor *input_features,
                           aclOpExecutor *executor);
 
 }
