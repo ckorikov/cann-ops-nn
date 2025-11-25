@@ -335,6 +335,22 @@ TEST_F(MaskedSoftmaxWithRelPosBiasTiling, B_tiling_50) {
   testTiling(x_shape, atten_mask_shape, bias_shape, y_shape, 1.0, false, 5004);
 }
 
+TEST_F(MaskedSoftmaxWithRelPosBiasTiling, B_tiling_501) {
+  int32_t B = 48;
+  int32_t W = 1;
+  int32_t N = 1;
+  int32_t S1 = 16;
+  int32_t S2 = 16;
+  gert::StorageShape x_shape = {{B, W, N, S1, S2}, {B, W, N, S1, S2}};
+  gert::StorageShape atten_mask_shape = {{W, S1, S2}, {W, S1, S2}};
+  gert::StorageShape bias_shape = {{N, S1, S2}, {N, S1, S2}};
+  gert::StorageShape y_shape = {{B, W, N, S1, S2}, {B, W, N, S1, S2}};
+  testTiling(x_shape, atten_mask_shape, bias_shape, y_shape, 2.0, true, 5001);
+  testTiling(x_shape, atten_mask_shape, bias_shape, y_shape, 1.0, true, 5002);
+  testTiling(x_shape, atten_mask_shape, bias_shape, y_shape, 2.0, false, 5003);
+  testTiling(x_shape, atten_mask_shape, bias_shape, y_shape, 1.0, false, 5004);
+}
+
 TEST_F(MaskedSoftmaxWithRelPosBiasTiling, B_tiling_51) {
   int32_t B = 48;
   int32_t W = 1;
