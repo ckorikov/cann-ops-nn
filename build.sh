@@ -1048,6 +1048,10 @@ if [[ -z "$GENOP_NAME" ]] || [[ -z "$GENOP_TYPE" ]]; then
 }
 
 main() {
+  echo "-------------------test-------------------"
+  ldd --version
+  echo "-------------------test-------------------"
+
   checkopts "$@"
   if [[ "$ENABLE_GENOP" == "TRUE" ]]; then
     gen_op
