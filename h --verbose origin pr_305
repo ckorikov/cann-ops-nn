@@ -1,0 +1,208 @@
+* [33mbe2524fb[m[33m ([m[1;36mHEAD -> [m[1;32mpr_305[m[33m, [m[1;31morigin/pr_305[m[33m)[m 修改tilingKey,增加bfloat16类型,实现非对齐,增加核内同步,修改注释部分相关问题
+* [33m3f19f9ce[m 修改tilingKey,增加bfloat16类型,实现非对齐,增加核内同步,修改注释部分相关问题
+* [33me9f31701[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmaster[m[33m)[m HardSwish算子开发
+* [33mc79ee099[m expand_into_jagged_permute算子编译告警清理
+* [33m1778f887[m support experimental
+* [33m1919d86c[m docs: optimize contributing guide for new operators
+* [33m15017e34[m 删除RNNV2重复UT代码
+* [33m18a3a87f[m add softmax_cross_entropy_with_logits
+* [33m1d67b94e[m 修改opapi UT 引用路径问题
+* [33me2f53105[m delete commercial_release docs
+* [33m3d7b14d6[m fix topKPS 算子unuesed warning，修复编译告警
+* [33mf5b94997[m update guide docs
+* [33m607c1717[m FixApplyTopkToppNN
+* [33m503fb1e6[m 添加matmul目录下2个aclnn接口examples
+* [33mde44aabf[m 删除aclnnAdvanceStepV2接口的文档
+* [33m5ab9c705[m fix kv_rms_norm_rope_cache ut
+* [33m918dfca6[m 添加matmul目录下3个aclnn接口opapi ut用例
+* [33m11b557fe[m Fix aclnnQuantConvolution Conv3DV2 tiling kAL1 upper bound
+* [33mab03b027[m add pool opapiUT and example
+* [33m98f1f547[m add activation opapi
+* [33m4f0df5b9[m add fast_gelu,fast_gelu_grad opapi ut
+* [33mb54c9c78[m add example
+* [33m31501829[m 添加index类算子部分opapi类型UT&修改aclnnEmbeddingBag中的错误注释
+* [33me70c3ded[m add group_norm_Silu example
+* [33mf19fd84a[m GroupNorm系列算子文档上库
+* [33m19e1063b[m aclnn_example_opapi_ut
+* [33me298592c[m opapi_ut
+* [33ma019b02e[m add foreach examples & fix duplicate geir
+* [33medb435c3[m fix foreach opapi ut
+* [33m7a9a7a5a[m 修复ophost ut以及解决run example链接顺序问题
+* [33mf66063da[m 添加matmul目录下6个aclnn接口examples
+* [33mfdab0267[m activation opapi ut
+* [33mba1e545c[m nn仓新增topKtopPSample算子
+* [33md08bc939[m fix groupnorm文档
+* [33mda24b797[m readme 描述更新
+* [33mcf7bbe6b[m matmulv3 单核切k,NK模板增加拦截非对齐shape
+* [33m667ada57[m batch_mat_mul_v3 readme资料修改
+* [33ma85f7e7b[m 资料修改
+* [33m13bdc633[m 修复index类算子README
+* [33m5b4b6312[m 修改资料issue问题
+* [33m3fcef6be[m 完善改进 mat_mul_v3 README文档
+* [33m0991925b[m Fix Conv3DV2 README Typo
+* [33ma99ebe49[m 修复描述错误
+* [33m1e0e7f1f[m aclnn注释整改
+* [33m3c887de6[m opapi activtion ut
+* [33mb7cd8b64[m activation opapi ut修改
+* [33m9d1d765e[m fix_ut
+* [33m5ac5d42a[m matmul README文档整改完善
+* [33m5d622d13[m 修复 matmul/common目录、convert_weight_to_int4_pack 算子 进行 op_api ut测试时产生的编译告警问题
+* [33mc6f7768e[m 修改md
+* [33m4c1e500f[m 补充add_rms_norm_quant样例代码
+* [33mc7819ec4[m fix for issue 89 and 86
+* [33md9db6e73[m 适配无ophost代码算子的ut增量编译
+* [33m92060846[m pool目录头文件错误修改
+* [33m6ddad600[m nn仓matmul kernel ut相关路径头文件重构
+* [33m9f987f3a[m masked_softmax_with_rel_pos_bias修复kernel ut
+* [33m3d71222b[m 修改有误的注释内容
+* [33m22965853[m add_expand_into_jagged_permute
+* [33m04fa1194[m 修复 mmv3 bmmv3 qbmmv3 aclnn接口注释错误
+* [33ma9ff6e26[m aclnn_convert_weight_to_int4_pack代码迁移至nn仓
+* [33m5cd11e98[m fix 编译告警
+* [33mfd3a3d11[m fix build warning
+* [33mc1638fb6[m swiglu 删去注释代码，增强tiling校验
+* [33me5df8ad7[m 修改大模型扫描资料问题
+* [33m5ec6c4a7[m compile_optimize_stage1
+* [33mb012ccc0[m asc build kernel
+* [33m23736aa6[m 修复kernel文件有后缀的情况下编译无法打包.o和json文件的问题
+* [33m284ab5f5[m Correcting doc issues
+* [33m5b6408e0[m activation opapi ut修改
+* [33m21a1f29d[m fix InplaceScatterAdd readme
+* [33mab692711[m FlatQuant支持长序列+性能优化
+* [33ma6bb8489[m update doc v5.0
+* [33mf5d9ede5[m 修改aclnn资料
+* [33m50890b4c[m Sync Quant Conv3D infershape UT
+* [33m54768d07[m 软链接修复
+* [33m657154da[m oplist new style
+* [33mdbf0e2aa[m fix DQUSV2 compile warnings
+* [33m1c6efd0d[m fix codecheck bug
+* [33mc489b93d[m fix rnnv2ut
+* [33m5229346c[m ‘修改和上库md’
+* [33ma4905db5[m [Bugfix] 修复addmm example中的问题，修复matmulv3 infershape向上对齐实现方式不同的问题
+* [33m5ec2e1e0[m /approve
+* [33m39dfc8d2[m add kernel ut for tbmm
+* [33m763295b4[m update 产品支持
+* [33ma344c449[m update 产品支持
+* [33m0f483ee6[m 修改quant目录下存在空指针、格式化漏洞等问题
+* [33m1f50cf7c[m enable kernel ut for weight_quant_batch_matmul_v2
+* [33me8286182[m add foreach_non_finite_check_and_unscale host ut
+* [33m422098e3[m 修正masked_softmax_with_rel_pos_bias算子tiling、infershape对应ut用例
+* [33m306c1b6b[m 新增QuantBatchMatmulV4 kernel ut
+* [33me3f84511[m add kernel ut for gemmv2 mmv3 bmmv3 qbmmv3
+* [33m92c02ed4[m applyadamwv2_opensource
+* [33m7e8320bd[m mselossv2kernel_ut
+* [33med943785[m fix ut error
+* [33mc1545107[m rnnPositionChange
+* [33mc2f9ea78[m add op embedding_bag,scatter_elements_v2 example
+* [33m2ac98d6b[m add conv transpose ut
+* [33mae2cddfa[m wqbmmv2 tilingkey整改合并
+* [33mdba2450d[m add foreach host ut
+* [33m964be4dd[m 修改norm下样例代码问题
+* [33m511503b1[m 修复conv目录下存在逻辑、重复代码问题
+* [33m7bcebf20[m quantbatchmatmul 修复编译警告
+* [33m4384b110[m 【bugfix】kernel ut 整改
+* [33m48e0dc8b[m 编译告警(unused-function)解决(level2_base_loss.h)
+* [33m06d6b18e[m adaptive_avg_pool3d,adaptive_max_pool3d,avg_pool3_d,avg_pool3_d_grad,max_pool3d_grad_with_argmax,max_pool3d_with_argmax_v2算子opapi编译告警修改
+* [33m1c2de786[m 修复infershape中先使用后校验nullptr的问题，修复n_x2_dim位置
+* [33m2cc78fa3[m 修复quant类算子kernel ut不执行的问题
+* [33mc3919121[m 修复norm类算子opkernel UT error
+* [33m9eb1b2c7[m rms_norm_quant opkernel UT error fix
+* [33mb45ac62b[m fix compliation warning
+* [33m8595d59b[m 修复SwiGluQuant大shape精度问题
+* [33m49589d34[m ctcloss_v3grad,kernelut_fix
+* [33m7bf556ae[m mse_loss_v2,advance_step,apply_fused_ema_adam,mse_loss_v2,logit_grad,logit,chamfer_distance_grad,kenerl_ut_fix
+* [33m1d414993[m 清理index类算子编译过程中的告警，修复gather_elements_v2的超大shape场景运行报错与修复算子ophost ut未运行
+* [33m4882c709[m 修复pooling目录下存在资源泄露
+* [33m497dc8a6[m 修复MatMulV3、WeightQuantBatchMatMulV2算子ophost编译告警
+* [33mce1724f2[m gelu_quant，geglu_v2，softplus_v2_grad  warning消除
+* [33md8a763e5[m add foreach kernel ut
+* [33mf8f5e723[m fix opapiUT for pooling
+* [33mc647e38a[m Update convolution forward examples
+* [33m394d707a[m 更改Norm算子内host的编译告警
+* [33m7ecb0bfd[m celoss kernel ut
+* [33m3d0cad46[m 增加和调整NORM算子的看护用例
+* [33mcd9c0049[m fix group_norm_silu ut
+* [33m0e00f88c[m fix ops-nn_compile_ophost_warnings
+* [33m6d377b11[m 编译告警解决（Loss类算子）
+* [33mc23bb126[m ophost  opapi UT适配
+* [33m1074ec43[m fix-DynamicQuantUpdateScatter-UT
+* [33ma9c80c96[m dequant_swiglu_quant host侧修改
+* [33m3bf4267d[m 修复batch_mat_mul_v3 gemm_v2 mat_mul_v3 quant_batch_matmul_v3 quant_batch_matmul_v4 约束描述
+* [33m72eba4e7[m ophost opapi UT适配
+* [33m925b1ba8[m nn-dev仓同步修复issue18
+* [33mc6fc2cf6[m 更改RNN tiling文件
+* [33m039383d3[m 修复 matmul 下 gemm_v2, quant_batch_matmul_v3, quant_matmul_reduce_sum 算子 进行 ut 测试时用例缺失报错问题
+* [33m752a8237[m wqbmmv2 tilingkey整改
+* [33m2ab944b5[m Tbmm Tilingkey Normalization
+* [33me14c4eee[m 修改 index 类算子 linear_index_v2 的kernel UT 中的error日志误报
+* [33m01bfb8cf[m 修复 matmul/batch_mat_mul_v3 算子 进行op_host 和 op_api ut测试时产生的编译告警问题
+* [33m4023e4c2[m 修改rnn doc 修复
+* [33mfc102e5e[m quantmatmul tilingkey整改
+* [33m87a66d70[m fix issue 11
+* [33m12fbd5c8[m [swi_glu/swi_glu_grad] kernel ut修复；host ut修复；增加example
+* [33mc1d89aa2[m 修改 index 类算子kernel UT 中的error日志误报
+* [33m900e9337[m 文档更新：MSELossV2
+* [33m50854088[m ophost warning fix
+* [33m027c5c3a[m add SMS/SMSG examples
+* [33mbf03558f[m fix tbmm mmad compile warning
+* [33mc9b03748[m msda ut fix
+* [33mb17c8b62[m dequant_swiglu_quant ut error修复
+* [33mc80e6362[m fix pooling ophost opkernel UT
+* [33m87a6f920[m update doc
+* [33ma6cbdeca[m Add Conv3DV2 example
+* [33m56240d02[m add experimental
+* [33m8ee323a6[m fix SMS/SMSG ut
+* [33m7c95a27b[m 适配dlog_pub.h文件路径变动
+* [33mad8129da[m kernal ut error 修复
+* [33m338f8b9a[m fix eigen compilation using cuda keyword.
+* [33m301b0cdd[m host ut error 修复
+* [33mc1f86702[m 修复日志打印有歧义问题
+* [33maf63f865[m Corrected the op_list.md
+* [33m402244ae[m fix rnn ut
+* [33m2e59570f[m 公网地址安全整改
+* [33m3e1113e4[m ut过程下载的third_party放到build目录下
+* [33m9a2ee5e9[m fix lisence
+* [33mcf1e48f0[m AddAclnnConvCases
+* [33m6593ca1b[m fix run example
+* [33m9c05f942[m 同步example、ut
+* [33m578fecac[m add fix AdaptiveMaxPool3d\Grad example
+* [33mb49c1c1e[m fix quant_matmul_reduce_sum_weight_nz example bug
+* [33m4bc1b3bf[m run example without redundant build
+* [33m4781de69[m 添加scatter_elements_v2的infershape UT与embedding_bag的kernelUT
+* [33m8daa0ab1[m conv ut
+* [33m7fa913d6[m update ut
+* [33m9e27b020[m fix ut fail in arm env
+* [33me5f864a6[m 同步foreach kernel ut至开源nn仓
+* [33me98eb8fa[m update example
+* [33mc446b1c3[m update toolkit
+* [33mba661d7b[m delete level2
+* [33m4b2b2581[m 同步foreach kernel ut至开源nn仓
+* [33mf94096cc[m delete failed examples
+* [33m14fef94f[m License
+* [33m81cd5268[m kernelUT同步和编译warning同步
+* [33m24a637ca[m gegluv2、geglugradv2、geluquant Kernel UT
+* [33m3ffad537[m change version
+* [33mdd1a82e9[m GeluQuant资料修改
+* [33mb954f529[m add ut for ctclossv3
+* [33mf2ce057a[m add ut golden
+* [33m28817546[m add ut for crossv2 and ctclossv3grad
+* [33m3959318d[m warning 整改
+* [33m0e269217[m change exit()
+* [33mec4527c7[m ut kernel
+* [33m82ba6b54[m change version
+* [33mc3b086d3[m fix docs
+* [33m57e1ecb4[m 修改GeluQuant算子资料
+* [33m32f0b355[m CCE指令整改
+* [33me6263ba1[m 修改aclnn文档
+* [33m55151ff5[m 910_93 binary filename change
+* [33m71da3659[m fix conv ut
+* [33m9c13a051[m Add README for convolution_foward path
+* [33mdd9b6a83[m 编译告警清理
+* [33mc9d777af[m 开源声明整改
+* [33mdaa8051b[m modify aclnn docs
+* [33m305aec95[m 公网地址
+* [33m8ee8e225[m matmul testcase name modify
+* [33m541a04fa[m rectify profile
+* [33m760c3253[m FixInstructions
+* [33me11fe07f[m init
+* [33m6733c3cb[m Initial commit
