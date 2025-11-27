@@ -97,13 +97,10 @@ __aicore__ inline void KernelSigmoidGrad<TYPE_X>::Init(
 template <typename TYPE_X>
 __aicore__ inline void KernelSigmoidGrad<TYPE_X>::CopyIn(int32_t progress)
 {
-    uint32_t offset = progress * this->tileDataNum;
-    uint32_t remain = this->coreDataNum - offset;
-    uint32_t cpSize = (this->processDataNum < remain) ? this->processDataNum : remain;
     AscendC::LocalTensor<TYPE_X> xLocal = inQueueX.AllocTensor<TYPE_X>();
     AscendC::LocalTensor<TYPE_X> yLocal = inQueueY.AllocTensor<TYPE_X>();
-    AscendC::DataCopy(xLocal, xGm[offset], cpSize);
-    AscendC::DataCopy(yLocal, yGm[offset], cpSize);
+    AscendC::DataCopy(xLocal, xGm[progress * this->tileDataNum], this->processDataNum);
+    AscendC::DataCopy(yLocal, yGm[progress * this->tileDataNum], this->processDataNum);
     inQueueX.EnQue(xLocal);
     inQueueY.EnQue(yLocal);
 }
@@ -111,11 +108,8 @@ __aicore__ inline void KernelSigmoidGrad<TYPE_X>::CopyIn(int32_t progress)
 template <typename TYPE_X>
 __aicore__ inline void KernelSigmoidGrad<TYPE_X>::CopyOut(int32_t progress)
 {
-    uint32_t offset = progress * this->tileDataNum;
-    uint32_t remain = this->coreDataNum - offset;
-    uint32_t cpSize = (this->processDataNum < remain) ? this->processDataNum : remain;
     AscendC::LocalTensor<TYPE_X> zLocal = outQueueZ.DeQue<TYPE_X>();
-    AscendC::DataCopy(zGm[offset], zLocal, cpSize);
+    AscendC::DataCopy(zGm[progress * this->tileDataNum], zLocal, this->processDataNum);
     outQueueZ.FreeTensor(zLocal);
 }
 
