@@ -11,7 +11,7 @@
 
 - 算子功能：GroupNorm用于计算输入张量的组归一化结果，均值，标准差的倒数，该算子是对GroupNorm的反向计算。用于计算输入张量的梯度，以便在反向传播过程中更新模型参数。
 - 计算公式：
-
+  
   $$
   d\beta = \sum_{i=1}^n dy
   $$
@@ -19,7 +19,7 @@
   $$
   d\gamma = \sum_{i=1}^n (dy \cdot \hat{x})
   $$
-
+  
   $$
   dx = mean \cdot rstd \cdot \gamma \begin{bmatrix}
   dy - \frac{1}{N}  (d\beta + \hat{x} \cdot d\gamma)
@@ -73,7 +73,7 @@
       <td>FLOAT16、FLOAT32、BFLOAT16</td>
       <td>ND</td>
     </tr>
-    </tr>
+    <tr>
       <td>gamma</td>
       <td>输入</td>
       <td>表示每个channel的缩放系数，对应公式中的`γ`，数据类型与`mean`相同。必须是1D。`gamma`的值需要与`x`的C轴值一致。</td><!--C在IR原型中没有这些参数，看看么破-->
@@ -118,7 +118,7 @@
     <tr>
       <td>dx</td>
       <td>输出</td>
-      <td>计算输出的梯度，用于更新输入`x`的梯度，对应公式中的`dx`。数据类型与`dy`相同，shape与`x`相同，</td>
+      <td>计算输出的梯度，用于更新输入`x`的梯度，对应公式中的`dx`。数据类型与`dy`相同，shape与`x`相同。</td>
       <td>FLOAT16、FLOAT32、BFLOAT16</td>
       <td>ND</td>
     </tr>

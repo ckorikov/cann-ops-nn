@@ -12,13 +12,13 @@
 - 算子功能：对输入x进行量化操作，支持设置axis以指定scale和offset对应的轴，scale和offset的shape需要满足和axis指定x的轴相等或1。axis当前支持设置最后两个维度。
 - 计算公式：
   - sqrt\_mode为false时，计算公式为：
-
+    
     $$
     y = round((x * scale) + offset)
     $$
 
   - sqrt\_mode为true时，计算公式为：
-
+    
     $$
     y = round((x * scale * scale) + offset)
     $$
@@ -49,7 +49,7 @@
       <td>ND</td>
     </tr>
     <tr>
-      <td>scale/td>
+      <td>scale</td>
       <td>输入</td>
       <td>量化中的scale值，对应公式中的`scale`。</td>
       <td>FLOAT16、FLOAT32、BFLOAT16</td>
@@ -58,7 +58,7 @@
     <tr>
       <td>offset</td>
       <td>可选输入</td>
-      <td>反向量化中的offset值，对应公式中的`offset`。</td>
+      <td>反量化中的offset值，对应公式中的`offset`。</td>
       <td>FLOAT16、FLOAT32、BFLOAT16</td>
       <td>ND</td>
     </tr>
@@ -99,10 +99,11 @@
     </tr>
   </tbody></table>
 
-- <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>：
-  - 输出Tensor数据类型仅支持INT8、INT4。<!--INT32 -->
-  - dst_type：支持取值2，29，分别表示INT8、INT4。<!--INT32(3)aclnn中有这个类型-->
-  - axis：支持指定x的最后两个维度（假设输入x维度是xDimNum，axis取值范围是[-2，-1]或[xDimNum-2，xDimNum-1]）。
+
+  - <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>：
+    - 输出Tensor数据类型仅支持INT8、INT4。<!--INT32 -->
+    - dst_type：支持取值2，29，分别表示INT8、INT4。<!--INT32(3)aclnn中有这个类型-->
+    - axis：支持指定x的最后两个维度（假设输入x维度是xDimNum，axis取值范围是[-2，-1]或[xDimNum-2，xDimNum-1]）。
 
 ## 约束说明
 

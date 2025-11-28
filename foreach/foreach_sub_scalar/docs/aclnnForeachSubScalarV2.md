@@ -9,9 +9,7 @@
 
 ## 功能说明
 
-- 算子功能：
-  返回一个和输入张量列表同样形状大小的新张量列表，它的每一个张量是输入张量列表的每个张量进行scalar相减运算的结果。
-  本接口相较于[aclnnForeachSubScalar](aclnnForeachSubScalar.md)，修改入参scalar的结构类型aclTensor为aclScalar，请根据实际情况选择合适的接口。
+- 算子功能：对输入张量列表的每个张量与标量scalar执行相减运算。本接口相较于[aclnnForeachSubScalar](aclnnForeachSubScalar.md)，修改入参scalar的结构类型aclTensor为aclScalar，请根据实际情况选择合适的接口。
 - 计算公式：
 
   $$
@@ -73,8 +71,8 @@ aclnnStatus aclnnForeachSubScalarV2(
       <td>x</td>
       <td>输入</td>
       <td>表示进行减法运算中被减数的张量列表，对应公式中的`x`。</td>
-      <td><ul><li>支持空tensor。</li><li>该参数中所有Tensor的数据类型保持一致。</li></ul></td>
-      <td>FLOAT、FLOAT16、BFLOAT16、INT32</td>
+      <td><ul><li>支持空Tensor。</li><li>该参数中所有Tensor的数据类型保持一致。</li></ul></td>
+      <td>FLOAT32、FLOAT16、BFLOAT16、INT32</td>
       <td>ND</td>
       <td>0-8</td>
       <td>×</td>
@@ -83,9 +81,9 @@ aclnnStatus aclnnForeachSubScalarV2(
       <td>scalar</td>
       <td>输入</td>
       <td>表示进行减法运算中的被减数，对应公式中的`scalar`。</td>
-      <td><ul><li>当`x`的数据类型为FLOAT, BFLOAT16时，数据类型支持FLOAT, DOUBLE。</li><li>当`x`的数据类型为FLOAT16时，数据类型支持FLOAT16, DOUBLE。</li><li>当`x`的数据类型为INT32时，数据类型支持INT32, INT64。</li></ul></td>
-      <td>FLOAT、FLOAT16、INT32、INT64、DOUBLE</td>
-      <td>ND</td>
+      <td>数据类型与入参`x`的数据类型具有一定对应关系：<ul><li>当`x`的数据类型为FLOAT32、BFLOAT16时，数据类型支持FLOAT32、DOUBLE。</li><li>当`x`的数据类型为FLOAT16时，数据类型支持FLOAT16、DOUBLE。</li><li>当`x`的数据类型为INT32时，数据类型支持INT32、INT64。</li></ul></td>
+      <td>FLOAT32、FLOAT16、INT32、INT64、DOUBLE</td>
+      <td>-</td>
       <td>-</td>
       <td>-</td>
     </tr>
@@ -93,8 +91,8 @@ aclnnStatus aclnnForeachSubScalarV2(
       <td>out</td>
       <td>输出</td>
       <td>表示减法运算的输出张量列表，对应公式中的`y`。</td>
-      <td><ul><li>支持空tensor。</li><li>该参数中所有Tensor的数据类型保持一致。</li><li>数据类型和数据格式与入参`x`的数据类型和数据格式一致，shapesize大于等于入参`x`的shapesize。</li></ul></td>
-      <td>FLOAT、FLOAT16、BFLOAT16、INT32</td>
+      <td><ul><li>支持空Tensor。</li><li>该参数中所有Tensor的数据类型保持一致。</li><li>数据类型和数据格式与入参`x`的数据类型和数据格式一致，shape size大于等于入参`x`的shape size。</li></ul></td>
+      <td>FLOAT32、FLOAT16、BFLOAT16、INT32</td>
       <td>ND</td>
       <td>0-8</td>
       <td>×</td>
@@ -146,8 +144,8 @@ aclnnStatus aclnnForeachSubScalarV2(
       <td>传入的x、scalar、out是空指针。</td>
     </tr>
     <tr>
-      <td rowspan="6">ACLNN_ERR_PARAM_INVALID</td>
-      <td rowspan="6">161002</td>
+      <td rowspan="5">ACLNN_ERR_PARAM_INVALID</td>
+      <td rowspan="5">161002</td>
       <td>x、scalar和out的数据类型不在支持的范围之内。</td>
     </tr>
     <tr>
@@ -242,7 +240,7 @@ int64_t GetShapeSize(const std::vector<int64_t>& shape) {
 }
 
 int Init(int32_t deviceId, aclrtStream* stream) {
-  // 固定写法，AscendCL初始化
+  // 固定写法，资源初始化
   auto ret = aclInit(nullptr);
   CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclInit failed. ERROR: %d\n", ret); return ret);
   ret = aclrtSetDevice(deviceId);
@@ -276,7 +274,7 @@ int CreateAclTensor(const std::vector<T>& hostData, const std::vector<int64_t>& 
 }
 
 int main() {
-  // 1. （固定写法）device/stream初始化，参考AscendCL对外接口列表
+  // 1. （固定写法）device/stream初始化，参考acl API手册
   // 根据自己的实际device填写deviceId
   int32_t deviceId = 0;
   aclrtStream stream;

@@ -6,23 +6,23 @@
 | ---- | :----:|
 |Atlas A3 训练系列产品/Atlas A3 推理系列产品|√|
 |Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件|√|
-|Atlas 200I/500 A2推理产品|×|
+ 
 
 ## 功能说明
 
-- 算子功能：对于输入数据self，使用scale和zero_point对输入self在指定轴axis上进行伪量化处理，并根据quant_min和quant_max对伪量化输出进行值域更新，最终返回结果out及对应位置掩码mask。
+- 算子功能：对于输入数据self，使用scale和zeroPoint对输入self在指定轴axis上进行伪量化处理，并根据quantMin和quantMax对伪量化输出进行值域更新，最终返回结果out及对应位置掩码mask。
 - 计算公式：根据算子功能先计算临时变量qval，再计算得出out和mask。
 
   $$
-  qval = Round(std::nearby\_int(self / scale) + zero\_point)
+  qval = Round(std::nearby\_int(self / scale) + zeroPoint)
   $$
 
   $$
-  out = (Min(quant\_max, Max(quant\_min, qval)) - zero\_point) * scale
+  out = (Min(quantMax, Max(quantMin, qval)) - zeroPoint) * scale
   $$
 
   $$
-  mask = (qval >= quant\_min)   \&  (qval <= quant\_max)
+  mask = (qval >= quantMin)   \&  (qval <= quantMax)
   $$
 
 ## 参数说明

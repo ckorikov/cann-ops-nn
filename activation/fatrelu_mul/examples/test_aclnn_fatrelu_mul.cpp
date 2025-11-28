@@ -9,7 +9,6 @@
  */
 #include <iostream>
 #include <vector>
-#include <unistd.h>
 #include "acl/acl.h"
 #include "aclnnop/aclnn_fatrelu_mul.h"
 
@@ -151,6 +150,7 @@ int main() {
 
   // 7.释放device资源，需要根据具体API的接口定义修改
   aclrtFree(inputDeviceAddr);
+  aclrtFree(threDeviceAddr);
   aclrtFree(outDeviceAddr);
   if (workspaceSize > 0) {
     aclrtFree(workspaceAddr);

@@ -2,10 +2,10 @@
 
 ## 产品支持情况
 
-| 产品                                                         | 是否支持 |
-| :----------------------------------------------------------- | :------: |
-| <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>     |    √     |
-| <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term> |    √     |
+|产品             |  是否支持  |
+|:-------------------------|:----------:|
+|  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
 
 ## 功能说明
 
@@ -110,7 +110,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>x</td>
       <td>输入</td>
       <td>算子输入的Tensor。对应公式中的`x`。</td>
-      <td><ul><li>支持空tensor。</li></ul></td>
+      <td><ul><li>支持空Tensor。</li></ul></td>
       <td>FLOAT16、BFLOAT16</td>
       <td>ND</td>
       <td>大于1维</td>
@@ -120,7 +120,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>smoothScalesOptional</td>
       <td>输入</td>
       <td>算子输入的smoothScales。对应公式描述中的`smoothScalesOptional`。</td>
-      <td><ul><li>支持空tensor。</li><li>数据类型要和x保持一致。</li><li>当没有groupIndexOptional时，shape维度是x的最后一维。当有groupIndexOptional时，shape是两维，第一维大小是专家数，不超过1024，第二维大小是x的最后一维。</li></ul></td>
+      <td><ul><li>支持空Tensor。</li><li>数据类型要和x保持一致。</li><li>当没有groupIndexOptional时，shape维度是x的最后一维。当有groupIndexOptional时，shape是两维，第一维大小是专家数，不超过1024，第二维大小是x的最后一维。</li></ul></td>
       <td>FLOAT16、BFLOAT16</td>
       <td>ND</td>
       <td>2</td>
@@ -130,7 +130,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>groupIndexOptional</td>
       <td>输入</td>
       <td>算子输入的groupIndex。</td>
-      <td><ul><li>支持空tensor。</li><li>shape只有一维。</li></ul></td>
+      <td><ul><li>支持空Tensor。</li><li>shape只有一维。</li></ul></td>
       <td>FLOAT16、BFLOAT16</td>
       <td>ND</td>
       <td>1</td>
@@ -141,7 +141,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>输入</td>
       <td>输出y的类型对应的枚举值。</td>
       <td><ul><li>如果输出y类型为INT8，则为2；y类型为INT4时，则为29。</li></ul></td>
-      <td>Int64_t</td>
+      <td>INT64</td>
       <td>-</td>
       <td>-</td>
       <td>-</td>
@@ -150,7 +150,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>yOut</td>
       <td>输出</td>
       <td>量化后的输出Tensor。对应公式中的`yOut`。</td>
-      <td><ul><li>支持空tensor。</li><li>shape维度和x保持一致。</li></ul></td>
+      <td><ul><li>支持空Tensor。</li><li>shape维度和x保持一致。</li></ul></td>
       <td>INT4、INT8</td>
       <td>ND</td>
       <td>大于1维</td>
@@ -160,7 +160,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>scaleOut</td>
       <td>输出</td>
       <td>量化使用的scale。对应公式中的`scaleOut`。</td>
-      <td><ul><li>支持空tensor。</li><li>shape维度为x的shape剔除最后一维。</li></ul></td>
+      <td><ul><li>支持空Tensor。</li><li>shape维度为x的shape剔除最后一维。</li></ul></td>
       <td>FLOAT32</td>
       <td>ND</td>
       <td>大于0维</td>
@@ -170,7 +170,7 @@ aclnnStatus aclnnDynamicQuantV2(
       <td>offsetOut</td>
       <td>输出</td>
       <td>量化使用的scale。对应公式中的`offset`。</td>
-      <td><ul><li>支持空tensor。</li><li>shape维度为x的shape剔除最后一维。</li></ul></td>
+      <td><ul><li>支持空Tensor。</li><li>shape维度为x的shape剔除最后一维。</li></ul></td>
       <td>FLOAT32</td>
       <td>ND</td>
       <td>大于0维</td>
@@ -199,10 +199,11 @@ aclnnStatus aclnnDynamicQuantV2(
   </tbody>
   </table>
 
+  
 - **返回值：**
 
   aclnnStatus：返回状态码，具体参见[aclnn返回码](../../../docs/context/aclnn返回码.md)。
-
+  
   第一段接口完成入参校验，出现以下场景时报错：
 
   <table style="undefined;table-layout: fixed;width: 1155px"><colgroup>
@@ -221,7 +222,7 @@ aclnnStatus aclnnDynamicQuantV2(
     <tr>
       <td>ACLNN_ERR_PARAM_NULLPTR</td>
       <td>161001</td>
-      <td>传入的x或out参数是空指针。</td>
+      <td>传入的x或yOut参数是空指针。</td>
     </tr>
     <tr>
       <td>ACLNN_ERR_PARAM_INVALID</td>
@@ -305,179 +306,179 @@ aclnnStatus aclnnDynamicQuantV2(
   } while (0)
 
 int64_t GetShapeSize(const std::vector<int64_t>& shape) {
-  int64_t shapeSize = 1;
-  for (auto i : shape) {
-    shapeSize *= i;
-  }
-  return shapeSize;
+    int64_t shapeSize = 1;
+    for (auto i : shape) {
+        shapeSize *= i;
+    }
+    return shapeSize;
 }
 
 void PrintOutResult(std::vector<int64_t> &shape, void** deviceAddr) {
-  auto size = GetShapeSize(shape);
-  std::vector<float> resultData(size, 0);
-  auto ret = aclrtMemcpy(resultData.data(), resultData.size() * sizeof(resultData[0]),
-                         *deviceAddr, size * sizeof(resultData[0]), ACL_MEMCPY_DEVICE_TO_HOST);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("copy result from device to host failed. ERROR: %d\n", ret); return);
-  for (int64_t i = 0; i < size; i++) {
-    LOG_PRINT("mean result[%ld] is: %f\n", i, resultData[i]);
-  }
+    auto size = GetShapeSize(shape);
+    std::vector<float> resultData(size, 0);
+    auto ret = aclrtMemcpy(resultData.data(), resultData.size() * sizeof(resultData[0]),
+                           *deviceAddr, size * sizeof(resultData[0]), ACL_MEMCPY_DEVICE_TO_HOST);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("copy result from device to host failed. ERROR: %d\n", ret); return);
+    for (int64_t i = 0; i < size; i++) {
+        LOG_PRINT("mean result[%ld] is: %f\n", i, resultData[i]);
+    }
 }
 
 int Init(int32_t deviceId, aclrtStream* stream) {
-  // 固定写法，资源初始化
-  auto ret = aclInit(nullptr);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclInit failed. ERROR: %d\n", ret); return ret);
-  ret = aclrtSetDevice(deviceId);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSetDevice failed. ERROR: %d\n", ret); return ret);
-  ret = aclrtCreateStream(stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtCreateStream failed. ERROR: %d\n", ret); return ret);
-  return 0;
+    // 固定写法，资源初始化
+    auto ret = aclInit(nullptr);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclInit failed. ERROR: %d\n", ret); return ret);
+    ret = aclrtSetDevice(deviceId);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSetDevice failed. ERROR: %d\n", ret); return ret);
+    ret = aclrtCreateStream(stream);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtCreateStream failed. ERROR: %d\n", ret); return ret);
+    return 0;
 }
 
 template <typename T>
 int CreateAclTensor(const std::vector<T>& hostData, const std::vector<int64_t>& shape, void** deviceAddr,
                     aclDataType dataType, aclTensor** tensor) {
-  auto size = GetShapeSize(shape) * sizeof(float);
-  // 调用aclrtMalloc申请device侧内存
-  auto ret = aclrtMalloc(deviceAddr, size, ACL_MEM_MALLOC_HUGE_FIRST);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtMalloc failed. ERROR: %d\n", ret); return ret);
-  // 调用aclrtMemcpy将host侧数据拷贝到device侧内存上
-  ret = aclrtMemcpy(*deviceAddr, size, hostData.data(), size, ACL_MEMCPY_HOST_TO_DEVICE);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtMemcpy failed. ERROR: %d\n", ret); return ret);
+    auto size = GetShapeSize(shape) * sizeof(T);
+    // 调用aclrtMalloc申请device侧内存
+    auto ret = aclrtMalloc(deviceAddr, size, ACL_MEM_MALLOC_HUGE_FIRST);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtMalloc failed. ERROR: %d\n", ret); return ret);
+    // 调用aclrtMemcpy将host侧数据拷贝到device侧内存上
+    ret = aclrtMemcpy(*deviceAddr, size, hostData.data(), size, ACL_MEMCPY_HOST_TO_DEVICE);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtMemcpy failed. ERROR: %d\n", ret); return ret);
 
-  // 计算连续tensor的strides
-  std::vector<int64_t> strides(shape.size(), 1);
-  for (int64_t i = shape.size() - 2; i >= 0; i--) {
-    strides[i] = shape[i + 1] * strides[i + 1];
-  }
+    // 计算连续tensor的strides
+    std::vector<int64_t> strides(shape.size(), 1);
+    for (int64_t i = shape.size() - 2; i >= 0; i--) {
+        strides[i] = shape[i + 1] * strides[i + 1];
+    }
 
-  // 调用aclCreateTensor接口创建aclTensor
-  *tensor = aclCreateTensor(shape.data(), shape.size(), dataType, strides.data(), 0, aclFormat::ACL_FORMAT_ND,
-                            shape.data(), shape.size(), *deviceAddr);
-  return 0;
+    // 调用aclCreateTensor接口创建aclTensor
+    *tensor = aclCreateTensor(shape.data(), shape.size(), dataType, strides.data(), 0, aclFormat::ACL_FORMAT_ND,
+                              shape.data(), shape.size(), *deviceAddr);
+    return 0;
 }
 
 int main() {
-  // 1. （固定写法）device/stream初始化，参考acl API手册
-  // 根据自己的实际device填写deviceId
-  int32_t deviceId = 0;
-  aclrtStream stream;
-  auto ret = Init(deviceId, &stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("Init acl failed. ERROR: %d\n", ret); return ret);
+    // 1. （固定写法）device/stream初始化，参考acl API手册
+    // 根据自己的实际device填写deviceId
+    int32_t deviceId = 0;
+    aclrtStream stream;
+    auto ret = Init(deviceId, &stream);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("Init acl failed. ERROR: %d\n", ret); return ret);
 
-  // 2. 构造输入与输出，需要根据API的接口自定义构造
-  int rowNum = 4;
-  int rowLen = 32;
-  int groupNum = 4;
-  std::vector<int64_t> xShape = {4, 32};
-  std::vector<int64_t> smoothShape = {groupNum, rowLen};
-  std::vector<int64_t> groupShape = {groupNum};
-  std::vector<int64_t> yShape = {4, 32};
-  std::vector<int64_t> scaleShape = {4};
-  std::vector<int64_t> offsetShape = {4};
+    // 2. 构造输入与输出，需要根据API的接口自定义构造
+    int rowNum = 4;
+    int rowLen = 32;
+    int groupNum = 4;
+    std::vector<int64_t> xShape = {4, 32};
+    std::vector<int64_t> smoothShape = {groupNum, rowLen};
+    std::vector<int64_t> groupShape = {groupNum};
+    std::vector<int64_t> yShape = {4, 32};
+    std::vector<int64_t> scaleShape = {4};
+    std::vector<int64_t> offsetShape = {4};
 
-  void* xDeviceAddr = nullptr;
-  void* smoothDeviceAddr = nullptr;
-  void* groupDeviceAddr = nullptr;
-  void* yDeviceAddr = nullptr;
-  void* scaleDeviceAddr = nullptr;
-  void* offsetDeviceAddr = nullptr;
+    void* xDeviceAddr = nullptr;
+    void* smoothDeviceAddr = nullptr;
+    void* groupDeviceAddr = nullptr;
+    void* yDeviceAddr = nullptr;
+    void* scaleDeviceAddr = nullptr;
+    void* offsetDeviceAddr = nullptr;
 
-  aclTensor* x = nullptr;
-  aclTensor* smooth = nullptr;
-  aclTensor* group = nullptr;
-  aclTensor* y = nullptr;
-  aclTensor* scale = nullptr;
-  aclTensor* offset = nullptr;
+    aclTensor* x = nullptr;
+    aclTensor* smooth = nullptr;
+    aclTensor* group = nullptr;
+    aclTensor* y = nullptr;
+    aclTensor* scale = nullptr;
+    aclTensor* offset = nullptr;
 
-  std::vector<aclFloat16> xHostData;
-  std::vector<aclFloat16> smoothHostData;
-  std::vector<int32_t> groupHostData = {2, rowNum};
-  std::vector<int8_t> yHostData;
-  std::vector<float> scaleHostData;
-  std::vector<float> offsetHostData;
-  for (int i = 0; i < rowNum; ++i) {
-    for (int j = 0; j < rowLen; ++j) {
-      float value1 = i * rowLen + j;
-      xHostData.push_back(aclFloatToFloat16(value1));
-      yHostData.push_back(0);
+    std::vector<aclFloat16> xHostData;
+    std::vector<aclFloat16> smoothHostData;
+    std::vector<int32_t> groupHostData = {2, rowNum};
+    std::vector<int8_t> yHostData;
+    std::vector<float> scaleHostData;
+    std::vector<float> offsetHostData;
+    for (int i = 0; i < rowNum; ++i) {
+        for (int j = 0; j < rowLen; ++j) {
+            float value1 = i * rowLen + j;
+            xHostData.push_back(aclFloatToFloat16(value1));
+            yHostData.push_back(0);
+        }
+        scaleHostData.push_back(0);
+        offsetHostData.push_back(0);
     }
-    scaleHostData.push_back(0);
-    offsetHostData.push_back(0);
-  }
 
-  for (int m = 0; m < groupNum; ++m) {
-    for (int n = 0; n < rowLen; ++n) {
-      float value2 = m * rowLen + n;
-      smoothHostData.push_back(aclFloatToFloat16(value2));
+    for (int m = 0; m < groupNum; ++m) {
+        for (int n = 0; n < rowLen; ++n) {
+            float value2 = m * rowLen + n;
+            smoothHostData.push_back(aclFloatToFloat16(value2));
+        }
     }
-  }
 
-  // 创建x aclTensor
-  ret = CreateAclTensor(xHostData, xShape, &xDeviceAddr, aclDataType::ACL_FLOAT16, &x);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建smooth aclTensor
-  ret = CreateAclTensor(smoothHostData, smoothShape, &smoothDeviceAddr, aclDataType::ACL_FLOAT16, &smooth);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建group aclTensor
-  ret = CreateAclTensor(groupHostData, groupShape, &groupDeviceAddr, aclDataType::ACL_INT32, &group);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建y aclTensor
-  ret = CreateAclTensor(yHostData, yShape, &yDeviceAddr, aclDataType::ACL_INT8, &y);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
-  // 创建scale aclTensor
-  ret = CreateAclTensor(scaleHostData, scaleShape, &scaleDeviceAddr, aclDataType::ACL_FLOAT, &scale);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
+    // 创建x aclTensor
+    ret = CreateAclTensor(xHostData, xShape, &xDeviceAddr, aclDataType::ACL_FLOAT16, &x);
+    CHECK_RET(ret == ACL_SUCCESS, return ret);
+    // 创建smooth aclTensor
+    ret = CreateAclTensor(smoothHostData, smoothShape, &smoothDeviceAddr, aclDataType::ACL_FLOAT16, &smooth);
+    CHECK_RET(ret == ACL_SUCCESS, return ret);
+    // 创建group aclTensor
+    ret = CreateAclTensor(groupHostData, groupShape, &groupDeviceAddr, aclDataType::ACL_INT32, &group);
+    CHECK_RET(ret == ACL_SUCCESS, return ret);
+    // 创建y aclTensor
+    ret = CreateAclTensor(yHostData, yShape, &yDeviceAddr, aclDataType::ACL_INT8, &y);
+    CHECK_RET(ret == ACL_SUCCESS, return ret);
+    // 创建scale aclTensor
+    ret = CreateAclTensor(scaleHostData, scaleShape, &scaleDeviceAddr, aclDataType::ACL_FLOAT, &scale);
+    CHECK_RET(ret == ACL_SUCCESS, return ret);
     // 创建offset aclTensor
-  ret = CreateAclTensor(offsetHostData, offsetShape, &offsetDeviceAddr, aclDataType::ACL_FLOAT, &offset);
-  CHECK_RET(ret == ACL_SUCCESS, return ret);
+    ret = CreateAclTensor(offsetHostData, offsetShape, &offsetDeviceAddr, aclDataType::ACL_FLOAT, &offset);
+    CHECK_RET(ret == ACL_SUCCESS, return ret);
 
-  // 3. 调用CANN算子库API，需要修改为具体的Api名称
-  uint64_t workspaceSize = 0;
-  aclOpExecutor* executor;
+    // 3. 调用CANN算子库API，需要修改为具体的Api名称
+    uint64_t workspaceSize = 0;
+    aclOpExecutor* executor;
 
-  // 调用aclnnDynamicQuantV2第一段接口
-  ret = aclnnDynamicQuantV2GetWorkspaceSize(x, smooth, group, 2,  y, scale, offset, &workspaceSize, &executor);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnDynamicQuantV2GetWorkspaceSize failed. ERROR: %d\n", ret); return ret);
+    // 调用aclnnDynamicQuantV2第一段接口
+    ret = aclnnDynamicQuantV2GetWorkspaceSize(x, smooth, group, 2,  y, scale, offset, &workspaceSize, &executor);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnDynamicQuantV2GetWorkspaceSize failed. ERROR: %d\n", ret); return ret);
 
-  // 根据第一段接口计算出的workspaceSize申请device内存
-  void* workspaceAddr = nullptr;
-  if (workspaceSize > 0) {
-    ret = aclrtMalloc(&workspaceAddr, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST);
-    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("allocate workspace failed. ERROR: %d\n", ret); return ret);
-  }
+    // 根据第一段接口计算出的workspaceSize申请device内存
+    void* workspaceAddr = nullptr;
+    if (workspaceSize > 0) {
+        ret = aclrtMalloc(&workspaceAddr, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST);
+        CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("allocate workspace failed. ERROR: %d\n", ret); return ret);
+    }
 
-  // 调用aclnnDynamicQuantV2第二段接口
-  ret = aclnnDynamicQuantV2(workspaceAddr, workspaceSize, executor, stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnDynamicQuantV2 failed. ERROR: %d\n", ret); return ret);
+    // 调用aclnnDynamicQuantV2第二段接口
+    ret = aclnnDynamicQuantV2(workspaceAddr, workspaceSize, executor, stream);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnDynamicQuantV2 failed. ERROR: %d\n", ret); return ret);
 
-  // 4. （固定写法）同步等待任务执行结束
-  ret = aclrtSynchronizeStream(stream);
-  CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSynchronizeStream failed. ERROR: %d\n", ret); return ret);
+    // 4. （固定写法）同步等待任务执行结束
+    ret = aclrtSynchronizeStream(stream);
+    CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSynchronizeStream failed. ERROR: %d\n", ret); return ret);
 
-  // 5. 获取输出的值，将device侧内存上的结果拷贝至host侧，需要根据具体API的接口定义修改
-  PrintOutResult(yShape, &yDeviceAddr);
+    // 5. 获取输出的值，将device侧内存上的结果拷贝至host侧，需要根据具体API的接口定义修改
+    PrintOutResult(yShape, &yDeviceAddr);
 
-  // 6. 释放aclTensor和aclScalar，需要根据具体API的接口定义修改
-  aclDestroyTensor(x);
-  aclDestroyTensor(smooth);
-  aclDestroyTensor(y);
-  aclDestroyTensor(scale);
-  aclDestroyTensor(offset);
+    // 6. 释放aclTensor和aclScalar，需要根据具体API的接口定义修改
+    aclDestroyTensor(x);
+    aclDestroyTensor(smooth);
+    aclDestroyTensor(y);
+    aclDestroyTensor(scale);
+    aclDestroyTensor(offset);
 
-  // 7. 释放device资源
-  aclrtFree(xDeviceAddr);
-  aclrtFree(smoothDeviceAddr);
-  aclrtFree(yDeviceAddr);
-  aclrtFree(scaleDeviceAddr);
-  aclrtFree(offsetDeviceAddr);
-  if (workspaceSize > 0) {
-    aclrtFree(workspaceAddr);
-  }
-  aclrtDestroyStream(stream);
-  aclrtResetDevice(deviceId);
-  aclFinalize();
+    // 7. 释放device资源
+    aclrtFree(xDeviceAddr);
+    aclrtFree(smoothDeviceAddr);
+    aclrtFree(yDeviceAddr);
+    aclrtFree(scaleDeviceAddr);
+    aclrtFree(offsetDeviceAddr);
+    if (workspaceSize > 0) {
+        aclrtFree(workspaceAddr);
+    }
+    aclrtDestroyStream(stream);
+    aclrtResetDevice(deviceId);
+    aclFinalize();
 
-  return 0;
+    return 0;
 }
 ```

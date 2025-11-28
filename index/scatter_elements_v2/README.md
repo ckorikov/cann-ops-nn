@@ -6,11 +6,11 @@
 | ---- | :----:|
 |Atlas A3 训练系列产品/Atlas A3 推理系列产品|√|
 |Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件|√|
-|Atlas 200I/500 A2推理产品|×|
+ 
 
 ## 功能说明
 
-- 算子功能: 将tensor src中的值按指定的轴和方向和对应的位置关系逐个替换/累加/累乘至tensor self中。
+- 算子功能: 将tensor src中的值按指定的轴和方向以及对应的位置关系逐个替换/累加/累乘至tensor self中。
 
 - 示例：
   对于一个3D tensor， self会按照如下的规则进行更新：
@@ -61,13 +61,14 @@
       <td>int64_t</td>
       <td>-</td>
     </tr>
-      <tr>
+    <tr>
       <td>index</td>
       <td>输入</td>
       <td>公式中的`index`，Device侧的aclTensor。</td>
       <td>INT32、INT64。</td>
       <td>ND</td>
     </tr>
+    <tr>
       <td>src</td>
       <td>输入</td>
       <td>公式中的`src`，Device侧的aclTensor。</td>
@@ -75,10 +76,10 @@
       <td>ND</td>
     </tr>
     <tr>
-      <td>dim</td>
+      <td>reduction</td>
       <td>输入</td>
-      <td>Host侧的整型，选择应用的reduction操作。</td>
-      <td>int64_t</td>
+      <td>Host侧的字符串，选择应用的reduction操作。</td>
+      <td>string</td>
       <td>-</td>
     </tr>
     <tr>

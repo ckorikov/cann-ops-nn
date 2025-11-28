@@ -49,7 +49,7 @@ function(add_optiling_ut_modules OP_TILING_MODULE_NAME)
     # add op tiling ut static lib
     add_library(${OP_TILING_MODULE_NAME}_static_lib STATIC
         $<$<TARGET_EXISTS:${OPHOST_NAME}_tiling_obj>:$<TARGET_OBJECTS:${OPHOST_NAME}_tiling_obj>>
-        $<$<TARGET_EXISTS:${OPHOST_NAME}_tiling_obj>:$<TARGET_OBJECTS:${OP_TILING_MODULE_NAME}_common_obj>>
+        $<$<TARGET_EXISTS:${OP_TILING_MODULE_NAME}_common_obj>:$<TARGET_OBJECTS:${OP_TILING_MODULE_NAME}_common_obj>>
     )
     target_link_libraries(${OP_TILING_MODULE_NAME}_static_lib PRIVATE
         ${OP_TILING_MODULE_NAME}_common_obj
@@ -92,7 +92,10 @@ function(add_infershape_ut_modules OP_INFERSHAPE_MODULE_NAME)
     )
 
     # add infershape ut static lib
-    add_library(${OP_INFERSHAPE_MODULE_NAME}_static_lib STATIC)
+    add_library(${OP_INFERSHAPE_MODULE_NAME}_static_lib STATIC
+        $<$<TARGET_EXISTS:${OPHOST_NAME}_infer_obj>:$<TARGET_OBJECTS:${OPHOST_NAME}_infer_obj>>
+        $<$<TARGET_EXISTS:${OP_INFERSHAPE_MODULE_NAME}_common_obj>:$<TARGET_OBJECTS:${OP_INFERSHAPE_MODULE_NAME}_common_obj>>
+    )
     target_link_libraries(${OP_INFERSHAPE_MODULE_NAME}_static_lib PRIVATE
         ${OP_INFERSHAPE_MODULE_NAME}_common_obj
         ${OP_INFERSHAPE_MODULE_NAME}_cases_obj
@@ -181,7 +184,7 @@ function(add_modules_ut_sources)
 
     cmake_parse_arguments(MODULE "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
-    set(supportedCategory "matmul" "conv" "control" "index" "rnn" "vfusion")
+    set(supportedCategory "matmul" "conv" "control" "index" "rnn" "vfusion" "pooling" "foreach" "loss")
     string(REPLACE "${OPS_NN_DIR}/" "" opCategoryDir ${CMAKE_CURRENT_SOURCE_DIR})
     string(FIND "${opCategoryDir}" "/" firstSlashPos)
     string(SUBSTRING "${opCategoryDir}" 0 ${firstSlashPos} opCategory)
@@ -228,6 +231,10 @@ endif()
 
 function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
     set(DEPENDENCY_OPS ${ARGN})
+
+    string(REPLACE "${OPS_NN_DIR}/" "" opCategoryDir ${CMAKE_CURRENT_SOURCE_DIR})
+    string(FIND "${opCategoryDir}" "/" firstSlashPos)
+    string(SUBSTRING "${opCategoryDir}" 0 ${firstSlashPos} opCategory)
 
     get_filename_component(UT_DIR ${CMAKE_CURRENT_SOURCE_DIR} DIRECTORY)
     get_filename_component(TESTS_DIR ${UT_DIR} DIRECTORY)
@@ -281,6 +288,8 @@ function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
         endforeach()
     endif()
 
+    set(kernel_source_files ${ASCEND_KERNEL_SRC_DST}/${opName})
+
     foreach(oriSocVersion ${supportedSocVersion})
         ## standardize socVersion
         STRING(REPLACE "ascend" "Ascend" socVersion "${oriSocVersion}")
@@ -300,9 +309,7 @@ function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
                 )
         add_dependencies(${opName}_${socVersion}_tiling_tmp json)
         target_include_directories(${opName}_${socVersion}_tiling_tmp PRIVATE
-                ${ASCEND_DIR}/include/op_common/atvoss
-                ${ASCEND_DIR}/include/op_common
-                ${ASCEND_DIR}/include/op_common/op_host
+                ${OPBASE_INC_DIRS}
                 ${PROJECT_SOURCE_DIR}/common/inc
                 ${JSON_INCLUDE}
                 )
@@ -328,10 +335,15 @@ function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
 
         ## gen ascendc tiling head files
         set(tilingFile ${CMAKE_CURRENT_BINARY_DIR}/${opName}_tiling_data.h)
+        set(foreachTilingFile ${OPS_NN_DIR}/foreach/foreach_abs/tests/ut/op_kernel/foreach_abs_tiling_def.h)
         if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${opName}_tiling_def.h")
             set(compileOptions -include "${CMAKE_CURRENT_SOURCE_DIR}/${opName}_tiling_def.h")
         else()
-            set(compileOptions -include ${tilingFile})
+            if(${opCategory} STREQUAL "foreach")
+                set(compileOptions -include ${foreachTilingFile})
+            else()
+                set(compileOptions -include ${tilingFile})
+            endif()
         endif()
         set(CUSTOM_TILING_DATA_KEYS "")
         string(REGEX MATCH "-DUT_CUSTOM_TILING_DATA_KEYS=([^ ]+)" matchedPart "${otherCompileOptions}")
@@ -392,6 +404,8 @@ function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
                 ${ASCEND_DIR}/include/base/context_builder
                 ${PROJECT_SOURCE_DIR}/tests/ut/op_kernel
                 ${PROJECT_SOURCE_DIR}/tests/ut/common
+                ${PROJECT_SOURCE_DIR}/conv/conv3d_backprop_input_v2/op_kernel
+                ${kernel_source_files}
                 )
         target_link_libraries(${opName}_${socVersion}_cases_obj PRIVATE
                 $<BUILD_INTERFACE:intf_llt_pub_asan_cxx17>
@@ -491,22 +505,14 @@ function(AddOpTestCaseV2 opName opFileValue supportedSocVersion otherCompileOpti
                 )
         add_dependencies(${opName}_${socVersion}_tiling_tmp json)
         target_include_directories(${opName}_${socVersion}_tiling_tmp PRIVATE
-                ${ASCEND_DIR}/include/op_common/atvoss
-                ${ASCEND_DIR}/include/op_common
-                ${ASCEND_DIR}/include/op_common/op_host
+                ${OPBASE_INC_DIRS}
                 ${PROJECT_SOURCE_DIR}/common/inc
                 ${JSON_INCLUDE}
                 )
-        if(${opName} STREQUAL "dynamic_rnnv2")
-            target_sources(${opName}_${socVersion}_tiling_tmp PUBLIC
-                $<TARGET_OBJECTS:${OPHOST_NAME}_tiling_obj>
-                ${OPS_NN_DIR}/rnn/dynamic_rnn/op_host/dynamic_lstm_tiling.cpp
-            )
-        else()
-            target_sources(${opName}_${socVersion}_tiling_tmp PUBLIC
-                $<TARGET_OBJECTS:${OPHOST_NAME}_tiling_obj>
-            )
-        endif()
+
+        target_sources(${opName}_${socVersion}_tiling_tmp PUBLIC
+            $<TARGET_OBJECTS:${OPHOST_NAME}_tiling_obj>
+        )
 
         target_compile_definitions(${opName}_${socVersion}_tiling_tmp PRIVATE
                 LOG_CPP
