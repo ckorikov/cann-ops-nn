@@ -1,10 +1,12 @@
 #include "sigmoid.h"
 
-extern "C" __global__ __aicore__ void sigmoid(GM_ADDR x, GM_ADDR y,
+template<uint32_t SOC_VERSION>
+__global__ __aicore__ void sigmoid(GM_ADDR x, GM_ADDR y,
                                               GM_ADDR workspace, GM_ADDR tiling)
 {
     GET_TILING_DATA(tilingData, tiling);
-    KernelSigmoid op;
+    KERNEL_TASK_TYPE_DEFAULT(KernelMetaType::KERNEL_TYPE_AIV_ONLY);
+    KernelSigmoid<SOC_VERSION> op;111
     op.Init(x, y,
             tilingData.smallCoreDataNum,
             tilingData.bigCoreDataNum,
@@ -14,5 +16,6 @@ extern "C" __global__ __aicore__ void sigmoid(GM_ADDR x, GM_ADDR y,
             tilingData.smallTailDataNum,
             tilingData.bigTailDataNum,
             tilingData.tailBlockNum);
+
     op.Process();
 }

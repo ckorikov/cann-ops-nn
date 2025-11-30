@@ -1,16 +1,17 @@
-
-
 #include "log/log.h"
 #include "util/math_util.h"
 #include "tiling_base/tiling_util.h"
 #include "tiling/platform/platform_ascendc.h"
 #include "register/op_impl_registry.h"
 #include "tiling_base/tiling_templates_registry.h"
+
+#include "../op_kernel/sigmoid_tiling_key.h"
 #include "sigmoid_tiling.h"
-#include "tiling_key_name.h"
 
 namespace optiling {
+
 using namespace Ops::NN::OpTiling;
+
 const uint32_t BUFFER_NUM = 2;
 #define HIGH_PERFORMANCE 0
 #define THRESHOLD_4K     4096
@@ -30,7 +31,6 @@ static ge::graphStatus TilingParseForSigmoid([[maybe_unused]] gert::TilingParseC
     OP_CHECK_IF(context == nullptr, OP_LOGE(context, "context is nullptr"), return ge::GRAPH_FAILED);
     return ge::GRAPH_SUCCESS;
 }
-
 static int limitCoreNum(int maxCoreNum, int inputNum) {
     if (inputNum < THRESHOLD_4K) {
         // 每1024个数据使用1个核心，至少使用1核
@@ -46,7 +46,7 @@ static int limitCoreNum(int maxCoreNum, int inputNum) {
         return maxCoreNum;
     }
 }
-static ge::graphStatus TilingFunc(gert::TilingContext* context)
+static ge::graphStatus SigmoidTilingFunc(gert::TilingContext* context)
 {
     TilingData tiling;
     uint64_t ubSize;
@@ -67,33 +67,61 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     
     coreNum = limitCoreNum(coreNum, inputNum);
 
-    uint32_t ubDataNumber = 10;
-    uint64_t tilingKey = 0;
-    
+    uint32_t ubDataNumber = 0;
 
-#if defined(HIGH_PERFORMANCE)&&HIGH_PERFORMANCE == 1
-    if (socVersion == platform_ascendc::SocVersion::ASCEND310P && dataType == ge::DT_BF16) {
-        tilingKey = TILING_KEY_POLY_WITH_CAST; //使用多项式计算且需要cast
-    } else if (socVersion == platform_ascendc::SocVersion::ASCEND310P){
-        tilingKey = TILING_KEY_POLY_NO_CAST; //使用多项式计算但无需cast
-    } else if (dataType == ge::DT_BF16) {
-        tilingKey = TILING_KEY_COMMON_WITH_CAST; //常规计算需要转为float
-    } else
-#endif
-    if ((socVersion == platform_ascendc::SocVersion::ASCEND910    ||
-        socVersion == platform_ascendc::SocVersion::ASCEND910_93 ||
-        socVersion == platform_ascendc::SocVersion::ASCEND910B   ||
-        socVersion == platform_ascendc::SocVersion::ASCEND310P)  && 
-        (dataType == ge::DT_FLOAT16 || dataType == ge::DT_BF16)){
-        tilingKey = TILING_KEY_COMMON_WITH_CAST;// 常规计算需要转为float
-        ubDataNumber = 6; //输入输出双缓冲
+    bool isHighPerf = false;
+    #if defined(HIGH_PERFORMANCE) && HIGH_PERFORMANCE == 1
+        isHighPerf = true;
+    #endif
+
+    // 判断是否为 BF16 (根据实际工程枚举值修改)
+    bool isBf16 = (dataType == ge::DT_BF16); 
+    bool isFp16 = (dataType == ge::DT_FLOAT16);
+    bool isFp32 = (dataType == ge::DT_FLOAT);
+
+    if (isHighPerf && socVersion == platform_ascendc::SocVersion::ASCEND310P) {
+        // --- 310P 高性能模式 (Poly) ---
+        if (isBf16) {
+            // In(2) + Out(2) + Poly1(2*2B) + Poly2(2*2B) + Cast(2*2B) = 4 + 2 + 2 + 2 = 10
+            ubDataNumber = 10;
+        } else {
+            // FP16/FP32: In(2) + Out(2) + Poly1(1) + Poly2(1) = 6
+            ubDataNumber = 6;
+        }
     } else {
-        tilingKey = TILING_KEY_COMMON_NO_CAST;// 常规计算无需转类型
-        ubDataNumber = 5;
+        // --- 常规计算模式 ---
+        
+        // 判断是否需要 Cast 到 Float (BF16 必须，FP16 在特定情况需要)
+        bool needCastToFloat = isBf16;
+        if (!isHighPerf && isFp16 && 
+        (socVersion == platform_ascendc::SocVersion::ASCEND310P || 
+        socVersion == platform_ascendc::SocVersion::ASCEND910 || 
+        socVersion == platform_ascendc::SocVersion::ASCEND910B || 
+        socVersion == platform_ascendc::SocVersion::ASCEND910_93)) {
+            needCastToFloat = true;
+        }
+
+        if (needCastToFloat) {
+            // In(2) + Out(2) + CastBuffer(2*float/dtype) + OnesBuffer(2*float/dtype)
+            // 对于 BF16/FP16，float 是 2 倍大小，所以是 2+2+2+2 = 8
+            ubDataNumber = 8; 
+        } else {
+            // Native FP32 or Native FP16
+            // In(2) + Out(2) + Ones(1) = 5
+            ubDataNumber = 5;
+        }
     }
-    if (socVersion == platform_ascendc::SocVersion::ASCEND910){
-        tilingKey += TILING_KEY_CLIP_INPUT_OFFSET; //需要裁剪输入
-    }
+
+    uint8_t socVersionTiling = OTHERS_SOC;
+    if (socVersion == platform_ascendc::SocVersion::ASCEND310P ||
+        socVersion == platform_ascendc::SocVersion::ASCEND910 ||
+        socVersion == platform_ascendc::SocVersion::ASCEND910B ||
+        socVersion == platform_ascendc::SocVersion::ASCEND910_93) {
+        socVersionTiling = (uint32_t)socVersion;
+    } 
+    const uint64_t tilingKey = GET_TPL_TILING_KEY(socVersionTiling);
+
+
     context->SetTilingKey(tilingKey);
 
 
@@ -143,5 +171,6 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     return ge::GRAPH_SUCCESS;
 
 }
-IMPL_OP_OPTILING(Sigmoid).Tiling(TilingFunc).TilingParse<SigmoidCompileInfo>(TilingParseForSigmoid);
+// tiling注册入口.
+IMPL_OP_OPTILING(Sigmoid).Tiling(SigmoidTilingFunc).TilingParse<SigmoidCompileInfo>(TilingParseForSigmoid);
 }
