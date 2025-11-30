@@ -6,7 +6,7 @@ __global__ __aicore__ void sigmoid(GM_ADDR x, GM_ADDR y,
 {
     GET_TILING_DATA(tilingData, tiling);
     KERNEL_TASK_TYPE_DEFAULT(KernelMetaType::KERNEL_TYPE_AIV_ONLY);
-    KernelSigmoid<SOC_VERSION> op;111
+    KernelSigmoid<SOC_VERSION> op;
     op.Init(x, y,
             tilingData.smallCoreDataNum,
             tilingData.bigCoreDataNum,

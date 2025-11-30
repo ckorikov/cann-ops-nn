@@ -122,7 +122,7 @@ static ge::graphStatus SigmoidTilingFunc(gert::TilingContext* context)
     const uint64_t tilingKey = GET_TPL_TILING_KEY(socVersionTiling);
 
 
-    context->SetTilingKey(tilingKey);
+    context->SetTilingKey(0);
 
 
     // The number of 32B data blocks that can be used for each data. DOUBLE BUFFER is already counted here
