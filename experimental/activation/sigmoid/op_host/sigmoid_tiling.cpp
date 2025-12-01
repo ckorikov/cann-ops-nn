@@ -6,7 +6,7 @@
 #include "tiling_base/tiling_templates_registry.h"
 
 #include "../op_kernel/sigmoid_tiling_key.h"
-#include "sigmoid_tiling.h"
+#include "../op_kernel/sigmoid_tiling_data.h"
 
 namespace optiling {
 
@@ -48,7 +48,11 @@ static int limitCoreNum(int maxCoreNum, int inputNum) {
 }
 static ge::graphStatus SigmoidTilingFunc(gert::TilingContext* context)
 {
-    TilingData tiling;
+    SigmoidTilingData* tiling = context -> GetTilingData<SigmoidTilingData>();
+    OP_CHECK_NULL_WITH_CONTEXT(context, tiling);
+    OP_CHECK_IF(
+        memset_s(tiling, sizeof(SigmoidTilingData), 0, sizeof(SigmoidTilingData)) != EOK,
+        OP_LOGE(context, "set tiling data error"), return ge::GRAPH_FAILED);
     uint64_t ubSize;
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
@@ -153,19 +157,17 @@ static ge::graphStatus SigmoidTilingFunc(gert::TilingContext* context)
     uint32_t bigTailDataNum = bigCoreDataNum - tileDataNum * bigTileNum;
     bigTailDataNum = bigTailDataNum == 0 ? tileDataNum : bigTailDataNum;
     
-    tiling.set_smallCoreDataNum(smallCoreDataNum);
-    tiling.set_bigCoreDataNum(bigCoreDataNum);
-    tiling.set_tileDataNum(tileDataNum);
-    tiling.set_smallTailDataNum(smallTailDataNum);
-    tiling.set_bigTailDataNum(bigTailDataNum);
-    tiling.set_finalSmallTileNum(finalSmallTileNum);
-    tiling.set_finalBigTileNum(finalBigTileNum);
-    tiling.set_tailBlockNum(tailBlockNum);
+    tiling->smallCoreDataNum = static_cast<uint32_t>(smallCoreDataNum);
+    tiling->bigCoreDataNum = static_cast<uint32_t>(bigCoreDataNum);
+    tiling->tileDataNum = static_cast<uint32_t>(tileDataNum);
+    tiling->smallTailDataNum = static_cast<uint32_t>(smallTailDataNum);
+    tiling->bigTailDataNum = static_cast<uint32_t>(bigTailDataNum);
+    tiling->finalSmallTileNum = static_cast<uint32_t>(finalSmallTileNum);
+    tiling->finalBigTileNum = static_cast<uint32_t>(finalBigTileNum);
+    tiling->tailBlockNum = static_cast<uint32_t>(tailBlockNum);
 
     
     context->SetBlockDim(coreNum);
-    tiling.SaveToBuffer(context->GetRawTilingData()->GetData(), context->GetRawTilingData()->GetCapacity());
-    context->GetRawTilingData()->SetDataSize(tiling.GetDataSize());
     size_t *currentWorkspace = context->GetWorkspaceSizes(1);
     currentWorkspace[0] = 0;
     return ge::GRAPH_SUCCESS;
