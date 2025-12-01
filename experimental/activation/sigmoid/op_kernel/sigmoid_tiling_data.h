@@ -1,4 +1,4 @@
-struct SigmoidTilingData{
+struct SigmoidTilingData {
     uint32_t  smallCoreDataNum;
     uint32_t  bigCoreDataNum;
     uint32_t  finalBigTileNum;

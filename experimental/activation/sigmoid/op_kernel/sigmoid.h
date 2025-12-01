@@ -10,6 +10,7 @@
 
 #include "kernel_tiling/kernel_tiling.h"
 #include "sigmoid_tiling_key.h"
+#include "sigmoid_tiling_data.h"
 
 
 // 缓冲区数量
