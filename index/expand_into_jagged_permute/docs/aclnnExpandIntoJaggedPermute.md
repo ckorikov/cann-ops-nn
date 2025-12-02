@@ -1,19 +1,16 @@
 # aclnnExpandIntoJaggedPermute
 
-- ## 产品支持情况
+## 产品支持情况
 
 | 产品                                                         | 是否支持 |
 | :----------------------------------------------------------- | :------: |
 | <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>     |     √   |
 | <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term> | √ |
-| <term>Atlas 200I/500 A2 推理产品</term>                      |    ×     |
-| <term>Atlas 推理系列产品 </term>                             |    ×     |
-| <term>Atlas 训练系列产品</term>                              |    ×     |
-| <term>Atlas 200/300/500 推理产品</term>                      |    ×     |
+
 
 ## 功能说明
 
-- **接口功能**：将稀疏数据置换索引从表维度扩展到批次维度，适用于稀疏特征在不同rank中具有不同批次大小的情况
+- **接口功能**：将稀疏数据置换索引从表维度扩展到批次维度，适用于稀疏特征在不同rank中具有不同批次大小的情况。
 - **计算公式**：
 
 $$
@@ -27,7 +24,7 @@ $$
 
 ## 函数原型
 
-每个算子分为两段式接口，必须先调用“aclnnExpandIntoJaggedPermuteGetWorkspaceSize”接口获取计算所需workspace大小以及包含了算子计算流程的执行器，再调用“aclnnExpandIntoJaggedPermute”接口执行计算。
+每个算子分为[两段式接口](../../../docs/zh/context/两段式接口.md)，必须先调用“aclnnExpandIntoJaggedPermuteGetWorkspaceSize”接口获取计算所需workspace大小以及包含了算子计算流程的执行器，再调用“aclnnExpandIntoJaggedPermute”接口执行计算。
 
 ```c++
 aclnnStatus aclnnExpandIntoJaggedPermuteGetWorkspaceSize(
@@ -77,7 +74,7 @@ aclnnStatus aclnnExpandIntoJaggedPermute(
         <td>permute</td>
         <td>输入</td>
         <td>公式中的输入permute，代表表级别的置换索引。</td>
-        <td>要求为一维的Tensor，shape为(inputLen)，取值范围为[0,inputLen-1]</td>
+        <td>要求为一维的Tensor，shape为(inputLen)，取值范围为[0,inputLen-1]。</td>
         <td>INT32</td>
         <td>ND</td>
         <td>1</td>
@@ -88,7 +85,7 @@ aclnnStatus aclnnExpandIntoJaggedPermute(
         <td>输入</td>
         <td>公式中的inputOffset，代表表级别长度的互斥偏移量。</td>
         <td>要求为一维的Tensor，shape为(inputLen+1)，Tensor的值严格单调递增且最后一个值等于outputSize。</td>
-        <td>INT32</td>
+        <td>与permute一致。</td>
         <td>ND</td>
         <td>1</td>
         <td>√</td>
@@ -98,7 +95,7 @@ aclnnStatus aclnnExpandIntoJaggedPermute(
         <td>输入</td>
         <td>公式中的outputOffset，表示第一个共享专家。</td>
         <td>要求为一维的Tensor，shape为(inputLen+1)，Tensor的值严格单调递增且最后一个值等于outputSize。</td>
-        <td>INT32</td>
+        <td>与permute一致。</td>
         <td>ND</td>
         <td>1</td>
         <td>√</td>
@@ -118,7 +115,7 @@ aclnnStatus aclnnExpandIntoJaggedPermute(
         <td>输出</td>
         <td>公式中的输出。</td>
         <td>shape为(outputSize)。</td>
-        <td>数据类型与permute一致。</td>
+        <td>与permute一致。</td>
         <td>ND</td>
         <td>1</td>
         <td>√</td>
@@ -352,10 +349,10 @@ int main() {
             return ret);
 
   // 2. 构造输入与输出, 需要根据API的接口自定义构造
-  std::vector<int32_t> permuteShape = {3};
-  std::vector<int32_t>inputOffsetsShape = {4};
-  std::vector<int32_t> outputOffsetsShape = {4};
-  std::vector<int32_t> outputPermuteShape= {6};
+  std::vector<int64_t> permuteShape = {3};
+  std::vector<int64_t>inputOffsetsShape = {4};
+  std::vector<int64_t> outputOffsetsShape = {4};
+  std::vector<int64_t> outputPermuteShape= {6};
   void* permuteDeviceAddr = nullptr;
   void* inputOffsetsDeviceAddr = nullptr;
   void* outputOffsetsDeviceAddr = nullptr;
@@ -365,26 +362,27 @@ int main() {
   aclTensor* inputOffsets = nullptr;
   aclTensor* outputOffsets = nullptr;
   aclTensor* outputPermute = nullptr;
+  int64_t outputSize = 6;
 
 
-  std::vector<int> permuteHostData = {1, 0, 2};
-  std::vector<int> inputOffsetsHostData = {0, 3, 5, 8};
-  std::vector<int>outputOffsetsHostData = {0, 2, 4, 6};
-  std::vector<int> outputPermuteHostData = {3, 4, 0, 1, 5, 6};
+  std::vector<int32_t> permuteHostData = {1, 0, 2};
+  std::vector<int32_t> inputOffsetsHostData = {0, 3, 5, 8};
+  std::vector<int32_t>outputOffsetsHostData = {0, 2, 4, 6};
+  std::vector<int32_t> outputPermuteHostData = {3, 4, 0, 1, 5, 6};
 
   ret = CreateAclTensor(permuteHostData, permuteShape,
-                        &permuteDeviceAddr, aclDataType::ACL_INT_32,
+                        &permuteDeviceAddr, aclDataType::ACL_INT32,
                         &permute);
   CHECK_RET(ret == ACL_SUCCESS, return ret);
   ret = CreateAclTensor(inputOffsetsHostData, inputOffsetsShape, &inputOffsetsDeviceAddr,
-                      aclDataType::ACL_INT_32, &inputOffsets);
+                      aclDataType::ACL_INT32, &inputOffsets);
   CHECK_RET(ret == ACL_SUCCESS, return ret);
   ret = CreateAclTensor(outputOffsetsHostData, outputOffsetsShape, &outputOffsetsDeviceAddr,
-                      aclDataType::ACL_INT_32, &outputOffsets);
+                      aclDataType::ACL_INT32, &outputOffsets);
   CHECK_RET(ret == ACL_SUCCESS, return ret);
 
   ret = CreateAclTensor(outputPermuteHostData , outputPermuteShape , &outputPermuteDeviceAddr,
-                      aclDataType::ACL_INT32, &outputPermute );
+                      aclDataType::ACL_INT32, &outputPermute);
   CHECK_RET(ret == ACL_SUCCESS, return ret);
 
   // 3. 调用CANN算子库API, 需要修改为具体的Api名称
@@ -392,8 +390,8 @@ int main() {
   aclOpExecutor *executor;
 
   // 调用aclnnExpandIntoJaggedPermute第一段接口
-  ret = aclnnExpandIntoJaggedPermuteGetWorkspaceSize(permute, inputOffsets, outputOffsets, outputSize,
-                                               outputPermute, &workspaceSize, &executor);
+  ret = aclnnExpandIntoJaggedPermuteGetWorkspaceSize(permute, inputOffsets, outputOffsets, 
+                                               outputSize, outputPermute, &workspaceSize, &executor);
   CHECK_RET(
       ret == ACL_SUCCESS,
       LOG_PRINT("aclnnExpandIntoJaggedPermuteGetWorkspaceSize failed. ERROR: %d\n", ret);
@@ -421,7 +419,7 @@ int main() {
             return ret);
 
   // 5.获取输出的值,将device侧内存上的结果拷贝至host侧,需要根据具体API的接口定义修改
-  PrintOutResult(outputPermuteGradShape, &outputPermuteDeviceAddr);
+  PrintOutResult(outputPermuteShape, &outputPermuteDeviceAddr);
 
   // 6. 释放aclTensor和aclScalar,需要根据具体API的接口定义修改
   aclDestroyTensor(permute);
