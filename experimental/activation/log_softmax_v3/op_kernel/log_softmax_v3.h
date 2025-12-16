@@ -126,7 +126,7 @@ public:
         axisSize_    = td->axisSize;
         innerSize_   = td->innerSize;
 
-        // ✅ 这些字段现在会被真正用于分块
+        // 这些字段现在会被真正用于分块
         needCoreNum_ = td->needCoreNum;
         axis_        = td->axis;
 
@@ -140,11 +140,11 @@ public:
         int64_t totalLines = outerSize_ * innerSize_;
         if (totalLines <= 0) return;
 
-        // ✅ 按 tiling 的 needCoreNum_ 分块（与 SetBlockDim 保持一致）
+        // 按 tiling 的 needCoreNum_ 分块（与 SetBlockDim 保持一致）
         uint32_t blocks = needCoreNum_;
         if (blocks == 0) blocks = 1;
 
-        // （可选）防御：如果运行时返回了合法 blockNum，就以运行时为准
+        // 如果运行时返回了合法 blockNum，就以运行时为准
         uint32_t rtBlocks = static_cast<uint32_t>(GetBlockNum());
         if (rtBlocks != 0) blocks = rtBlocks;
 

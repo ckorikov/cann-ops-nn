@@ -36,7 +36,7 @@ public:
             .UnknownShapeFormat({ ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND })
             .AutoContiguous();
 
-        // ✅ 改这里：dim(int64), default=-1
+        
         this->Attr("axes")
             .AttrType(OPTIONAL)
             .ListInt({-1});
