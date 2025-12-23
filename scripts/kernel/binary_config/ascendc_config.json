@@ -481,6 +481,7 @@
     {"name":"SpaceToDepth", "compute_units": ["ascend910_95"], "auto_sync" : false, "impl_mode" : ""},
     {"name":"DepthToSpace", "compute_units": ["ascend910_95"], "auto_sync" : false, "impl_mode" : ""},
     {"name":"Index", "compute_units": ["ascend910_95"], "auto_sync" : false, "impl_mode" : ""},
+    {"name":"BinaryCrossEntropyGradV2", "compute_units": ["ascend910b"], "auto_sync":true, "impl_mode" : "high_performance"},
     {"name":"IndexPutV2", "compute_units": ["ascend910_95"], "auto_sync" : false, "impl_mode" : ""},
     {"name":"LinearIndexV2", "compute_units": ["ascend910b", "ascend910_93", "ascend910_95"], "auto_sync" : true},
     {"name":"ScatterAdd", "compute_units": ["ascend910_95"], "auto_sync" : false, "impl_mode" : ""},
