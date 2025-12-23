@@ -30,17 +30,17 @@ rnnt_loss(
 
 ## 架构设计
 
-| 层级 | 职责 |
-|------|------|
-| Python | autograd 封装、reduction 处理 |
-| aclnn | 两段式 C++ 接口，pybind 绑定 |
-| Host | 核间负载均衡（largest-first + min-load-first） |
-| Kernel | 对角线遍历计算 α/β，内存复用输出 loss/grad |
+| 层级     | 职责                                     |
+| ------ | -------------------------------------- |
+| Python | autograd 封装、reduction 处理               |
+| aclnn  | 两段式 C++ 接口，pybind 绑定                   |
+| Host   | 核间负载均衡（largest-first + min-load-first） |
+| Kernel | 对角线遍历计算 α/β，内存复用输出 loss/grad           |
 
 ## 精度要求
 
-| 数据类型 | 误差阈值 |
-|----------|----------|
+| 数据类型    | 误差阈值 |
+| ------- | ---- |
 | float32 | 1e-4 |
 
 ## 参考链接
