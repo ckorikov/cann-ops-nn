@@ -25,6 +25,7 @@ namespace NsOptimizedTransducer {
 using namespace AscendC;
 
 constexpr int32_t BUFFER_NUM = 2;
+constexpr uint32_t SCALAR_BUF_SIZE = 32;
 
 class OptimizedTransducer {
 public:
@@ -35,6 +36,9 @@ public:
     __aicore__ inline void Process();
 
 private:
+    __aicore__ inline float ScalarLog(float x);
+    __aicore__ inline float ScalarExp(float x);
+    __aicore__ inline float ScalarAbs(float x);
     __aicore__ inline void ComputeLogSoftmax();
     __aicore__ inline void ComputeAlpha();
     __aicore__ inline void ComputeBeta();
@@ -71,6 +75,8 @@ private:
     TBuf<TPosition::VECCALC> tempBuf1;
     TBuf<TPosition::VECCALC> tempBuf2;
     TBuf<TPosition::VECCALC> tempBuf3;
+    TBuf<TPosition::VECCALC> scalarBuf_;
+    LocalTensor<float> scalarLocal_;
 };
 
 __aicore__ inline void OptimizedTransducer::Init(GM_ADDR logits, GM_ADDR targets, GM_ADDR logitLengths,
@@ -82,8 +88,6 @@ __aicore__ inline void OptimizedTransducer::Init(GM_ADDR logits, GM_ADDR targets
     int32_t blockIdx = GetBlockIdx();
     int32_t blockNum = GetBlockNum();
     uint64_t ubsize = tilingData->ubSize;
-    
-    // 临时变量：只在Init中使用
     int64_t blockLength = totalPositions * vocabSize_ / blockNum;
     int64_t tileNum = tilingData->tileNum;
     uint32_t tileLength = blockLength / tileNum / BUFFER_NUM;
@@ -116,9 +120,15 @@ __aicore__ inline void OptimizedTransducer::Init(GM_ADDR logits, GM_ADDR targets
     alphaGm.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(userWorkspace), totalPositions);
     betaGm.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(userWorkspace) + totalPositions, totalPositions);
     
-    pipe.InitBuffer(tempBuf1, ubsize / 3);
-    pipe.InitBuffer(tempBuf2, ubsize / 3);
-    pipe.InitBuffer(tempBuf3, ubsize / 3);
+    // 分配缓冲区：预留 SCALAR_BUF_SIZE 给标量运算
+    uint64_t mainBufSize = (ubsize - SCALAR_BUF_SIZE) / 3;
+    pipe.InitBuffer(tempBuf1, mainBufSize);
+    pipe.InitBuffer(tempBuf2, mainBufSize);
+    pipe.InitBuffer(tempBuf3, mainBufSize);
+    pipe.InitBuffer(scalarBuf_, SCALAR_BUF_SIZE);
+    
+    // 初始化标量运算的 LocalTensor
+    scalarLocal_ = scalarBuf_.Get<float>();
 }
 
 
@@ -126,7 +136,6 @@ __aicore__ inline void OptimizedTransducer::ComputeLogSoftmaxForVector(
     const LocalTensor<float>& inputFloat, LocalTensor<float>& outputFloat)
 {
     // 计算公式: log_softmax(x_i) = x_i - max(x) - log(sum(exp(x_j - max(x))))
-    // 数值稳定实现步骤:
     //   1. maxVal = max(x)                    // 计算最大值
     //   2. xShifted = x - maxVal              // 减去最大值
     //   3. expXShifted = exp(xShifted)        // 计算指数
@@ -146,28 +155,17 @@ __aicore__ inline void OptimizedTransducer::ComputeLogSoftmaxForVector(
     bufOffset += 1 * sizeof(float);
     LocalTensor<float> sumWorkBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
     
-    // 步骤1: 计算最大值 maxVal = max(x)
     maxReduceBuf.SetValue(0, -1e10f);
     AscendC::ReduceMax(maxReduceBuf, inputFloat, maxWorkBuf, vocabSize_);
     float maxVal = maxReduceBuf.GetValue(0);
-    
-    // 步骤2: 减去最大值 xShifted = x - maxVal
     AscendC::Adds(xShifted, inputFloat, -maxVal, vocabSize_);
-    
-    // 步骤3: 计算指数 exp(xShifted)，结果覆盖 xShifted
     AscendC::Exp(xShifted, xShifted, vocabSize_);
-    
-    // 步骤4-5: 计算和与对数 sumExp = sum(exp(xShifted)), logSum = log(sumExp)
     sumReduceBuf.SetValue(0, 0.0f);
     AscendC::ReduceSum(sumReduceBuf, xShifted, sumWorkBuf, vocabSize_);
     float sumExp = sumReduceBuf.GetValue(0);
-    float logSum = logf(sumExp);
-    
-    // 步骤6: 计算最终结果 output = x - maxVal - logSum
+    float logSum = ScalarLog(sumExp);
     AscendC::Adds(xShifted, inputFloat, -maxVal, vocabSize_);
     AscendC::Adds(outputFloat, xShifted, -logSum, vocabSize_);
-    
-    // 输出结果（确保数据类型正确）
     AscendC::Cast<float, float>(outputFloat, outputFloat, AscendC::RoundMode::CAST_NONE, vocabSize_);
 }
 
@@ -214,16 +212,36 @@ __aicore__ inline int32_t OptimizedTransducer::GetTargetLabel(int32_t sample, in
     return targetsGm.GetValue(sample * maxTargetLength_ + targetIdx);
 }
 
+
+__aicore__ inline float OptimizedTransducer::ScalarAbs(float x)
+{
+    return (x >= 0.0f) ? x : -x;
+}
+
+__aicore__ inline float OptimizedTransducer::ScalarLog(float x)
+{
+    scalarLocal_.SetValue(0, x);
+    AscendC::Ln(scalarLocal_, scalarLocal_, 1);
+    return scalarLocal_.GetValue(0);
+}
+
+__aicore__ inline float OptimizedTransducer::ScalarExp(float x)
+{
+    scalarLocal_.SetValue(0, x);
+    AscendC::Exp(scalarLocal_, scalarLocal_, 1);
+    return scalarLocal_.GetValue(0);
+}
+
 __aicore__ inline float OptimizedTransducer::LogAdd(float a, float b)
 {
     // LogAdd(a, b) = log(exp(a) + exp(b)) = max(a,b) + log(1 + exp(-|a-b|))
     float maxVal = (a > b) ? a : b;
-    float diff = fabsf(a - b);
+    float diff = ScalarAbs(a - b);
     if (diff > 10.0f) {
         return maxVal;
     }
-    float expNegDiff = expf(-diff);
-    float logTerm = logf(1.0f + expNegDiff);
+    float expNegDiff = ScalarExp(-diff);
+    float logTerm = ScalarLog(1.0f + expNegDiff);
     return maxVal + logTerm;
 }
 
