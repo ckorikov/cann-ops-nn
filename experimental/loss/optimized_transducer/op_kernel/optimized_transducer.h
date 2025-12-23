@@ -88,9 +88,6 @@ __aicore__ inline void OptimizedTransducer::Init(GM_ADDR logits, GM_ADDR targets
     int32_t blockIdx = GetBlockIdx();
     int32_t blockNum = GetBlockNum();
     uint64_t ubsize = tilingData->ubSize;
-    int64_t blockLength = totalPositions * vocabSize_ / blockNum;
-    int64_t tileNum = tilingData->tileNum;
-    uint32_t tileLength = blockLength / tileNum / BUFFER_NUM;
     int64_t blank = tilingData->blank;
     
     blankIdx_ = (blank < 0) ? (static_cast<int32_t>(vocabSize_) - 1) : static_cast<int32_t>(blank);
@@ -109,8 +106,9 @@ __aicore__ inline void OptimizedTransducer::Init(GM_ADDR logits, GM_ADDR targets
     sampleStart_ = blockIdx * samplesPerBlock + (blockIdx < sampleRemainder ? blockIdx : sampleRemainder);  // 同上
     sampleEnd_ = sampleStart_ + samplesPerBlock + (blockIdx < sampleRemainder ? 1 : 0);
 
-    logitsGm.SetGlobalBuffer((__gm__ float*)logits + blockLength * blockIdx, blockLength);
-    gradGm.SetGlobalBuffer((__gm__ float*)grad + blockLength * blockIdx, blockLength);
+    int64_t totalElements = totalPositions * vocabSize_;
+    logitsGm.SetGlobalBuffer((__gm__ float*)logits, totalElements);
+    gradGm.SetGlobalBuffer((__gm__ float*)grad, totalElements);
     lossGm.SetGlobalBuffer((__gm__ float*)loss, batchSize_);
     targetsGm.SetGlobalBuffer((__gm__ int32_t*)targets, batchSize_ * maxTargetLength_);
     logitLengthsGm.SetGlobalBuffer((__gm__ int32_t*)logitLengths, batchSize_);
