@@ -134,37 +134,41 @@ __aicore__ inline void OptimizedTransducer::ComputeLogSoftmaxForVector(
     const LocalTensor<float>& inputFloat, LocalTensor<float>& outputFloat)
 {
     // 计算公式: log_softmax(x_i) = x_i - max(x) - log(sum(exp(x_j - max(x))))
-    //   1. maxVal = max(x)                    // 计算最大值
-    //   2. xShifted = x - maxVal              // 减去最大值
-    //   3. expXShifted = exp(xShifted)        // 计算指数
-    //   4. sumExp = sum(expXShifted)          // 求和
-    //   5. logSum = log(sumExp)               // 计算对数
-    //   6. output = x - maxVal - logSum       // 最终结果
     
-    // 准备 buffer
+    uint32_t vocabSizeAligned = (vocabSize_ + 8 - 1) / 8 * 8; 
     uint32_t bufOffset = 0;
-    LocalTensor<float> xShifted = tempBuf3.GetWithOffset<float>(vocabSize_, bufOffset);
-    bufOffset += vocabSize_ * sizeof(float);
-    LocalTensor<float> maxReduceBuf = tempBuf3.GetWithOffset<float>(1, bufOffset);
-    bufOffset += 1 * sizeof(float);
-    LocalTensor<float> maxWorkBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
+    LocalTensor<float> xShifted = tempBuf3.GetWithOffset<float>(8, bufOffset);
+    bufOffset += vocabSizeAligned_ * sizeof(float);
+    
+    LocalTensor<float> maxReduceBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
     bufOffset += 8 * sizeof(float);
-    LocalTensor<float> sumReduceBuf = tempBuf3.GetWithOffset<float>(1, bufOffset);
-    bufOffset += 1 * sizeof(float);
+    
+    LocalTensor<float> maxWorkBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
+    bufOffset += reduceBufLen * sizeof(float);
+    
+    LocalTensor<float> sumReduceBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
+    bufOffset += 8 * sizeof(float);
+    
     LocalTensor<float> sumWorkBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
     
-    maxReduceBuf.SetValue(0, -1e10f);
+    // 1. 计算最大值
     AscendC::ReduceMax(maxReduceBuf, inputFloat, maxWorkBuf, vocabSize_);
     float maxVal = maxReduceBuf.GetValue(0);
+    
+    // 2. xShifted = x - maxVal
     AscendC::Adds(xShifted, inputFloat, -maxVal, vocabSize_);
+    
+    // 3. exp(xShifted)
     AscendC::Exp(xShifted, xShifted, vocabSize_);
-    sumReduceBuf.SetValue(0, 0.0f);
+    
+    // 4-5. sum 和 log
     AscendC::ReduceSum(sumReduceBuf, xShifted, sumWorkBuf, vocabSize_);
     float sumExp = sumReduceBuf.GetValue(0);
     float logSum = ScalarLog(sumExp);
+    
+    // 6. output = x - maxVal - logSum
     AscendC::Adds(xShifted, inputFloat, -maxVal, vocabSize_);
     AscendC::Adds(outputFloat, xShifted, -logSum, vocabSize_);
-    AscendC::Cast<float, float>(outputFloat, outputFloat, AscendC::RoundMode::CAST_NONE, vocabSize_);
 }
 
 __aicore__ inline void OptimizedTransducer::ComputeLogSoftmax()
