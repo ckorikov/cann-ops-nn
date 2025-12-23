@@ -137,14 +137,14 @@ __aicore__ inline void OptimizedTransducer::ComputeLogSoftmaxForVector(
     
     uint32_t vocabSizeAligned = (vocabSize_ + 8 - 1) / 8 * 8; 
     uint32_t bufOffset = 0;
-    LocalTensor<float> xShifted = tempBuf3.GetWithOffset<float>(8, bufOffset);
-    bufOffset += vocabSizeAligned_ * sizeof(float);
+    LocalTensor<float> xShifted = tempBuf3.GetWithOffset<float>(vocabSizeAligned, bufOffset);
+    bufOffset += vocabSizeAligned * sizeof(float);
     
     LocalTensor<float> maxReduceBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
     bufOffset += 8 * sizeof(float);
     
     LocalTensor<float> maxWorkBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
-    bufOffset += reduceBufLen * sizeof(float);
+    bufOffset += 8 * sizeof(float);
     
     LocalTensor<float> sumReduceBuf = tempBuf3.GetWithOffset<float>(8, bufOffset);
     bufOffset += 8 * sizeof(float);
