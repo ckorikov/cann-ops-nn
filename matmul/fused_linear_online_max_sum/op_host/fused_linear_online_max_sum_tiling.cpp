@@ -1,10 +1,19 @@
 /**
+<<<<<<< HEAD
  * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  * This file is a part of the CANN Open Software.
  * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+=======
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
+ * Please refer to the License for details. You may not use this file except in compliance with the License.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+>>>>>>> 3ca8a79c698e5e864c4d795a261d9c7165074717
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
@@ -100,8 +109,13 @@ private:
     uint64_t l0BSize_ = 0;
     uint64_t l0CSize_ = 0;
     uint64_t l2Size_ = 0;
+<<<<<<< HEAD
     uint64_t aiVecNum_ = 0;
     uint64_t aiCubeNum_ = 0;
+=======
+    uint64_t aiVecNum_ = 2;
+    uint64_t aiCubeNum_ = 1;
+>>>>>>> 3ca8a79c698e5e864c4d795a261d9c7165074717
 
     uint64_t baseM_ = 128;
     uint64_t baseK_ = 64;
@@ -333,4 +347,8 @@ ge::graphStatus TilingPrepareForFusedLinearOnlineMaxSum([[maybe_unused]] gert::T
 IMPL_OP_OPTILING(FusedLinearOnlineMaxSum)
     .Tiling(TilingForFusedLinearOnlineMaxSum)
     .TilingParse<FusedLinearOnlineMaxSumCompileInfo>(TilingPrepareForFusedLinearOnlineMaxSum);
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 3ca8a79c698e5e864c4d795a261d9c7165074717
