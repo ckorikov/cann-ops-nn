@@ -14,6 +14,7 @@
  */
 
 #include <cinttypes>
+#include <cstdlib>
 #include "matmul_v3_base_tiling.h"
 #include "../../op_kernel/mat_mul_v3_tiling_key.h"
 
@@ -2014,7 +2015,7 @@ bool MatmulV3BaseTiling::NeedSolveFixBound()
 
 bool MatmulV3BaseTiling::DoL2CacheTiling()
 {
-    if (compileInfo_.supportL12BtBf16 || !compileInfo_.supportL0c2out) {
+    if (!forceTilingFlag_ && (compileInfo_.supportL12BtBf16 || !compileInfo_.supportL0c2out)) {
         tilingEnable_.tilingEnableSplitCore = TilingEnableSplitCore::BASE;
         OP_LOGD(args_.opName, "david not support l2cache kernel, enter base kernel.");
         return false;
@@ -2392,7 +2393,7 @@ bool MatmulV3BaseTiling::CheckSingleCoreSplitKEdgeCases(const MatmulV3RunInfo &t
 
 bool MatmulV3BaseTiling::DoSingleCoreSplitKTiling()
 {
-    if (!compileInfo_.supportL0c2out || compileInfo_.supportL12BtBf16 || !IsSupportSingleCoreSplitK()) {
+    if (!forceTilingFlag_ && (!compileInfo_.supportL0c2out || compileInfo_.supportL12BtBf16 || !IsSupportSingleCoreSplitK())) {
         OP_LOGI(args_.opName, "MatMulV3 tiling not support SingleCoreSplitK.");
         return false;
     }
@@ -2592,7 +2593,7 @@ void MatmulV3BaseTiling::OptCoreNumsDeterministicMultiCoreSplitK(){
 
 bool MatmulV3BaseTiling::DoDeterministicMultiCoreSplitKTiling()
 {
-    if (compileInfo_.supportL12BtBf16 || !SupportMultiSplitK()) {
+    if (!forceTilingFlag_ && (compileInfo_.supportL12BtBf16 || !SupportMultiSplitK())) {
         return false;
     }
     tilingEnable_.tilingEnableSplitCore = TilingEnableSplitCore::DETERMINISTIC_SPLIT_K;
@@ -2674,10 +2675,49 @@ bool MatmulV3BaseTiling::CheckMMTilingDataIsVaild()
         CheckNumberIsValid(runInfo_.l2Info.nTileBlock, args_.opName, "runInfo_.l2Info.nTileBlock"));
 }
 
+ge::graphStatus MatmulV3BaseTiling::ModifyMmTilingData()
+{
+    char* modTIlingFlag = std::getenv("DEBUG_MMV3_MODIFY_TILING");
+    if (!modTIlingFlag || atoi(modTIlingFlag) != 1) {
+        OP_LOGI(args_.opName, "DEBUG_MMV3_MODIFY_TILING not set or disabled, skip ModifyMmTilingData.");
+        return ge::GRAPH_SUCCESS;
+    }
+
+    OP_LOGI(args_.opName, "start ModifyMmTilingData.");
+    runInfo_.singleCoreM = std::atoi(std::getenv("DEBUG_MMV3_TILING_BASE_M"));
+    runInfo_.singleCoreN = std::atoi(std::getenv("DEBUG_MMV3_TILING_BASE_N"));
+    runInfo_.singleCoreK = std::atoi(std::getenv("DEBUG_MMV3_TILING_BASE_K"));
+
+    uint32_t l1BaseM = std::atoi(std::getenv("DEBUG_MMV3_TILING_L1_BASE_M"));
+    uint32_t l1BaseN = std::atoi(std::getenv("DEBUG_MMV3_TILING_L1_BASE_N"));
+    uint32_t l1BaseK = std::atoi(std::getenv("DEBUG_MMV3_TILING_L1_BASE_K"));
+
+    runInfo_.baseM = l1BaseM;
+    runInfo_.baseN = l1BaseN;
+    runInfo_.baseK = std::min(
+        compileInfo_.l0ASize / NUM_HALF / l1BaseM / aDtypeSize_,
+        compileInfo_.l0BSize / NUM_HALF / l1BaseN / bDtypeSize_);
+
+    uint64_t totalL1Size = compileInfo_.l1Size + 256; // 256B为预留给rpc使用，单算子不涉及
+    runInfo_.depthA1 = totalL1Size / NUM_HALF / runInfo_.baseM / runInfo_.baseK / aDtypeSize_; // 2: half of l1
+    runInfo_.depthB1 = totalL1Size / NUM_HALF / runInfo_.baseN / runInfo_.baseK / bDtypeSize_; // 2: half of l1
+    runInfo_.stepM = 1;
+    runInfo_.stepN = 1;
+    runInfo_.stepKa = ops::CeilDiv<uint64_t>(l1BaseK, runInfo_.baseK);
+    runInfo_.stepKb = runInfo_.stepKa;
+    DoL2CacheTiling();
+
+    tilingEnable_.tilingEnableFullLoad = TilingEnableFullLoad::BASE;
+    tilingEnable_.tilingEnableSplitCore = TilingEnableSplitCore::BASE;
+    tilingEnable_.tilingEnableFixOpti = TilingEnableFixOpti::BASE;
+    return ge::GRAPH_SUCCESS;
+}
+
 ge::graphStatus MatmulV3BaseTiling::DoLibApiTiling()
 {
     SetRunInfo();
     if (runInfo_.needUpdate) {
+        ModifyMmTilingData();
         if (CheckMMTilingDataIsVaild()) {
             return ge::FAILED;
         }

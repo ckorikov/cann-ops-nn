@@ -417,6 +417,20 @@ static const aclTensor* GetMatMulOp(
     const bool transposeX2, const bool offsetX, const int64_t opImplModeEnum, aclOpExecutor* executor)
 {
     bool enableForceGrpAccForFp32 = opImplModeEnum == 0x4 && mmOpInfo.shapeInfo.kDim >= 2048 && mmOpInfo.ori_info.self_dtype == DataType::DT_FLOAT;
+
+    bool forceMmv3Flag = false;
+    const char* forceMmv3 = std::getenv("DEBUG_FORCE_MMV3");
+    if (forceMmv3) {
+      forceMmv3Flag = std::stoi(std::string(forceMmv3));
+    }
+
+    if (forceMmv3Flag) {
+      OP_LOGI("FORCE_MMV3 enabled.");
+      const aclTensor* mmOut =
+          l0op::MatMulV3Nd(x1, x2, bias, transposeX1, transposeX2, offsetX, opImplModeEnum, executor);
+      return mmOut;
+    }
+
     if (CheckAscendCScenario(x1, x2, bias, mmOpInfo, transposeX1, transposeX2) ||
         CheckAscendCScenario2(x1, x2, mmOpInfo, transposeX1, transposeX2) || enableForceGrpAccForFp32) {
         OP_LOGI("Hit matmul_v3 scenario.");

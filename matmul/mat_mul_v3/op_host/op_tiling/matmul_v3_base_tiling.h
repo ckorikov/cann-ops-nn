@@ -66,6 +66,7 @@ protected:
     virtual ge::graphStatus GetMoreArgs();
     ge::graphStatus CheckDimsAligned310P();
     ge::graphStatus InitTilingData();
+    ge::graphStatus ModifyMmTilingData();
     void SetRunInfo();
     void SetNd2NzInfo();
     void SetParamsV310();
@@ -166,6 +167,7 @@ protected:
     uint32_t l2CacheFlag_{0};
     bool compileInfoInit_{false};
     TilingCalcSelect tilingSelect_ = TilingCalcSelect::ALL;
+    bool forceTilingFlag_{false};
 };
 }
 }
