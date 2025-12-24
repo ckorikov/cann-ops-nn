@@ -34,11 +34,18 @@ def gen_data_and_golden(shape_str, d_type="float32"):
     shape = parse_str_to_shape_list(shape_str)
     size = np.prod(shape)
     tmp_input = np.random.choice([0, 0.5, 1, 65504, np.nan, np.inf], size=size)
-    tmp_input = tmp_input.reshape(shape).astype(np_type)
-    tmp_golden = np.sqrt(tmp_input)
+    tmp_input_grad = tmp_input.reshape(shape).astype(np_type)
+    tmp_input_x = tmp_input.reshape(shape).astype(np_type)
+    compute_dtype = np.float32 if np_type != np.float32 else np_type
+    grad_compute = tmp_input_grad.astype(compute_dtype)
+    x_compute = tmp_input_x.astype(compute_dtype)
+    exp_x = np.exp(x_compute)
+    y1 = 1.0 / ((1.0 + exp_x) ** 2 + 1.0)
+    tmp_golden = (grad_compute * ((4 * x_compute * exp_x * (exp_x + 1.0)) * (y1 ** 2) - (2.0 * y1) + 1.0)).astype(np_type)
 
-    tmp_input.astype(np_type).tofile(f"{d_type}_input_t_sqrt.bin")
-    tmp_golden.astype(np_type).tofile(f"{d_type}_golden_t_sqrt.bin")
+    tmp_input_grad.astype(np_type).tofile(f"{d_type}_input_grad_mish_grad.bin")
+    tmp_input_x.astype(np_type).tofile(f"{d_type}_input_x_mish_grad.bin")
+    tmp_golden.astype(np_type).tofile(f"{d_type}_golden_x_grad_mish_grad.bin")
 
 
 if __name__ == "__main__":
