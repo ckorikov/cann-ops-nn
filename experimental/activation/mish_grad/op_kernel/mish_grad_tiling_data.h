@@ -13,8 +13,8 @@
  * \brief tiling data struct
  */
 
-#ifndef MISH_GRAD_ROTARY_POSITION_EMBEDDING_GRAD_TILING_DATA_H_
-#define MISH_GRAD_ROTARY_POSITION_EMBEDDING_GRAD_TILING_DATA_H_
+#ifndef MISH_GRAD_TILING_DATA_H_
+#define MISH_GRAD_TILING_DATA_H_
 
 struct MishGradTilingData {
     uint64_t smallCoreDataNum;

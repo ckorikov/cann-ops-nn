@@ -85,7 +85,7 @@ $$
 
 | 调用方式  | 调用样例                                                    | 说明                                                                   |
 | --------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
-| aclnn调用 | [test_aclnn_mish_grad](./examples/test_aclnn_mish_grad.cpp) | 通过[aclnnMishGrad](./docs/aclnnMishGrad.md)接口方式调用MishGrad算子。 |
+| aclnn调用 | [test_aclnn_mish_grad](./examples/test_aclnn_mish_grad.cpp) | 通过[aclnnMishBackward](./docs/aclnnMishBackward.md)接口方式调用MishGrad算子。 |
 
 ## 贡献说明
 

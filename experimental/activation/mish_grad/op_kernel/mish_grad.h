@@ -44,8 +44,8 @@ private:
 
 private:
     AscendC::TPipe pipe;
-    AscendC::TQue<AscendC::TPosition::VECIN, BUFFER_NUM> inQueueGrad, inQueueX, inQueueTanhx;  // 输入数据Queue队列管理对象，TPosition为VECIN
-    AscendC::TQue<AscendC::TPosition::VECOUT, BUFFER_NUM> outQueueGrad;  // 输出数据Queue队列管理对象，TPosition为VECOUT
+    AscendC::TQue<AscendC::TPosition::VECIN, BUFFER_NUM> inQueueGrad, inQueueX, inQueueTanhx;
+    AscendC::TQue<AscendC::TPosition::VECOUT, BUFFER_NUM> outQueueGrad;
     AscendC::TBuf<AscendC::TPosition::VECCALC> tmpQueue0, tmpQueue1, tmpQueue2, tmpQueue3, tmpQueue4, tmpQueue5, tmpQueueMask1, tmpQueueMask2, tmpQueueMask3, tmpQueueMask4;
 
     AscendC::GlobalTensor<TYPE_X> gradGm, xGm, tanhxGm, outputGm;
@@ -134,7 +134,7 @@ __aicore__ inline void KernelMishGrad<TYPE_X>::Compute(int32_t progress)
 {
     AscendC::LocalTensor<float> tmp0Local = tmpQueue0.AllocTensor<float>();
     AscendC::LocalTensor<float> tmp1Local = tmpQueue1.AllocTensor<float>();
-    if (std::is_same_v<TYPE_X, float16_t> || std::is_same_v<TYPE_X, bfloat16_t>) {
+    if constexpr (std::is_same_v<TYPE_X, float16_t> || std::is_same_v<TYPE_X, bfloat16_t>) {
         AscendC::LocalTensor<TYPE_X> gradLocal = inQueueGrad.DeQue<TYPE_X>();
         AscendC::LocalTensor<TYPE_X> xLocal = inQueueX.DeQue<TYPE_X>();
         AscendC::LocalTensor<TYPE_X> outLocal = outQueueGrad.AllocTensor<TYPE_X>();
