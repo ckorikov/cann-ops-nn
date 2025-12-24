@@ -19,12 +19,13 @@
 #include "tiling_base/tiling_templates_registry.h"
 #include "../op_kernel/mish_tiling_data.h"
 #include "../op_kernel/mish_tiling_key.h"
+#include "op_common/op_host/util/platform_util.h"
 
 namespace optiling {
 
 using namespace Ops::NN::OpTiling;
 
-#define BLOCK_SIZE 32U
+#define BLOCK_SIZE Ops::Base::GetUbBlockSize(context)
 #define OPT_CORE_SIZE 1024U
 #define BLOCK_ALIGN_NUM 16U
 #define UB_DATA_NUM_FLOAT 12U // 对应DT_FLOAT类型的ub分块数量
@@ -74,6 +75,7 @@ static ge::graphStatus GetShapeAttrsInfo(
     ge::TypeUtils::GetDataTypeLength(context->GetInputDesc(0)->GetDataType(), typeLength);
     uint64_t inputLength = inputNum * typeLength;
     if (inputNum == 0) {
+        OP_LOGE(context, "inputNum is 0");
         return ge::GRAPH_FAILED;
     }
     inputBytes = inputLength / inputNum;
@@ -81,6 +83,7 @@ static ge::graphStatus GetShapeAttrsInfo(
         (context->GetInputDesc(0)->GetDataType() == ge::DT_FLOAT) ? UB_DATA_NUM_FLOAT : UB_DATA_NUM_OTHER;
     tileBlockNum = (ubSize / BLOCK_SIZE) / ubDataNumber;
     if (inputBytes == 0) {
+        OP_LOGE(context, "inputBytes is 0");
         return ge::GRAPH_FAILED;
     }
     tileBlockNum = tileBlockNum <= BLOCK_ALIGN_NUM ? tileBlockNum : tileBlockNum / BLOCK_ALIGN_NUM * BLOCK_ALIGN_NUM;
@@ -90,11 +93,13 @@ static ge::graphStatus GetShapeAttrsInfo(
 }
 
 static ge::graphStatus CalculateCoreBlockNums(
+    gert::TilingContext* context,
     uint64_t inputLengthAlgin32, int64_t coreNum, uint64_t tileBlockNum, uint64_t inputBytes, uint64_t tileDataNum,
     uint64_t& smallCoreDataNum, uint64_t& bigCoreDataNum, uint64_t& smallTailDataNum, uint64_t& bigTailDataNum,
     uint64_t& finalSmallTileNum, uint64_t& finalBigTileNum, uint64_t& tailBlockNum)
 {
     if (0 == BLOCK_SIZE || 0 == coreNum || 0 == tileBlockNum || 0 == inputBytes) {
+        OP_LOGE(context, "BLOCK_SIZE is 0 or coreNum is 0 or tileBlockNum is 0 or inputBytes is 0");
         return ge::GRAPH_FAILED;
     }
     uint64_t everyCoreInputBlockNum = inputLengthAlgin32 / BLOCK_SIZE / coreNum;
@@ -149,6 +154,7 @@ static ge::graphStatus MishTilingFunc(gert::TilingContext* context)
     uint64_t smallCoreDataNum, bigCoreDataNum, smallTailDataNum, bigTailDataNum;
     uint64_t finalSmallTileNum, finalBigTileNum, tailBlockNum;
     ret = CalculateCoreBlockNums(
+        context,
         inputLengthAlgin32, usedcoreNum, tileBlockNum, inputBytes, tileDataNum, smallCoreDataNum, bigCoreDataNum,
         smallTailDataNum, bigTailDataNum, finalSmallTileNum, finalBigTileNum, tailBlockNum);
     OP_CHECK_IF(ret != ge::GRAPH_SUCCESS, OP_LOGE(context, "CalculateCoreBlockNums error"), return ge::GRAPH_FAILED);        
