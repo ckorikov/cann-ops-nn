@@ -81,7 +81,7 @@ static ge::graphStatus InferDataType4ApplyAdamWQuant(gert::InferDataTypeContext*
 
     context->SetOutputDataType(IDX_0, inputVarDtype);
     context->SetOutputDataType(IDX_1, inputStateMDtype);
-    context->SetOutputDataType(IDX_2, InputStateVDtype);
+    context->SetOutputDataType(IDX_2, inputStateVDtype);
     context->SetOutputDataType(IDX_3, inputAbsMDtype);
     context->SetOutputDataType(IDX_4, inputAbsVDtype);
 
