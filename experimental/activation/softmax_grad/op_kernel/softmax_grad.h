@@ -18,219 +18,177 @@
 #ifndef SOFTMAX_GRAD_H
 #define SOFTMAX_GRAD_H
 
-#include "kernel_operator.h"
-#include "kernel_tiling/kernel_tiling.h"
+#pragma once
+#include <cstdint>
 #include <type_traits>
+#include "kernel_operator.h"
+#include "softmax_grad_tiling_data.h"
 
 namespace SoftmaxGrad {
 
-using namespace AscendC;
-
-#include "softmax_grad_tiling_data.h"
-
-constexpr int32_t MAX_UB_SIZE    = 192 * 1024;
-constexpr int32_t MAX_TILE_ELEM  = 1024;
-
 template <typename T>
-class SoftmaxGradND
-{
+class SoftmaxGradND {
 public:
-    TPipe pipe;
     __aicore__ inline SoftmaxGradND() {}
 
-    __aicore__ inline void Init(GM_ADDR gradSoftmax,
-                                GM_ADDR softmax,
-                                GM_ADDR gradX,
-                                GM_ADDR workspace,
-                                const SoftmaxGradTilingData* tilingData);
+    __aicore__ inline void Init(GM_ADDR softmax,
+                               GM_ADDR gradSoftmax,
+                               GM_ADDR gradX,
+                               GM_ADDR /*workspace*/,
+                               const SoftmaxGradTilingData* tiling)
+    {
+        tiling_ = tiling;
+        batchSize_ = static_cast<int64_t>(tiling_->batchSize);
+        lastDim_   = static_cast<int64_t>(tiling_->lastDimSize);
+        tileSize_  = static_cast<int64_t>(tiling_->tileSize);
+        if (tileSize_ <= 0) tileSize_ = kTileElems;
+        if (tileSize_ > kTileElems) tileSize_ = kTileElems; // kernel 固定 1024 buffer
 
-    __aicore__ inline void Process();
+        int64_t total = batchSize_ * lastDim_;
+        softmaxGm_.SetGlobalBuffer((__gm__ T*)softmax, total);
+        dyGm_.SetGlobalBuffer((__gm__ T*)gradSoftmax, total);
+        dxGm_.SetGlobalBuffer((__gm__ T*)gradX, total);
+
+        // UB：2*T + 2*float + reduce 临时
+        pipe_.InitBuffer(bufT_,   2 * kTileElems * sizeof(T));
+        pipe_.InitBuffer(bufFp32_,2 * kTileElems * sizeof(float));
+        pipe_.InitBuffer(bufRed_, (kReduceRepeat + 8) * sizeof(float));
+    }
+
+    __aicore__ inline void Process()
+    {
+        int64_t coreIdx = static_cast<int64_t>(GetBlockIdx());
+        int64_t coreNum = static_cast<int64_t>(tiling_->needCoreNum);
+        if (coreNum <= 0) coreNum = 1;
+
+        int64_t rowsPerCore = (batchSize_ + coreNum - 1) / coreNum;
+        int64_t rowStart = coreIdx * rowsPerCore;
+        int64_t rowEnd = rowStart + rowsPerCore;
+        if (rowEnd > batchSize_) rowEnd = batchSize_;
+        if (rowStart >= rowEnd) return;
+
+        for (int64_t row = rowStart; row < rowEnd; ++row) {
+            ComputeOneRow(row);
+        }
+    }
 
 private:
-    __aicore__ inline void ProcessRow(int64_t rowIndex);
+    static constexpr int64_t kTileElems    = 1024; // 固定 1024
+    static constexpr uint32_t kMaskFp32    = 64;   // float 的 WholeReduceSum 常用 mask
+    static constexpr uint32_t kReduceRepeat= static_cast<uint32_t>(kTileElems / kMaskFp32); // 16
+    static constexpr uint32_t kSrcRepStride64 = 8; // 64 float = 256B = 8 * 32B block
+
+    __aicore__ inline void LoadTile(int64_t base, uint32_t valid,
+                                   LocalTensor<T>& yLocal,
+                                   LocalTensor<T>& dyLocal)
+    {
+        // 先清零，尾部 padding 保证规约正确
+        Duplicate(yLocal, (T)0, kTileElems);
+        Duplicate(dyLocal,(T)0, kTileElems);
+
+        if (valid > 0) {
+            DataCopy(yLocal,  softmaxGm_[base], valid);
+            DataCopy(dyLocal, dyGm_[base],      valid);
+        }
+    }
+
+    __aicore__ inline float ReduceSumTileFp32(LocalTensor<float>& vFp32,
+                                              LocalTensor<float>& tmp,
+                                              LocalTensor<float>& out1)
+    {
+        // vFp32 长度固定 1024（尾部已 padding 0）
+        WholeReduceSum(tmp,  vFp32, kMaskFp32, kReduceRepeat,
+                       /*dstRepStride*/1, /*srcBlkStride*/1, /*srcRepStride*/kSrcRepStride64);
+
+        // tmp 长度 16，再 reduce 一次得到 1 个标量
+        // mask=16 => 16 float = 64B => 2 blocks
+        WholeReduceSum(out1, tmp, kReduceRepeat, 1,
+                       /*dstRepStride*/1, /*srcBlkStride*/1, /*srcRepStride*/2);
+
+        return out1.GetValue(0);
+    }
+
+    __aicore__ inline void ComputeOneRow(int64_t row)
+    {
+        LocalTensor<T> tBuf  = bufT_.Get<T>();
+        LocalTensor<T> yLocal  = tBuf;
+        LocalTensor<T> dyLocal = tBuf[kTileElems];
+
+        LocalTensor<float> fBuf = bufFp32_.Get<float>();
+        LocalTensor<float> yFp32  = fBuf;
+        LocalTensor<float> dyFp32 = fBuf[kTileElems];
+
+        LocalTensor<float> rBuf = bufRed_.Get<float>();
+        LocalTensor<float> tmp16 = rBuf;               // 至少 16
+        LocalTensor<float> out1  = rBuf[kReduceRepeat]; // 1 个标量位
+
+        const int64_t rowBase = row * lastDim_;
+
+        // -------- pass1: s = sum(dy * y) --------
+        float s = 0.0f;
+        for (int64_t off = 0; off < lastDim_; off += tileSize_) {
+            uint32_t valid = static_cast<uint32_t>(lastDim_ - off);
+            if (valid > static_cast<uint32_t>(tileSize_)) valid = static_cast<uint32_t>(tileSize_);
+
+            LoadTile(rowBase + off, valid, yLocal, dyLocal);
+
+            if constexpr (!std::is_same_v<T, float>) {
+                Cast(yFp32,  yLocal,  RoundMode::CAST_NONE, kTileElems);
+                Cast(dyFp32, dyLocal, RoundMode::CAST_NONE, kTileElems);
+            } else {
+                // T=float 时，直接当作 float 用
+                DataCopy(yFp32,  yLocal,  kTileElems);
+                DataCopy(dyFp32, dyLocal, kTileElems);
+            }
+
+            Mul(dyFp32, dyFp32, yFp32, kTileElems); // dyFp32 = dy*y
+            s += ReduceSumTileFp32(dyFp32, tmp16, out1);
+        }
+
+        // -------- pass2: dx = y*(dy - s) --------
+        for (int64_t off = 0; off < lastDim_; off += tileSize_) {
+            uint32_t valid = static_cast<uint32_t>(lastDim_ - off);
+            if (valid > static_cast<uint32_t>(tileSize_)) valid = static_cast<uint32_t>(tileSize_);
+
+            LoadTile(rowBase + off, valid, yLocal, dyLocal);
+
+            if constexpr (!std::is_same_v<T, float>) {
+                Cast(yFp32,  yLocal,  RoundMode::CAST_NONE, kTileElems);
+                Cast(dyFp32, dyLocal, RoundMode::CAST_NONE, kTileElems);
+            } else {
+                DataCopy(yFp32,  yLocal,  kTileElems);
+                DataCopy(dyFp32, dyLocal, kTileElems);
+            }
+
+            Adds(dyFp32, dyFp32, -s, kTileElems);   // dy = dy - s
+            Mul(dyFp32, dyFp32, yFp32, kTileElems); // dx = y*(dy - s)
+
+            if constexpr (!std::is_same_v<T, float>) {
+                Cast(dyLocal, dyFp32, RoundMode::CAST_ROUND, kTileElems);
+                DataCopy(dxGm_[rowBase + off], dyLocal, valid);
+            } else {
+                // float：直接写回
+                DataCopy(dxGm_[rowBase + off], dyFp32, valid);
+            }
+        }
+    }
 
 private:
-    // UB
-    TBuf<QuePosition::VECCALC> ubTBuf;
-    LocalTensor<uint8_t> tmpU8;
+    const SoftmaxGradTilingData* tiling_{nullptr};
+    int64_t batchSize_{0};
+    int64_t lastDim_{0};
+    int64_t tileSize_{kTileElems};
 
-    // Local buffers
-    LocalTensor<T>      dyT;
-    LocalTensor<T>      yT;
-    LocalTensor<float>  dyF;
-    LocalTensor<float>  yF;
+    GlobalTensor<T> softmaxGm_;
+    GlobalTensor<T> dyGm_;
+    GlobalTensor<T> dxGm_;
 
-    // GM
-    GlobalTensor<T> gradSoftmaxGm;
-    GlobalTensor<T> softmaxGm;
-    GlobalTensor<T> gradXGm;
-
-    // tiling
-    int64_t  batchSize = 0;
-    int64_t  lastDimSize = 0;
-    uint32_t needCoreNumber = 1;
-    int32_t  tileSize = MAX_TILE_ELEM;
-
-    // offsets
-    int32_t elemTBytes = 0;
-    int32_t elemFBytes = 0;
-
-    int32_t blockIdx = 0;
+    TPipe pipe_;
+    TBuf<QuePosition::VECCALC> bufT_;
+    TBuf<QuePosition::VECCALC> bufFp32_;
+    TBuf<QuePosition::VECCALC> bufRed_;
 };
 
-template <typename T>
-__aicore__ inline void SoftmaxGradND<T>::Init(GM_ADDR gradSoftmax,
-                                             GM_ADDR softmax,
-                                             GM_ADDR gradX,
-                                             GM_ADDR workspace,
-                                             const SoftmaxGradTilingData* tilingData)
-{
-    (void)workspace;
-
-    gradSoftmaxGm.SetGlobalBuffer((__gm__ T*)gradSoftmax);
-    softmaxGm.SetGlobalBuffer((__gm__ T*)softmax);
-    gradXGm.SetGlobalBuffer((__gm__ T*)gradX);
-
-    batchSize      = tilingData->batchSize;
-    lastDimSize    = tilingData->lastDimSize;
-    needCoreNumber = tilingData->needCoreNum;
-
-    tileSize = static_cast<int32_t>(tilingData->tileSize);
-    if (tileSize <= 0) tileSize = MAX_TILE_ELEM;
-    if (tileSize > MAX_TILE_ELEM) tileSize = MAX_TILE_ELEM;
-
-    blockIdx = GetBlockIdx();
-
-    pipe.InitBuffer(ubTBuf, MAX_UB_SIZE);
-    tmpU8 = ubTBuf.Get<uint8_t>();
-
-    elemTBytes = MAX_TILE_ELEM * static_cast<int32_t>(sizeof(T));
-    elemFBytes = MAX_TILE_ELEM * static_cast<int32_t>(sizeof(float));
-
-    // Layout:
-    // [0, elemTBytes)                 dyT
-    // [elemTBytes, 2*elemTBytes)      yT
-    // [2*elemTBytes, 2*elemTBytes+elemFBytes)        dyF
-    // [2*elemTBytes+elemFBytes, 2*elemTBytes+2*elemFBytes) yF
-    dyT = tmpU8[0].ReinterpretCast<T>();
-    yT  = tmpU8[elemTBytes].ReinterpretCast<T>();
-    dyF = tmpU8[2 * elemTBytes].ReinterpretCast<float>();
-    yF  = tmpU8[2 * elemTBytes + elemFBytes].ReinterpretCast<float>();
-}
-
-template <typename T>
-__aicore__ inline void SoftmaxGradND<T>::Process()
-{
-    if (blockIdx >= static_cast<int32_t>(needCoreNumber)) {
-        return;
-    }
-
-    int64_t rowsPerCore =
-        (batchSize + static_cast<int64_t>(needCoreNumber) - 1) / static_cast<int64_t>(needCoreNumber);
-
-    int64_t rowBegin = rowsPerCore * blockIdx;
-    int64_t rowEnd   = rowBegin + rowsPerCore;
-    if (rowBegin >= batchSize) return;
-    if (rowEnd > batchSize) rowEnd = batchSize;
-
-    for (int64_t row = rowBegin; row < rowEnd; ++row) {
-        ProcessRow(row);
-    }
-}
-
-template <typename T>
-__aicore__ inline void SoftmaxGradND<T>::ProcessRow(int64_t rowIndex)
-{
-    const int64_t baseOffset = rowIndex * lastDimSize;
-
-    // 1) s = sum(dy * y)
-    float s = 0.0f;
-    int64_t remaining = lastDimSize;
-    int64_t offset = 0;
-
-    while (remaining > 0) {
-        const int32_t count = static_cast<int32_t>((remaining > tileSize) ? tileSize : remaining);
-
-        if constexpr (std::is_same_v<T, float>) {
-            // GM -> UB (float)
-            DataCopy(dyF, gradSoftmaxGm[baseOffset + offset], static_cast<uint32_t>(count));
-            DataCopy(yF,  softmaxGm[baseOffset + offset],     static_cast<uint32_t>(count));
-            PipeBarrier<PIPE_MTE2>();
-        } else {
-            // GM -> UB (T)
-            DataCopy(dyT, gradSoftmaxGm[baseOffset + offset], static_cast<uint32_t>(count));
-            DataCopy(yT,  softmaxGm[baseOffset + offset],     static_cast<uint32_t>(count));
-            PipeBarrier<PIPE_MTE2>();
-
-            Cast(dyF, dyT, RoundMode::CAST_NONE, count);
-            Cast(yF,  yT,  RoundMode::CAST_NONE, count);
-            PipeBarrier<PIPE_V>();
-        }
-
-        Mul(dyF, dyF, yF, count);
-        PipeBarrier<PIPE_V>();
-
-        for (int32_t i = 0; i < count; ++i) {
-            s += dyF.GetValue(i);
-        }
-
-        offset += count;
-        remaining -= count;
-    }
-
-    // 2) dx = y * (dy - s)
-    remaining = lastDimSize;
-    offset = 0;
-
-    while (remaining > 0) {
-        const int32_t count = static_cast<int32_t>((remaining > tileSize) ? tileSize : remaining);
-
-        if constexpr (std::is_same_v<T, float>) {
-            DataCopy(dyF, gradSoftmaxGm[baseOffset + offset], static_cast<uint32_t>(count));
-            DataCopy(yF,  softmaxGm[baseOffset + offset],     static_cast<uint32_t>(count));
-            PipeBarrier<PIPE_MTE2>();
-        } else {
-            DataCopy(dyT, gradSoftmaxGm[baseOffset + offset], static_cast<uint32_t>(count));
-            DataCopy(yT,  softmaxGm[baseOffset + offset],     static_cast<uint32_t>(count));
-            PipeBarrier<PIPE_MTE2>();
-
-            Cast(dyF, dyT, RoundMode::CAST_NONE, count);
-            Cast(yF,  yT,  RoundMode::CAST_NONE, count);
-            PipeBarrier<PIPE_V>();
-        }
-
-        // dyF = dyF - s
-        for (int32_t i = 0; i < count; ++i) {
-            float v = dyF.GetValue(i);
-            dyF.SetValue(i, v - s);
-        }
-        PipeBarrier<PIPE_V>();
-
-        // dyF = yF * (dyF - s)
-        Mul(dyF, yF, dyF, count);
-        PipeBarrier<PIPE_V>();
-
-        if constexpr (std::is_same_v<T, float>) {
-            // UB(float) -> GM(float)
-            DataCopy(gradXGm[baseOffset + offset], dyF, static_cast<uint32_t>(count));
-            PipeBarrier<PIPE_MTE2>();
-        } else {
-            // Cast back to T, then store
-            if constexpr (std::is_same_v<T, bfloat16_t>) {
-                Cast(dyT, dyF, RoundMode::CAST_RINT, count);
-            } else {
-                Cast(dyT, dyF, RoundMode::CAST_NONE, count);
-            }
-            PipeBarrier<PIPE_V>();
-
-            DataCopy(gradXGm[baseOffset + offset], dyT, static_cast<uint32_t>(count));
-            PipeBarrier<PIPE_MTE2>();
-        }
-
-        offset += count;
-        remaining -= count;
-    }
-}
-
 } // namespace SoftmaxGrad
+
 #endif // SOFTMAX_GRAD_H
