@@ -219,7 +219,7 @@ aclnnStatus aclnnMatmulWeightNz(
 
 ## 约束说明
 - 确定性说明：
-  - <term>Atlas 训练系列产品</term>、<term>Atlas 推理系列产品</term>：aclnnMatmulWeightNz默认确定性实现
+  - <term>Atlas 训练系列产品</term>、<term>Atlas 推理系列产品</term>：aclnnMatmulWeightNz默认确定性实现。
 
 - 不支持两个输入分别为BFLOAT16和FLOAT16的数据类型推导。
 - self只支持2维, mat2只支持AI处理器亲和数据排布格式(NZ)，调用此接口之前，必须完成mat2从ND到AI处理器亲和数据排布格式的转换。
