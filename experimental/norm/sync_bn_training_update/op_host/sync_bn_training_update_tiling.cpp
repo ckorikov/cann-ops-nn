@@ -25,13 +25,14 @@
 
 #include "log/log.h"
 #include "util/math_util.h"
+#include "util/platform_util.h"
 #include "tiling_base/tiling_util.h"
 #include "tiling_base/tiling_templates_registry.h"
+#include "tiling/platform/platform_ascendc.h"
 #include "../op_kernel/sync_bn_training_update_tiling_data.h"
 #include "../op_kernel/sync_bn_training_update_tiling_key.h"
 
 namespace optiling {
-constexpr uint32_t BLOCK_SIZE = 32;
 constexpr uint32_t BUFFER_NUM = 2;
 constexpr uint64_t DATA_CACHE_CLEAN_NEED = 64;//64b
 constexpr uint32_t WS_SYS_SIZE =  DATA_CACHE_CLEAN_NEED; // 16MB
@@ -50,6 +51,8 @@ struct SyncBnTrainingUpdateShapeInfo {
     uint64_t finalSmallTileNum{0};
     uint64_t finalBigTileNum{0};
     uint64_t tailBlockNum{0};
+    uint64_t blockSize{0};
+
     float momentum{0.9f};
 };
 
@@ -96,12 +99,12 @@ static ge::graphStatus GetShapeAttrsInfo(gert::TilingContext* context, uint64_t 
         ubDataNumber = UB_DATA_NUMBER_32;
     }
     
-    info.tileBlockNum = (ubSize / BUFFER_NUM / BLOCK_SIZE) / ubDataNumber;
+    info.tileBlockNum = (ubSize / BUFFER_NUM / info.blockSize) / ubDataNumber;
     if (info.inputBytes == 0) {
         return ge::GRAPH_FAILED;
     }
-    info.tileDataNum = (info.tileBlockNum * BLOCK_SIZE) / info.inputBytes;
-    info.inputLengthAlign32 = (((inputLength + BLOCK_SIZE - 1) / BLOCK_SIZE) * BLOCK_SIZE);
+    info.tileDataNum = (info.tileBlockNum * info.blockSize) / info.inputBytes;
+    info.inputLengthAlign32 = (((inputLength + info.blockSize - 1) / info.blockSize) * info.blockSize);
 
     auto attrs = context->GetAttrs();
     info.momentum = 0.9f;  // 默认值
@@ -113,21 +116,21 @@ static ge::graphStatus GetShapeAttrsInfo(gert::TilingContext* context, uint64_t 
     return ge::GRAPH_SUCCESS;
 }
 
-static ge::graphStatus CalculateCoreBlockNums(int64_t coreNum, SyncBnTrainingUpdateShapeInfo& info)
+static ge::graphStatus CalculateCoreBlockNums(int64_t coreNum, SyncBnTrainingUpdateShapeInfo& info, gert::TilingContext* context)
 {
-    if( 0 == coreNum || 0 == info.tileBlockNum || 0 == info.inputBytes) {
-        return ge::GRAPH_FAILED;
-    }
-    uint64_t everyCoreInputBlockNum = info.inputLengthAlign32 / BLOCK_SIZE / coreNum;
-    info.tailBlockNum = (info.inputLengthAlign32 / BLOCK_SIZE) % coreNum;
-    info.smallCoreDataNum = everyCoreInputBlockNum * BLOCK_SIZE / info.inputBytes;
+    OP_CHECK_IF(
+        0 == coreNum || 0 == info.tileBlockNum || 0 == info.inputBytes, OP_LOGE(context, "input is null"),
+        return ge::GRAPH_FAILED);
+    uint64_t everyCoreInputBlockNum = info.inputLengthAlign32 / info.blockSize / coreNum;
+    info.tailBlockNum = (info.inputLengthAlign32 / info.blockSize) % coreNum;
+    info.smallCoreDataNum = everyCoreInputBlockNum * info.blockSize / info.inputBytes;
     uint64_t smallTileNum = everyCoreInputBlockNum / info.tileBlockNum;
     info.finalSmallTileNum = (everyCoreInputBlockNum % info.tileBlockNum) == 0 ? smallTileNum : smallTileNum + 1;
     info.smallTailDataNum = info.smallCoreDataNum - (info.tileDataNum * smallTileNum);
     info.smallTailDataNum = info.smallTailDataNum == 0 ? info.tileDataNum : info.smallTailDataNum;
 
     everyCoreInputBlockNum += 1;
-    info.bigCoreDataNum = everyCoreInputBlockNum * BLOCK_SIZE / info.inputBytes;
+    info.bigCoreDataNum = everyCoreInputBlockNum * info.blockSize / info.inputBytes;
     uint64_t bigTileNum = everyCoreInputBlockNum / info.tileBlockNum;
     info.finalBigTileNum = (everyCoreInputBlockNum % info.tileBlockNum) == 0 ? bigTileNum : bigTileNum + 1;
     info.bigTailDataNum = info.bigCoreDataNum - info.tileDataNum * bigTileNum;
@@ -151,6 +154,7 @@ static ge::graphStatus SyncBnTrainingUpdateTilingFunc(gert::TilingContext* conte
     OP_CHECK_IF(ret != ge::GRAPH_SUCCESS, OP_LOGE(context, "GetPlatformInfo error"), return ge::GRAPH_FAILED);
     //获取输入数据信息
     SyncBnTrainingUpdateShapeInfo shapeInfo;
+    shapeInfo.blockSize = Ops::Base::GetUbBlockSize(context);
     ret = GetShapeAttrsInfo(context, ubSize, shapeInfo);
     OP_CHECK_IF(ret != ge::GRAPH_SUCCESS, OP_LOGE(context, "GetShapeAttrsInfo error"), return ge::GRAPH_FAILED);
     //计算coreNum
@@ -159,10 +163,10 @@ static ge::graphStatus SyncBnTrainingUpdateTilingFunc(gert::TilingContext* conte
     }
     else {
         // There is at least 32B of data on each core, satisfying several settings for several cores. The maximum number of audits is the actual number of audits
-        coreNum = (static_cast<uint64_t>(coreNum) < shapeInfo.inputLengthAlign32 / BLOCK_SIZE) ? coreNum : shapeInfo.inputLengthAlign32 / BLOCK_SIZE;
+        coreNum = (static_cast<uint64_t>(coreNum) < shapeInfo.inputLengthAlign32 / shapeInfo.blockSize) ? coreNum : shapeInfo.inputLengthAlign32 / shapeInfo.blockSize;
     }
     //计算每个core处理的数据块数
-    ret = CalculateCoreBlockNums(coreNum, shapeInfo);
+    ret = CalculateCoreBlockNums(coreNum, shapeInfo, context);
     if (ret != ge::GRAPH_SUCCESS) {
         return ret;
     }
