@@ -25,7 +25,7 @@
 
 using namespace std;
 
-class add_example_test : public testing::Test {
+class swish_grad_test : public testing::Test {
 protected:
     static void SetUpTestCase()
     {
@@ -44,12 +44,12 @@ TEST_F(swish_grad_test, test_case_0)
     size_t yByteSize = 32 * 4 * 4 * 4 * sizeof(float);
     size_t grad_xByteSize = 32 * 4 * 4 * 4 * sizeof(float);
     size_t tiling_data_size = sizeof(SwishGradTilingData);
-    uint32_t blockDim = 8;
+    uint32_t blockDim = 1;
 
     uint8_t* grad = (uint8_t*)AscendC::GmAlloc(gradByteSize);
     uint8_t* x = (uint8_t*)AscendC::GmAlloc(xByteSize);
     uint8_t* y = (uint8_t*)AscendC::GmAlloc(yByteSize);
-    uint8_t* grad_x = (uint8_t*)AscendC::GmAlloc(gradxByteSize);
+    uint8_t* grad_x = (uint8_t*)AscendC::GmAlloc(grad_xByteSize);
 
     uint8_t* workspace = (uint8_t*)AscendC::GmAlloc(1024 * 1024 * 16);
     uint8_t* tiling = (uint8_t*)AscendC::GmAlloc(tiling_data_size);
@@ -59,8 +59,15 @@ TEST_F(swish_grad_test, test_case_0)
 
     SwishGradTilingData* tilingDatafromBin = reinterpret_cast<SwishGradTilingData*>(tiling);
 
-    tilingDatafromBin->totalLength = 32 * 4 * 4 * 4;
-    tilingDatafromBin->tileNum = 8;
+    tilingDatafromBin->smallCoreDataNum = 2048;
+    tilingDatafromBin->bigCoreDataNum = 2112;
+    tilingDatafromBin->tileDataNum = 4032;
+    tilingDatafromBin->smallTailDataNum = 2048;
+    tilingDatafromBin->bigTailDataNum = 2112;
+    tilingDatafromBin->finalSmallTileNum = 1;
+    tilingDatafromBin->finalBigTileNum = 1;
+    tilingDatafromBin->tailBlockNum = 0;
+    tilingDatafromBin->sconf = 1.0f;
 
     auto SwishGradKernel = [](GM_ADDR grad, GM_ADDR x, GM_ADDR y, GM_ADDR grad_x, GM_ADDR workspace, GM_ADDR tiling) {
         ::swish_grad<0>(grad, x, y, grad_x, workspace, tiling);
