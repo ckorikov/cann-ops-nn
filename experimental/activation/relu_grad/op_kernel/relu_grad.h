@@ -54,7 +54,6 @@ private:
     uint64_t tileDataNum;
     uint64_t tailDataNum;
     uint64_t processDataNum;
-
 };
 
 template <typename TYPE_GRADIENTS>
