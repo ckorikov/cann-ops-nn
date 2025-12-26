@@ -13,14 +13,11 @@
 #include <cmath>
 #include <limits>
 #include <unistd.h>
-#include <chrono>      // 新增
-#include <functional>  // 新增
-#include <random>   // 新增：for std::mt19937 / uniform_real_distribution
+#include <chrono>
+#include <functional>
+#include <random>
 #include "acl/acl.h"
 #include "aclnnop/aclnn_softmax_backward.h"
-
-
-
 
 #define LOG_PRINT(message, ...)     \
   do {                              \
@@ -154,8 +151,12 @@ void DestroyTensorAndFree(aclTensor *&tensor, void *&deviceAddr)
     }
 }
 
+/**
+ * 旧版：一次性执行（每次都会 GetWorkspaceSize + malloc/free workspace）
+ * 增加 verbose 开关：性能循环里建议关掉打印，避免影响计时。
+ */
 int RunSoftmaxBackward(aclTensor *gradOutput, aclTensor *output, int64_t dim,
-                       aclTensor *out, aclrtStream stream)
+                       aclTensor *out, aclrtStream stream, bool verbose = true)
 {
     uint64_t workspaceSize = 0;
     aclOpExecutor *executor = nullptr;
@@ -166,7 +167,9 @@ int RunSoftmaxBackward(aclTensor *gradOutput, aclTensor *output, int64_t dim,
         return ret;
     }
 
-    LOG_PRINT("SoftmaxBackwardGetWorkspaceSize success. workspaceSize = %lu bytes\n", workspaceSize);
+    if (verbose) {
+        LOG_PRINT("SoftmaxBackwardGetWorkspaceSize success. workspaceSize = %lu bytes\n", workspaceSize);
+    }
 
     void *workspaceAddr = nullptr;
     if (workspaceSize > 0) {
@@ -186,6 +189,59 @@ int RunSoftmaxBackward(aclTensor *gradOutput, aclTensor *output, int64_t dim,
         (void)aclrtFree(workspaceAddr);
     }
     return ret;
+}
+
+/**
+ * 新增：可复用的 SoftmaxBackward 执行上下文（对齐 TBE case_012 的测法：只测 op 本体）
+ * - Prepare 只做一次：GetWorkspaceSize + malloc workspace + 拿到 executor
+ * - Launch 循环中重复调用：aclnnSoftmaxBackward
+ */
+struct SoftmaxBwCtx {
+    uint64_t workspaceSize = 0;
+    void *workspaceAddr = nullptr;
+    aclOpExecutor *executor = nullptr;
+};
+
+int PrepareSoftmaxBackward(aclTensor *gradOutput, aclTensor *output, int64_t dim,
+                           aclTensor *out, SoftmaxBwCtx &ctx, bool verbose = false)
+{
+    ctx = {}; // reset
+
+    auto ret = aclnnSoftmaxBackwardGetWorkspaceSize(gradOutput, output, dim,
+                                                    out, &ctx.workspaceSize, &ctx.executor);
+    if (ret != ACL_SUCCESS) {
+        LOG_PRINT("PrepareSoftmaxBackward: GetWorkspaceSize failed. ERROR: %d\n", ret);
+        return ret;
+    }
+
+    if (verbose) {
+        LOG_PRINT("SoftmaxBackwardGetWorkspaceSize success. workspaceSize = %lu bytes\n",
+                  ctx.workspaceSize);
+    }
+
+    if (ctx.workspaceSize > 0) {
+        ret = aclrtMalloc(&ctx.workspaceAddr, ctx.workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST);
+        if (ret != ACL_SUCCESS) {
+            LOG_PRINT("PrepareSoftmaxBackward: allocate workspace failed. ERROR: %d\n", ret);
+            return ret;
+        }
+    }
+    return ACL_SUCCESS;
+}
+
+int LaunchSoftmaxBackward(const SoftmaxBwCtx &ctx, aclrtStream stream)
+{
+    return aclnnSoftmaxBackward(ctx.workspaceAddr, ctx.workspaceSize, ctx.executor, stream);
+}
+
+void DestroySoftmaxBwCtx(SoftmaxBwCtx &ctx)
+{
+    if (ctx.workspaceAddr != nullptr) {
+        (void)aclrtFree(ctx.workspaceAddr);
+        ctx.workspaceAddr = nullptr;
+    }
+    ctx.executor = nullptr; // executor 通常由 ACLNN 内部管理，这里不手动释放
+    ctx.workspaceSize = 0;
 }
 
 // ================== Host 侧参考实现与通用封装 ==================
@@ -267,7 +323,6 @@ double BenchmarkMs(const std::function<void()> &fn, int warmup = 3, int iters = 
     return ms / static_cast<double>(iters);
 }
 
-
 // 仅运行一次 softmax backward，并把结果拷回 host
 int RunSoftmaxBackwardOnceFloat(const std::vector<float> &gradOutputHost,
                                 const std::vector<float> &outputHost,
@@ -275,7 +330,8 @@ int RunSoftmaxBackwardOnceFloat(const std::vector<float> &gradOutputHost,
                                 int64_t dim,
                                 aclrtStream stream,
                                 std::vector<float> &outHost,
-                                const char *tag)
+                                const char *tag,
+                                bool verbose = true)
 {
     int64_t elemCnt = GetShapeSize(shape);
     if (static_cast<int64_t>(gradOutputHost.size()) != elemCnt ||
@@ -311,7 +367,7 @@ int RunSoftmaxBackwardOnceFloat(const std::vector<float> &gradOutputHost,
         goto FINAL;
     }
 
-    ret = RunSoftmaxBackward(gradOutput, output, dim, out, stream);
+    ret = RunSoftmaxBackward(gradOutput, output, dim, out, stream, /*verbose*/verbose);
     if (ret != ACL_SUCCESS) {
         goto FINAL;
     }
@@ -441,7 +497,7 @@ int Case001Float32Normal(aclrtStream stream)
 
     {
         int64_t dim = 0;
-        ret = RunSoftmaxBackward(gradOutput, output, dim, out, stream);
+        ret = RunSoftmaxBackward(gradOutput, output, dim, out, stream, /*verbose*/true);
         if (ret != ACL_SUCCESS) {
             goto FINAL;
         }
@@ -524,7 +580,7 @@ int Case002Float16Normal(aclrtStream stream)
 
     {
         int64_t dim = 0;
-        ret = RunSoftmaxBackward(gradOutput, output, dim, out, stream);
+        ret = RunSoftmaxBackward(gradOutput, output, dim, out, stream, /*verbose*/true);
         if (ret != ACL_SUCCESS) {
             goto FINAL;
         }
@@ -555,7 +611,7 @@ FINAL:
 // case_003_diff_input_dtype_abnormal: gradOutput=float32, output=double
 int Case003DiffInputDtypeAbnormal(aclrtStream stream)
 {
-    (void)stream; // 这里只调用 GetWorkspaceSize，不真正执行第二段
+    (void)stream;
     LOG_PRINT("=== case_003_diff_input_dtype_abnormal START ===\n");
 
     std::vector<int64_t> shape = {2, 3};
@@ -602,7 +658,6 @@ int Case003DiffInputDtypeAbnormal(aclrtStream stream)
             goto FINAL;
         } else {
             LOG_PRINT("GetWorkspaceSize failed as expected for diff input dtypes, ret = %d\n", ret);
-            // 对于本用例，只要不是 SUCCESS 就认为达到了预期
             ret = ACL_SUCCESS;
         }
     }
@@ -662,8 +717,7 @@ int Case004DimInvalidAbnormal(aclrtStream stream)
     {
         uint64_t workspaceSize = 0;
         aclOpExecutor *executor = nullptr;
-        // rank = 2，这里设置 dim = 2，属于越界
-        int64_t dim = 2;
+        int64_t dim = 2; // 越界
         ret = aclnnSoftmaxBackwardGetWorkspaceSize(gradOutput, output, dim,
                                                    out, &workspaceSize, &executor);
         if (ret == ACL_SUCCESS) {
@@ -691,7 +745,6 @@ FINAL:
 }
 
 // case_005_float32_vector_check
-// 同样输入跑两次，比对结果是否一致（确定性）
 int Case005Float32VectorCheck(aclrtStream stream)
 {
     LOG_PRINT("=== case_005_float32_vector_check START ===\n");
@@ -700,13 +753,12 @@ int Case005Float32VectorCheck(aclrtStream stream)
     int64_t dim = 0;
 
     std::vector<float> gradOut = {0.1f, -0.2f, 0.3f, -0.4f};
-    // 合法 softmax 输出（和为 1）
     std::vector<float> y = {0.1f, 0.2f, 0.3f, 0.4f};
 
     std::vector<float> out1;
     std::vector<float> out2;
-    float maxDiff = 0.0f;      // 提前到 goto 之前
-    int ret = ACL_SUCCESS;     // 提前到 goto 之前
+    float maxDiff = 0.0f;
+    int ret = ACL_SUCCESS;
 
     ret = RunSoftmaxBackwardOnceFloat(gradOut, y, shape, dim, stream, out1,
                                       "case_005_run1");
@@ -755,15 +807,13 @@ FINAL:
     }
 }
 
-
 // case_006_axis_variants_lastdim
-// dim = -1 / 最后一维的行为检查
 int Case006AxisVariantsLastDim(aclrtStream stream)
 {
     LOG_PRINT("=== case_006_axis_variants_lastdim START ===\n");
 
-    std::vector<int64_t> shape = {2, 3, 4};  // [N, C, L]
-    int64_t dim = -1;                         // 最后一维
+    std::vector<int64_t> shape = {2, 3, 4};
+    int64_t dim = -1;
 
     int64_t elemCnt = GetShapeSize(shape);
     std::vector<float> gradOut(elemCnt, 0.0f);
@@ -773,7 +823,6 @@ int Case006AxisVariantsLastDim(aclrtStream stream)
         gradOut[i] = static_cast<float>(i) * 0.01f;
     }
 
-    // 每个 [n, c, :] 位置设置 softmax(1,2,3,4)
     float raw[4] = {1.f, 2.f, 3.f, 4.f};
     float exps[4];
     float sumExp = 0.f;
@@ -808,7 +857,6 @@ int Case006AxisVariantsLastDim(aclrtStream stream)
 }
 
 // case_007_large_tensor_stability
-// 大张量稳定性（例如 [4096, 1024]）
 int Case007LargeTensorStability(aclrtStream stream)
 {
     LOG_PRINT("=== case_007_large_tensor_stability START ===\n");
@@ -820,12 +868,10 @@ int Case007LargeTensorStability(aclrtStream stream)
     std::vector<float> gradOut(elemCnt);
     std::vector<float> y(elemCnt);
 
-    // gradOut：简单周期性数据
     for (int64_t i = 0; i < elemCnt; ++i) {
         gradOut[i] = static_cast<float>((i % 113) - 56) * 0.01f;
     }
 
-    // y：每行均匀分布（和为 1），对应 softmax(0,0,...) 的情况
     float val = 1.0f / static_cast<float>(shape[1]);
     for (int64_t i = 0; i < elemCnt; ++i) {
         y[i] = val;
@@ -844,7 +890,6 @@ int Case007LargeTensorStability(aclrtStream stream)
 }
 
 // case_008_extreme_logits_numerics
-// y 来自极端 logits（接近 one-hot）
 int Case008ExtremeLogitsNumerics(aclrtStream stream)
 {
     LOG_PRINT("=== case_008_extreme_logits_numerics START ===\n");
@@ -874,7 +919,6 @@ int Case008ExtremeLogitsNumerics(aclrtStream stream)
 }
 
 // case_009_3d_batched_input
-// 三维输入 [N, C, L]，在 dim=1 上做 softmax
 int Case0093DBatchedInput(aclrtStream stream)
 {
     LOG_PRINT("=== case_009_3d_batched_input START ===\n");
@@ -890,7 +934,6 @@ int Case0093DBatchedInput(aclrtStream stream)
         gradOut[i] = 0.01f * static_cast<float>((i % 17) - 8);
     }
 
-    // y: 对每个 (n, l) 的 C 维做 softmax
     float raw[3] = {1.f, 0.f, -1.f};
     float exps[3];
     float sumExp = 0.f;
@@ -925,12 +968,10 @@ int Case0093DBatchedInput(aclrtStream stream)
 }
 
 // case_010_non_contiguous_input
-// 使用非 row-major strides 模拟“非连续”视图（这里只做跑通，不做 CPU 对比）
 int Case010NonContiguousInput(aclrtStream stream)
 {
     LOG_PRINT("=== case_010_non_contiguous_input START ===\n");
 
-    // 逻辑 shape = [3, 2]，正常连续 strides = [2,1]，这里改成 [1,3] 作为非标准 strides
     std::vector<int64_t> shape = {3, 2};
     std::vector<int64_t> ncStrides = {1, 3};
     int64_t elemCnt = GetShapeSize(shape);
@@ -948,7 +989,7 @@ int Case010NonContiguousInput(aclrtStream stream)
 
     for (int64_t i = 0; i < elemCnt; ++i) {
         gradOutHost[i] = 0.1f * static_cast<float>(i + 1);
-        yHost[i] = 0.5f; // 不严格 softmax，这里只做跑通示例
+        yHost[i] = 0.5f;
     }
 
     int ret = CreateAclTensorWithStrides(gradOutHost, shape, ncStrides,
@@ -969,7 +1010,7 @@ int Case010NonContiguousInput(aclrtStream stream)
         goto FINAL;
     }
 
-    ret = RunSoftmaxBackward(gradOutput, output, /*dim*/1, out, stream);
+    ret = RunSoftmaxBackward(gradOutput, output, /*dim*/1, out, stream, /*verbose*/true);
     if (ret != ACL_SUCCESS) {
         goto FINAL;
     }
@@ -1028,8 +1069,8 @@ int Case011NanInfPropagation(aclrtStream stream)
         0.1f, 0.4f, 0.5f};
 
     std::vector<float> out;
-    int ret = ACL_SUCCESS;         // 提前声明
-    int64_t elemCnt = 0;           // 提前声明，避免 goto 跨初始化
+    int ret = ACL_SUCCESS;
+    int64_t elemCnt = 0;
 
     ret = RunSoftmaxBackwardOnceFloat(gradOut, y, shape, dim, stream,
                                       out, "case_011_nan_inf_propagation");
@@ -1063,31 +1104,22 @@ FINAL:
 }
 
 // case_012_perf_cpu_vs_npu
-// 使用大张量，比较 CPU 参考实现 与 NPU (aclnnSoftmaxBackward) 的精度和性能
-// - CPU: SoftmaxBackwardHostRefFloat
-// - NPU End-to-End: RunSoftmaxBackwardOnceFloat (H2D+op+D2H)
-// - NPU Device-only: 预先建好 device tensor，只反复调用 RunSoftmaxBackward
 int Case012PerfCpuVsNpu(aclrtStream stream)
 {
     LOG_PRINT("=== case_012_perf_cpu_vs_npu START ===\n");
 
-    // 这里和 TBE Case0 对齐
     std::vector<int64_t> shape = {4096, 1024};
     int64_t dim = 1;
 
     int64_t elemCnt = GetShapeSize(shape);
     std::vector<float> gradOut(elemCnt);
     std::vector<float> y(elemCnt);
-    // 提前定义 outTmp，避免 goto 跨越它的初始化
     std::vector<float> outTmp(elemCnt, 0.0f);
 
-
-    // 构造 gradOut：简单周期性数据
     for (int64_t i = 0; i < elemCnt; ++i) {
         gradOut[i] = static_cast<float>((i % 113) - 56) * 0.01f;
     }
 
-    // 构造 y：每行均匀分布（和为 1）
     float val = 1.0f / static_cast<float>(shape[1]);
     for (int64_t i = 0; i < elemCnt; ++i) {
         y[i] = val;
@@ -1096,7 +1128,7 @@ int Case012PerfCpuVsNpu(aclrtStream stream)
     LOG_PRINT("\n==== [SoftmaxGrad PERF - ACLNN] Case 0: shape=[%ld,%ld], axis=%ld ====\n",
               shape[0], shape[1], dim);
 
-    // 1. 精度先校验一遍
+    // 1) 精度校验
     int ret = RunSoftmaxBackwardAndCheck(gradOut, y, shape, dim, stream,
                                          "case_012_perf_cpu_vs_npu_check",
                                          5e-3f, 5e-3f);
@@ -1106,19 +1138,19 @@ int Case012PerfCpuVsNpu(aclrtStream stream)
         return -1;
     }
 
-    // 2. CPU 性能
+    // 2) CPU 性能
     std::vector<float> outCpu(elemCnt);
     double cpuMs = BenchmarkMs([&]() {
         SoftmaxBackwardHostRefFloat(gradOut, y, shape, dim, outCpu);
     }, /*warmup*/ 3, /*iters*/ 10);
     LOG_PRINT("[CPU] SoftmaxBackward avg time: %.6f ms\n", cpuMs);
 
-    // 3. NPU End-to-End 性能：H2D+op+D2H（保持和你当前逻辑一致）
+    // 3) NPU End-to-End：H2D+GetWS+mallocWS+op+sync+D2H（对齐你原逻辑，但关闭 verbose 避免打印影响计时）
     std::vector<float> outNpu(elemCnt);
     double npuEnd2EndMs = BenchmarkMs([&]() {
         int retInner = RunSoftmaxBackwardOnceFloat(
             gradOut, y, shape, dim, stream, outNpu,
-            "case_012_perf_cpu_vs_npu");
+            "case_012_perf_cpu_vs_npu", /*verbose*/false);
         if (retInner != ACL_SUCCESS) {
             LOG_PRINT("case_012: RunSoftmaxBackwardOnceFloat failed in perf loop, ret=%d\n",
                       retInner);
@@ -1127,7 +1159,7 @@ int Case012PerfCpuVsNpu(aclrtStream stream)
     LOG_PRINT("[ACLNN] End-to-End (H2D+op+D2H) avg time: %.6f ms, speedup=%.4fx\n",
               npuEnd2EndMs, cpuMs / npuEnd2EndMs);
 
-    // 4. NPU Device-only 性能：预分配 & H2D 一次，只测 op+sync
+    // 4) NPU Device-only：预分配一次 + Prepare 一次，只测 Launch(op)+sync（✅对齐 TBE case_012）
     void *gradDev = nullptr;
     void *yDev    = nullptr;
     void *outDev  = nullptr;
@@ -1135,7 +1167,6 @@ int Case012PerfCpuVsNpu(aclrtStream stream)
     aclTensor *yTensor    = nullptr;
     aclTensor *outTensor  = nullptr;
 
-    // 用 CreateAclTensor 已经包含了 H2D，这里只在 benchmark 前调用一次
     ret = CreateAclTensor(gradOut, shape, &gradDev,
                           aclDataType::ACL_FLOAT, &gradTensor);
     if (ret != ACL_SUCCESS) {
@@ -1148,8 +1179,6 @@ int Case012PerfCpuVsNpu(aclrtStream stream)
         LOG_PRINT("case_012: CreateAclTensor y failed, ret=%d\n", ret);
         goto DEVICE_CLEANUP;
     }
-    // out 只需要分配，初值无所谓
-    // std::vector<float> outTmp(elemCnt, 0.0f);
     ret = CreateAclTensor(outTmp, shape, &outDev,
                           aclDataType::ACL_FLOAT, &outTensor);
     if (ret != ACL_SUCCESS) {
@@ -1158,18 +1187,30 @@ int Case012PerfCpuVsNpu(aclrtStream stream)
     }
 
     {
+        SoftmaxBwCtx bwCtx;
+        ret = PrepareSoftmaxBackward(gradTensor, yTensor, dim, outTensor, bwCtx, /*verbose*/true);
+        if (ret != ACL_SUCCESS) {
+            LOG_PRINT("case_012: PrepareSoftmaxBackward failed, ret=%d\n", ret);
+            goto CTX_CLEANUP;
+        }
+
+        // 可选：先跑一次，避免首次 launch 初始化开销污染
+        (void)LaunchSoftmaxBackward(bwCtx, stream);
+        (void)aclrtSynchronizeStream(stream);
+
         double npuDeviceOnlyMs = BenchmarkMs([&]() {
-            int retInner = RunSoftmaxBackward(
-                gradTensor, yTensor, dim, outTensor, stream);
+            int retInner = LaunchSoftmaxBackward(bwCtx, stream);
             if (retInner != ACL_SUCCESS) {
-                LOG_PRINT("case_012: RunSoftmaxBackward (device-only) failed, ret=%d\n",
-                          retInner);
+                LOG_PRINT("case_012: LaunchSoftmaxBackward failed, ret=%d\n", retInner);
             }
             (void)aclrtSynchronizeStream(stream);
         }, /*warmup*/ 3, /*iters*/ 10);
 
-        LOG_PRINT("[ACLNN] Device-only (op only) avg time: %.6f ms, speedup=%.4fx\n",
+        LOG_PRINT("[ACLNN/TBE] Device-only (op only, reuse executor+workspace) avg time: %.6f ms, speedup=%.4fx\n",
                   npuDeviceOnlyMs, cpuMs / npuDeviceOnlyMs);
+
+CTX_CLEANUP:
+        DestroySoftmaxBwCtx(bwCtx);
     }
 
 DEVICE_CLEANUP:
@@ -1180,7 +1221,6 @@ DEVICE_CLEANUP:
     LOG_PRINT("=== case_012_perf_cpu_vs_npu DONE ===\n\n");
     return ACL_SUCCESS;
 }
-
 
 // ================== main ==================
 
@@ -1229,7 +1269,6 @@ int main()
     if (Case011NanInfPropagation(stream) != ACL_SUCCESS) {
         allPassed = false;
     }
-    // 新增：CPU vs NPU 性能对比用例
     if (Case012PerfCpuVsNpu(stream) != ACL_SUCCESS) {
         allPassed = false;
     }
