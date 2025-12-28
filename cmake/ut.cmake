@@ -233,6 +233,33 @@ if(UT_TEST_ALL OR OP_KERNEL_AICPU_UT)
   endfunction()
 endif()
 
+if(UT_TEST_ALL OR ONNX_PLUGIN_UT)
+  set(ONNX_PLUGIN_MODULE_NAME
+      ${PKG_NAME}_onnx_plugin_ut
+      CACHE STRING "op_onnx_plugin ut module name" FORCE
+    )
+  function(add_onnx_plugin_ut_modules ONNX_PLUGIN_MODULE_NAME)
+    # add onnx_plugin ut cases object: math_onnx_plugin_ut_cases_obj
+    if(NOT TARGET ${ONNX_PLUGIN_MODULE_NAME}_cases_obj)
+      add_library(${ONNX_PLUGIN_MODULE_NAME}_cases_obj OBJECT ${UT_PATH}/empty.cpp)
+    endif()
+    target_include_directories(
+      ${ONNX_PLUGIN_MODULE_NAME}_cases_obj PRIVATE ${UT_COMMON_INC} ${GTEST_INCLUDE} ${OPS_MATH_DIR} ${ASCEND_DIR}/include
+                                                 ${ASCEND_DIR}/include/base/context_builder ${PROJECT_SOURCE_DIR}/common/inc
+                                                 ${ASCEND_DIR}/pkg_inc/op_common ${ASCEND_DIR}/pkg_inc/base
+                                                 ${ASCEND_DIR}/pkg_inc
+      )
+    target_link_libraries(${ONNX_PLUGIN_MODULE_NAME}_cases_obj PRIVATE $<BUILD_INTERFACE:intf_llt_pub_asan_cxx17> gtest)
+
+    # add onnx_plugin ut cases static lib: libmath__onnx_plugin_cases.a
+    add_library(${ONNX_PLUGIN_MODULE_NAME}_cases STATIC)
+    target_link_libraries(
+      ${ONNX_PLUGIN_MODULE_NAME}_cases PRIVATE ${ONNX_PLUGIN_MODULE_NAME}_cases_obj
+      Eigen3::EigenMath gcov -ldl
+      )
+  endfunction()
+endif()
+
 function(add_modules_llt_sources)
     add_modules_ut_sources(${ARGN})
 endfunction()
@@ -723,7 +750,7 @@ function(AddOpTestCaseV2 opName opFileValue supportedSocVersion otherCompileOpti
     endforeach()
 endfunction()
 
-if(UT_TEST_ALL OR OP_KERNEL_AICPU_UT)
+if(UT_TEST_ALL OR OP_KERNEL_AICPU_UT OR ONNX_PLUGIN_UT)
   function(AddAicpuOpTestCase opName)
     get_filename_component(UT_DIR ${CMAKE_CURRENT_SOURCE_DIR} DIRECTORY)
     get_filename_component(OP_NAME ${UT_DIR} NAME)
@@ -786,5 +813,27 @@ if(UT_TEST_ALL OR OP_KERNEL_AICPU_UT)
             Eigen3::EigenNn
       $<$<TARGET_EXISTS:opsbase>:opsbase>
             )
+    
+    if("${MODULE_UT_NAME}" STREQUAL "${ONNX_PLUGIN_MODULE_NAME}")
+      get_filename_component(UT_DIR ${MODULE_DIR} DIRECTORY)
+      get_filename_component(TESTS_DIR ${UT_DIR} DIRECTORY)
+      get_filename_component(OP_NAME_DIR ${TESTS_DIR} DIRECTORY)
+      get_filename_component(OP_NAME ${OP_NAME_DIR} NAME)
+      list(FIND ASCEND_OP_NAME ${OP_NAME} INDEX)
+      # if "--ops" is not NULL, opName not include, jump over. if "--ops" is NULL, include all.
+      if(NOT "${ASCEND_OP_NAME}" STREQUAL "" AND INDEX EQUAL -1)
+        return()
+      endif()
+
+      file(GLOB ONNX_PLUGIN_CASES_SRC ${MODULE_DIR}/test_*_onnx_plugin.cpp)
+      if(NOT ONNX_PLUGIN_CASES_SRC)
+        return()
+      endif()
+
+      if(NOT TARGET ${MODULE_UT_NAME}_cases_obj)
+        add_library(${MODULE_UT_NAME}_cases_obj OBJECT)
+      endif()
+      target_sources(${MODULE_UT_NAME}_cases_obj ${MODULE_MODE} ${ONNX_PLUGIN_CASES_SRC})
+    endif()
   endfunction()
 endif()
