@@ -503,84 +503,104 @@ __aicore__ inline void OptimizedTransducer<T>::ComputeBeta(uint64_t idx)
 template <typename T>
 __aicore__ inline void OptimizedTransducer<T>::ComputeGrad(uint64_t idx)
 {
-    int len_T = logitLengthsGm.GetValue(idx), len_U = targetLengthsGm.GetValue(idx) + 1;
+    int len_T = logitLengthsGm.GetValue(idx), len_U = targetLengthsGm.GetValue(idx) + 1, block = 32 / sizeof(T);
+    int32_t align_V = (V + block - 1) / block * block;
     uint64_t offset = idx * maxT * maxU;
     float loss = -1 * betaGm.GetValue(offset);
     LocalTensor<T> logits = Qin.AllocTensor<T>();
-    LocalTensor<T> grad = Qout.AllocTensor<T>();
-    DataCopyExtParams copyParams{1, (uint32_t)(V * sizeof(T)), 0, 0, 0};
+    DataCopyExtParams copyParams{(uint16_t)tileDataNum, (uint32_t)(V * sizeof(T)), 0, 0, 0};
+    DataCopyExtParams copyParamsOut{1, (uint32_t)(V * sizeof(T)), 0, 0, 0};
     DataCopyPadExtParams<T> padParams{false, 0, 0, 0};
     if constexpr (std::is_same_v<T, float>)
     {
         for (int32_t t = 0; t != len_T; t ++)
-            for (int32_t u = 0; u != len_U; u ++)
+        {
+            int32_t loopCount = (len_U + tileDataNum - 1) / tileDataNum;
+            int32_t count = tileDataNum, U = 0;
+            for (int32_t k = 0; k < loopCount; k ++)
             {
-                float c = alphaGm.GetValue(offset + t * len_U + u) + loss - denGm.GetValue(offset + t * len_U + u);
-                int32_t target_u = (u < len_U - 1) ? targetsGm.GetValue(idx * (maxU - 1) + u) : -1;
-                uint64_t idx_logits = idx * maxT * maxU * V + t * maxU * V + u * V;
-                DataCopyPad(logits, logitsGm[idx_logits], copyParams, padParams);
+                if (k == loopCount - 1 && len_U % tileDataNum)
+                    count = len_U % tileDataNum, copyParams.blockCount = count;
+                DataCopyPad(logits, logitsGm[idx * maxT * maxU * V + t * maxU * V + k * tileDataNum * V], copyParams, padParams);
                 Qin.EnQue(logits);
                 logits = Qin.DeQue<T>();
-                float g_blank = logits.GetValue(blank) + c;
-                float g_target;
-                if (target_u != -1)
-                    g_target = logits.GetValue(target_u) + c;
-                Adds(logits, logits, c + betaGm.GetValue(offset + t * len_U + u), (int32_t)V);
-                Exp(grad, logits, (int32_t)V);
-                if (t == len_T - 1 && u == len_U - 1)
-                    grad.SetValue(blank, grad.GetValue(blank) - exp(g_blank));
-                if (t < len_T - 1)
-                    grad.SetValue(blank, grad.GetValue(blank) - exp(g_blank + betaGm.GetValue(offset + (t + 1) * len_U + u)));
-                if (u < len_U - 1)
-                    grad.SetValue(target_u, grad.GetValue(target_u) - exp(g_target + betaGm.GetValue(offset + t * len_U + u + 1)));
-                if (clamp > 0)
+                for (int32_t u = 0; u < count; u ++, U ++)
                 {
-                    Mins(grad, grad, clamp, (int32_t)V);
-                    Maxs(grad, grad, -clamp, (int32_t)V);
+                    LocalTensor<T> grad = Qout.AllocTensor<T>();
+                    float c = alphaGm.GetValue(offset + t * len_U + U) + loss - denGm.GetValue(offset + t * len_U + U);
+                    int32_t target_u = (U < len_U - 1) ? targetsGm.GetValue(idx * (maxU - 1) + U) : -1;
+                    float g_blank = logits.GetValue(u * align_V + blank) + c;
+                    float g_target;
+                    if (target_u != -1)
+                        g_target = logits.GetValue(u * align_V + target_u) + c;
+                    Adds(logits[u * align_V], logits[u * align_V], c + betaGm.GetValue(offset + t * len_U + U), (int32_t)V);
+                    Exp(grad, logits[u * align_V], (int32_t)V);
+                    if (t == len_T - 1 && U == len_U - 1)
+                        grad.SetValue(blank, grad.GetValue(blank) - exp(g_blank));
+                    if (t < len_T - 1)
+                        grad.SetValue(blank, grad.GetValue(blank) - exp(g_blank + betaGm.GetValue(offset + (t + 1) * len_U + U)));
+                    if (U < len_U - 1)
+                        grad.SetValue(target_u, grad.GetValue(target_u) - exp(g_target + betaGm.GetValue(offset + t * len_U + U + 1)));
+                    if (clamp > 0)
+                    {
+                        Mins(grad, grad, clamp, (int32_t)V);
+                        Maxs(grad, grad, -clamp, (int32_t)V);
+                    }
+                    Qout.EnQue(grad);
+                    grad = Qout.DeQue<T>();
+                    DataCopyPad(gradGm[idx * maxT * maxU * V + t * maxU * V + U * V], grad, copyParamsOut);
+                    Qout.FreeTensor(grad);
                 }
-                Qout.EnQue(grad);
-                grad = Qout.DeQue<T>();
-                DataCopyPad(gradGm[idx_logits], grad, copyParams);
             }
+        }
     }
     else
     {
         LocalTensor<float> logits_float = B_cast.Get<float>();
         for (int32_t t = 0; t != len_T; t ++)
-            for (int32_t u = 0; u != len_U; u ++)
+        {
+            int32_t loopCount = (len_U + tileDataNum - 1) / tileDataNum;
+            int32_t count = tileDataNum, U = 0;
+            for (int32_t k = 0; k < loopCount; k ++)
             {
-                float c = alphaGm.GetValue(offset + t * len_U + u) + loss - denGm.GetValue(offset + t * len_U + u);
-                int32_t target_u = (u < len_U - 1) ? targetsGm.GetValue(idx * (maxU - 1) + u) : -1;
-                uint64_t idx_logits = idx * maxT * maxU * V + t * maxU * V + u * V;
-                DataCopyPad(logits, logitsGm[idx_logits], copyParams, padParams);
+                if (k == loopCount - 1 && len_U % tileDataNum)
+                    count = len_U % tileDataNum, copyParams.blockCount = count;
+                DataCopyPad(logits, logitsGm[idx * maxT * maxU * V + t * maxU * V + k * tileDataNum * V], copyParams, padParams);
                 Qin.EnQue(logits);
                 logits = Qin.DeQue<T>();
-                Cast(logits_float, logits, RoundMode::CAST_NONE, (int32_t)V);
-                float g_blank = logits_float.GetValue(blank) + c;
-                float g_target;
-                if (target_u != -1)
-                    g_target = logits_float.GetValue(target_u) + c;
-                Adds(logits_float, logits_float, c + betaGm.GetValue(offset + t * len_U + u), (int32_t)V);
-                Exp(logits_float, logits_float, (int32_t)V);
-                if (t == len_T - 1 && u == len_U - 1)
-                    logits_float.SetValue(blank, logits_float.GetValue(blank) - exp(g_blank));
-                if (t < len_T - 1)
-                    logits_float.SetValue(blank, logits_float.GetValue(blank) - exp(g_blank + betaGm.GetValue(offset + (t + 1) * len_U + u)));
-                if (u < len_U - 1)
-                    logits_float.SetValue(target_u, logits_float.GetValue(target_u) - exp(g_target + betaGm.GetValue(offset + t * len_U + u + 1)));
-                if (clamp > 0)
+                for (int32_t u = 0; u < count; u ++, U ++)
                 {
-                    Mins(logits_float, logits_float, clamp, (int32_t)V);
-                    Maxs(logits_float, logits_float, -clamp, (int32_t)V);
+                    LocalTensor<T> grad = Qout.AllocTensor<T>();
+                    Cast(logits_float, logits[u * align_V], RoundMode::CAST_NONE, (int32_t)V);
+                    float c = alphaGm.GetValue(offset + t * len_U + U) + loss - denGm.GetValue(offset + t * len_U + U);
+                    int32_t target_u = (U < len_U - 1) ? targetsGm.GetValue(idx * (maxU - 1) + U) : -1;
+                    float g_blank = logits_float.GetValue(blank) + c;
+                    float g_target;
+                    if (target_u != -1)
+                        g_target = logits_float.GetValue(target_u) + c;
+                    Adds(logits_float, logits_float, c + betaGm.GetValue(offset + t * len_U + u), (int32_t)V);
+                    Exp(logits_float, logits_float, (int32_t)V);
+                    if (t == len_T - 1 && U == len_U - 1)
+                        logits_float.SetValue(blank, logits_float.GetValue(blank) - exp(g_blank));
+                    if (t < len_T - 1)
+                        logits_float.SetValue(blank, logits_float.GetValue(blank) - exp(g_blank + betaGm.GetValue(offset + (t + 1) * len_U + U)));
+                    if (U < len_U - 1)
+                        logits_float.SetValue(target_u, logits_float.GetValue(target_u) - exp(g_target + betaGm.GetValue(offset + t * len_U + U + 1)));
+                    if (clamp > 0)
+                    {
+                        Mins(logits_float, logits_float, clamp, (int32_t)V);
+                        Maxs(logits_float, logits_float, -clamp, (int32_t)V);
+                    }
+                    Cast(grad, logits_float, RoundMode::CAST_RINT, (int32_t)V);
+                    Qout.EnQue(grad);
+                    grad = Qout.DeQue<T>();
+                    DataCopyPad(gradGm[idx * maxT * maxU * V + t * maxU * V + U * V], grad, copyParamsOut);
+                    Qout.FreeTensor(grad);
                 }
-                Cast(grad, logits_float, RoundMode::CAST_RINT, (int32_t)V);
-                Qout.EnQue(grad);
-                grad = Qout.DeQue<T>();
-                DataCopyPad(gradGm[idx_logits], grad, copyParams);
             }
+        }
     }
     Qin.FreeTensor(logits);
-    Qout.FreeTensor(grad);
 }
 
 template <typename T>
