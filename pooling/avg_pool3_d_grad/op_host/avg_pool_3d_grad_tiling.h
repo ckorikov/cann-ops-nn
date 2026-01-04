@@ -136,6 +136,7 @@ struct AvgPool3dGradCompileInfo {
     uint32_t totalCoreNum = 48;
     uint64_t ubSizePlatForm = 0;
     bool isAscendC = false;
+    uint32_t sysWorkspaceSize = 0;
 };
 } // namespace optiling
 #endif // AVG_POOL_3D_GRAD_TILING_H
