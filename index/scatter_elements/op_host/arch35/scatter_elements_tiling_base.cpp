@@ -48,6 +48,7 @@ constexpr int64_t ATTR_REDUCTION_IDX = 1;
 constexpr uint64_t REDUCTION_NONE = 0;
 constexpr uint64_t REDUCTION_ADD = 1;
 constexpr uint64_t REDUCTION_MUL = 2;
+constexpr uint32_t MAX_SORT_SPACE = 10240;
 
 static const std::set<ge::DataType> SCAT_ELE_NONE_DTYPE = {ge::DT_FLOAT,  ge::DT_FLOAT16, ge::DT_BF16, ge::DT_INT64,
                                                            ge::DT_INT32,  ge::DT_INT16,   ge::DT_INT8, ge::DT_UINT8,
@@ -330,17 +331,7 @@ void ScatterElementsTiling::GetCastTypeSize()
 
 uint32_t ScatterElementsTiling::GetMaxSortTmpBuf(int64_t sortDim)
 {
-    std::vector<int64_t> shapeVec = {sortDim};
-    ge::Shape srcShape(shapeVec);
-    AscendC::SortConfig config;
-    config.type = AscendC::SortType::RADIX_SORT;
-    config.isDescend = false;
-    config.hasSrcIndex = false;
-    config.hasDstIndex = true;
-    uint32_t maxValue = 0;
-    uint32_t minValue = 0;
-    GetSortMaxMinTmpSize(srcShape, indicesDtype_, ge::DT_UINT32, false, config, maxValue, minValue);
-    return maxValue;
+    return MAX_SORT_SPACE;
 }
 
 /**
