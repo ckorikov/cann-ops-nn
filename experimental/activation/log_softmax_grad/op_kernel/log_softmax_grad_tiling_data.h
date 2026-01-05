@@ -10,14 +10,14 @@
  */
 
 /*!
- * \file softmax_grad_tiling_data.h
+ * \file log_softmax_grad_tiling_data.h
  * \brief tiling data struct
 */
 
-#ifndef SOFTMAXGRAD_TILING_DATA_H_
-#define SOFTMAXGRAD_TILING_DATA_H_
+#ifndef LOGSOFTMAXGRAD_TILING_DATA_H_
+#define LOGSOFTMAXGRAD_TILING_DATA_H_
 
-struct SoftmaxGradTilingData{
+struct LogSoftmaxGradTilingData{
     uint64_t axis;
     uint64_t dims;
     uint64_t shape[8];

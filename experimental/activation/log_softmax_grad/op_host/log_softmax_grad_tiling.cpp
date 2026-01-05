@@ -10,7 +10,7 @@
  */
 
 /*!
- * \file softmax_grad_tiling.cpp
+ * \file log_softmax_grad_tiling.cpp
  * \brief
  */
 #include "log/log.h"
@@ -19,8 +19,8 @@
 #include "tiling/platform/platform_ascendc.h"
 #include "register/op_impl_registry.h"
 #include "tiling_base/tiling_templates_registry.h"
-#include "../op_kernel/softmax_grad_tiling_data.h"
-#include "../op_kernel/softmax_grad_tiling_key.h"
+#include "../op_kernel/log_softmax_grad_tiling_data.h"
+#include "../op_kernel/log_softmax_grad_tiling_key.h"
 
 namespace optiling {
 
@@ -58,9 +58,9 @@ namespace {
     constexpr int64_t CORE_NUM_MIN_FACTOR = 2;
 }
 
-struct SoftmaxGradCompileInfo {};
+struct LogSoftmaxGradCompileInfo {};
 
-static ge::graphStatus TilingParseForSoftmaxGrad([[maybe_unused]] gert::TilingParseContext* context)
+static ge::graphStatus TilingParseForLogSoftmaxGrad([[maybe_unused]] gert::TilingParseContext* context)
 {
     OP_CHECK_IF(context == nullptr, OP_LOGE(context, "context is nullptr"), return ge::GRAPH_FAILED);
     return ge::GRAPH_SUCCESS;
@@ -90,7 +90,7 @@ static ge::graphStatus GetWorkspaceSize(gert::TilingContext* context)
     return ge::GRAPH_SUCCESS;
 }
 
-static ge::graphStatus SoftmaxGradTilingFunc(gert::TilingContext* context)
+static ge::graphStatus LogSoftmaxGradTilingFunc(gert::TilingContext* context)
 {
     OP_CHECK_NULL_WITH_CONTEXT(context, context);
 
@@ -138,11 +138,11 @@ static ge::graphStatus SoftmaxGradTilingFunc(gert::TilingContext* context)
     ge::graphStatus ret = GetPlatformInfo(context, ubSize, coreNum);
     OP_CHECK_IF(ret != ge::GRAPH_SUCCESS, OP_LOGE(context, "GetPlatformInfo error"), return ge::GRAPH_FAILED);
     
-    SoftmaxGradTilingData* tiling = context->GetTilingData<SoftmaxGradTilingData>();
+    LogSoftmaxGradTilingData* tiling = context->GetTilingData<LogSoftmaxGradTilingData>();
     OP_CHECK_NULL_WITH_CONTEXT(context, tiling);
     
     OP_CHECK_IF(
-        memset_s(tiling, sizeof(SoftmaxGradTilingData), 0, sizeof(SoftmaxGradTilingData)) != EOK,
+        memset_s(tiling, sizeof(LogSoftmaxGradTilingData), 0, sizeof(LogSoftmaxGradTilingData)) != EOK,
         OP_LOGE(context, "set tiling data error"), return ge::GRAPH_FAILED);
     
     const auto* input_tensor = context->GetInputTensor(0);
@@ -228,5 +228,5 @@ static ge::graphStatus SoftmaxGradTilingFunc(gert::TilingContext* context)
     return ge::GRAPH_SUCCESS;
 }
 
-IMPL_OP_OPTILING(SoftmaxGrad).Tiling(SoftmaxGradTilingFunc).TilingParse<SoftmaxGradCompileInfo>(TilingParseForSoftmaxGrad);
+IMPL_OP_OPTILING(LogSoftmaxGrad).Tiling(LogSoftmaxGradTilingFunc).TilingParse<LogSoftmaxGradCompileInfo>(TilingParseForLogSoftmaxGrad);
 } // namespace optiling

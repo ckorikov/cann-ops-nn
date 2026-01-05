@@ -10,16 +10,16 @@
  */
 
 /*!
- * \file softmax_grad.h
+ * \file log_softmax_grad.h
  * \brief
 */
-#ifndef SOFTMAXGRAD_H_
-#define SOFTMAXGRAD_H_
+#ifndef LOGSOFTMAXGRAD_H_
+#define LOGSOFTMAXGRAD_H_
 
 #include "kernel_operator.h"
 #include "kernel_tiling/kernel_tiling.h"
-#include "softmax_grad_tiling_data.h"
-#include "softmax_grad_tiling_key.h"
+#include "log_softmax_grad_tiling_data.h"
+#include "log_softmax_grad_tiling_key.h"
 
 
 using namespace AscendC;
@@ -28,11 +28,11 @@ __aicore__ inline int align_to(int a, int b) {
     return (a + b - 1) / b * b;
 }
 
-class SoftmaxGrad {
+class LogSoftmaxGrad {
 public:
-    __aicore__ inline SoftmaxGrad() {}
+    __aicore__ inline LogSoftmaxGrad() {}
     
-    __aicore__ inline void Init(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, int m, int n)
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n)
     {
         this->inputGm.SetGlobalBuffer((__gm__ float *)input);
         this->outGm.SetGlobalBuffer((__gm__ float *)out);
@@ -236,11 +236,11 @@ private:
     int length[4];
 };
 
-class SoftmaxGradCol {
+class LogSoftmaxGradCol {
 public:
-    __aicore__ inline SoftmaxGradCol() {}
+    __aicore__ inline LogSoftmaxGradCol() {}
     
-    __aicore__ inline void Init(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, int m, int n, int flag)
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n, int flag)
     {
         this->inputGm.SetGlobalBuffer((__gm__ float *)input);
         this->outGm.SetGlobalBuffer((__gm__ float *)out);
@@ -615,11 +615,11 @@ private:
 };
 
 
-class SoftmaxGradHalf {
+class LogSoftmaxGradHalf {
 public:
-    __aicore__ inline SoftmaxGradHalf() {}
+    __aicore__ inline LogSoftmaxGradHalf() {}
     
-    __aicore__ inline void Init(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, int m, int n)
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n)
     {
         this->inputGm.SetGlobalBuffer((__gm__ half *)input);
         this->outGm.SetGlobalBuffer((__gm__ half *)out);
@@ -756,11 +756,11 @@ private:
     int length[4], lengthHalf[4];
 };
 
-class SoftmaxGradHalfCol {
+class LogSoftmaxGradHalfCol {
 public:
-    __aicore__ inline SoftmaxGradHalfCol() {}
+    __aicore__ inline LogSoftmaxGradHalfCol() {}
     
-    __aicore__ inline void Init(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, int m, int n, int flag)
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n, int flag)
     {
         this->inputGm.SetGlobalBuffer((__gm__ half *)input);
         this->outGm.SetGlobalBuffer((__gm__ half *)out);
@@ -1191,11 +1191,11 @@ private:
     int m, n, coliters, coltail, rowiters, rowtail;
 };
 
-class SoftmaxGradBf16 {
+class LogSoftmaxGradBf16 {
 public:
-    __aicore__ inline SoftmaxGradBf16() {}
+    __aicore__ inline LogSoftmaxGradBf16() {}
     
-    __aicore__ inline void Init(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, int m, int n)
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n)
     {
         this->inputGm.SetGlobalBuffer((__gm__ bfloat16_t *)input);
         this->outGm.SetGlobalBuffer((__gm__ bfloat16_t *)out);
@@ -1324,11 +1324,11 @@ private:
     int length[4];
 };
 
-class SoftmaxGradBF16Col {
+class LogSoftmaxGradBF16Col {
 public:
-    __aicore__ inline SoftmaxGradBF16Col() {}
+    __aicore__ inline LogSoftmaxGradBF16Col() {}
     
-    __aicore__ inline void Init(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, int m, int n, int flag)
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n, int flag)
     {
         this->inputGm.SetGlobalBuffer((__gm__ bfloat16_t *)input);
         this->outGm.SetGlobalBuffer((__gm__ bfloat16_t *)out);

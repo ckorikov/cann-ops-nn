@@ -10,8 +10,8 @@
  */
 
 /*!
- * \file softmax_grad_tiling_key.h
- * \brief softmax_grad tiling key declare
+ * \file log_softmax_grad_tiling_key.h
+ * \brief log_softmax_grad tiling key declare
 */
 #include "ascendc/host_api/tiling/template_argument.h"
 
@@ -19,7 +19,7 @@
 #define ELEMENTWISE_TPL_SCH_MODE_1 1
 
 ASCENDC_TPL_ARGS_DECL(
-    SoftmaxGrad,
+    LogSoftmaxGrad,
     ASCENDC_TPL_UINT_DECL(schMode, 1, ASCENDC_TPL_UI_LIST, ELEMENTWISE_TPL_SCH_MODE_0, ELEMENTWISE_TPL_SCH_MODE_1));
 
 ASCENDC_TPL_SEL(

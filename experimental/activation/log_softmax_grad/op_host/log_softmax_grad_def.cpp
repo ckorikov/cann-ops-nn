@@ -10,32 +10,32 @@
  */
 
 /*!
- * \file softmax_grad.cpp
+ * \file log_softmax_grad.cpp
  * \brief
 */
 #include "register/op_def_registry.h"
 
 namespace ops {
-class SoftmaxGrad : public OpDef {
+class LogSoftmaxGrad : public OpDef {
 public:
-    explicit SoftmaxGrad(const char* name) : OpDef(name)
+    explicit LogSoftmaxGrad(const char* name) : OpDef(name)
     {
-        this->Input("softmax")
+        this->Input("x")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
             .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        this->Input("grad_softmax")
+        this->Input("grad")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
             .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        this->Output("grad_x")
+        this->Output("y")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
             .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        this->Attr("axes")
+        this->Attr("axis")
             .AttrType(OPTIONAL)                       
             .ListInt(std::vector<int64_t>{-1});
 
@@ -43,5 +43,5 @@ public:
     }
 };
 
-OP_ADD(SoftmaxGrad);
+OP_ADD(LogSoftmaxGrad);
 }

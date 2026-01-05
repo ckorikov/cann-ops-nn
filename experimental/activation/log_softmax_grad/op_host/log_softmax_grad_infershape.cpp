@@ -15,14 +15,14 @@
 using namespace ge;
 
 namespace ops {
-    static ge::graphStatus InferShapeSoftmaxGrad(gert::InferShapeContext* context)
+    static ge::graphStatus InferShapeLogSoftmaxGrad(gert::InferShapeContext* context)
     {
         return GRAPH_SUCCESS;
     }
 
-    static ge::graphStatus InferDataTypeSoftmaxGrad(gert::InferDataTypeContext* context)
+    static ge::graphStatus InferDataTypeLogSoftmaxGrad(gert::InferDataTypeContext* context)
     {
         return GRAPH_SUCCESS;
     }
-    IMPL_OP_INFERSHAPE(SoftmaxGrad).InferShape(InferShapeSoftmaxGrad).InferDataType(InferDataTypeSoftmaxGrad);
+    IMPL_OP_INFERSHAPE(LogSoftmaxGrad).InferShape(InferShapeLogSoftmaxGrad).InferDataType(InferDataTypeLogSoftmaxGrad);
 }

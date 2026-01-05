@@ -10,11 +10,11 @@
  */
 
 /*!
- * \file softmax_grad.cpp
+ * \file log_softmax_grad.cpp
  * \brief
 */
 
-#include "softmax_grad.h"
+#include "log_softmax_grad.h"
 
 // ========================== 常量定义  ==========================
 namespace {
@@ -36,30 +36,30 @@ namespace {
 }
 
 // ========================== 模板 Traits (类型映射) ==========================
-template<typename T> struct SoftmaxGradTraits;
+template<typename T> struct LogSoftmaxGradTraits;
 
-template<> struct SoftmaxGradTraits<float> {
-    using Op2D = SoftmaxGrad;
-    using Op3D = SoftmaxGradCol;
+template<> struct LogSoftmaxGradTraits<float> {
+    using Op2D = LogSoftmaxGrad;
+    using Op3D = LogSoftmaxGradCol;
     static constexpr AlignConfig ALIGN = {16, 128};
 };
 
-template<> struct SoftmaxGradTraits<half> {
-    using Op2D = SoftmaxGradHalf;
-    using Op3D = SoftmaxGradHalfCol;
+template<> struct LogSoftmaxGradTraits<half> {
+    using Op2D = LogSoftmaxGradHalf;
+    using Op3D = LogSoftmaxGradHalfCol;
     static constexpr AlignConfig ALIGN = {64, 256};
 };
 
-template<> struct SoftmaxGradTraits<bfloat16_t> {
-    using Op2D = SoftmaxGradBf16;
-    using Op3D = SoftmaxGradBF16Col;
+template<> struct LogSoftmaxGradTraits<bfloat16_t> {
+    using Op2D = LogSoftmaxGradBf16;
+    using Op3D = LogSoftmaxGradBF16Col;
     static constexpr AlignConfig ALIGN = {128, 64}; // BF16原逻辑比较特殊
 };
 
 // ========================== 核心逻辑实现 ==========================
 template<typename T>
-__aicore__ inline void ProcessSoftmaxGradInternal(GM_ADDR input, GM_ADDR out, const SoftmaxGradTilingData& tilingData) {
-    using Traits = SoftmaxGradTraits<T>;
+__aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR input, GM_ADDR out, const LogSoftmaxGradTilingData& tilingData) {
+    using Traits = LogSoftmaxGradTraits<T>;
     const uint32_t dims = tilingData.dims;
     const uint64_t* shape = tilingData.shape;
     const int blockIdx = GetBlockIdx();
@@ -142,17 +142,17 @@ __aicore__ inline void ProcessSoftmaxGradInternal(GM_ADDR input, GM_ADDR out, co
 
 // ========================== Kernel 入口 ==========================
 template <uint32_t schMode>
-__global__ __aicore__ void softmax_grad(GM_ADDR softmax, GM_ADDR grad_softmax, GM_ADDR grad_x, GM_ADDR workspace, GM_ADDR tiling) {
-    REGISTER_TILING_DEFAULT(SoftmaxGradTilingData);
-    GET_TILING_DATA_WITH_STRUCT(SoftmaxGradTilingData, tilingData, tiling);
+__global__ __aicore__ void log_softmax_grad(GM_ADDR x, GM_ADDR grad, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling) {
+    REGISTER_TILING_DEFAULT(LogSoftmaxGradTilingData);
+    GET_TILING_DATA_WITH_STRUCT(LogSoftmaxGradTilingData, tilingData, tiling);
 
     if constexpr (std::is_same_v<DTYPE_INPUT, float>) {
-        ProcessSoftmaxGradInternal<float>(softmax, grad_softmax, grad_x, tilingData);
+        ProcessLogSoftmaxGradInternal<float>(x, grad, y, tilingData);
     }
     else if constexpr (std::is_same_v<DTYPE_INPUT, half>) {
-        ProcessSoftmaxGradInternal<half>(softmax, grad_softmax, grad_x, tilingData);
+        ProcessLogSoftmaxGradInternal<half>(x, grad, y, tilingData);
     }
     else if constexpr (std::is_same_v<DTYPE_INPUT, bfloat16_t>) {
-        ProcessSoftmaxGradInternal<bfloat16_t>(softmax, grad_softmax, grad_x, tilingData);
+        ProcessLogSoftmaxGradInternal<bfloat16_t>(x, grad, y, tilingData);
     }
 }
