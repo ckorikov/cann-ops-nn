@@ -123,14 +123,15 @@ static bool CheckDtypeValid(const aclTensor *self, const aclTensor *indices) {
 
 static bool CheckFormatValid(const aclTensor *self, const aclTensor *indices) {
   // 检查self和indices的fotmat是否不为NZ
-  if (self->GetStorageFormat() != op::Format::FORMAT_FRACTAL_NZ && indices->GetStorageFormat() != op::Format::FORMAT_FRACTAL_NZ) {
-    return true;
-  }
-  OP_LOGE(
+  if (self->GetStorageFormat() == op::Format::FORMAT_FRACTAL_NZ || indices->GetStorageFormat() == op::Format::FORMAT_FRACTAL_NZ) {
+    OP_LOGE(
     ACLNN_ERR_PARAM_INVALID,
     "Input and output format only support [ND]. Actual: self:[%s], indices:[%s].",
     op::ToString(self->GetStorageFormat()).GetString(), op::ToString(indices->GetStorageFormat()).GetString());
   return false;
+  } else {
+    return true;
+  }
 }
 
 static aclnnStatus CheckParams(const aclTensor *self, const aclTensor *indices) {
@@ -147,7 +148,7 @@ static aclnnStatus CheckParams(const aclTensor *self, const aclTensor *indices) 
   CHECK_RET(CheckIndicesDimension(indices), ACLNN_ERR_PARAM_INVALID);
 
   // 5. 检查self/indices的format是否正确
-  CHECK_RET(CheckFormatValid(indices, indices), ACLNN_ERR_PARAM_INVALID);
+  CHECK_RET(CheckFormatValid(self, indices), ACLNN_ERR_PARAM_INVALID);
 
   return ACLNN_SUCCESS;
 }
