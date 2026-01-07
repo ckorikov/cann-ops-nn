@@ -58,6 +58,7 @@ public:
 
     __aicore__ inline void Process1(int start, int end)
     {
+        AscendC::printf("***Float---2D---Process-1-***\n");
         LocalTensor<float> xLocal = inQueueX.AllocTensor<float>();
         DataCopy(xLocal, xGm[start*n], align_to(n,32));
         inQueueX.EnQue(xLocal);
@@ -168,6 +169,7 @@ public:
     
     __aicore__ inline void Process3(int batch, int start, int end)
     {
+        AscendC::printf("***Float---3D---Process-3-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
         for(int i = start; i != end; i++) {
@@ -221,6 +223,7 @@ public:
     
     __aicore__ inline void Process4(int batch, int start, int end, int chunk)
     {
+        AscendC::printf("***Float---3D---Process-4-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
         int blocklen = chunk / 8;
@@ -260,6 +263,7 @@ public:
     
     __aicore__ inline void Process1(int start, int end)
     {
+        AscendC::printf("***Float---3D---Process-1-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
         if(coliters == 1) {
@@ -352,6 +356,7 @@ public:
     
     __aicore__ inline void Process2(int start, int end)
     {
+        AscendC::printf("***Float---3D---Process-2-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
         if(coliters == 1) {
@@ -508,6 +513,7 @@ public:
     
     __aicore__ inline void Process1(int start, int end)
     {
+        AscendC::printf("***Half---2D---Process-1-***\n");
         int align_n = align_to(n, 64);
         int step = 8192 / align_n;
         int loop = (end - start + step - 1) / step;
@@ -630,6 +636,7 @@ public:
     
     __aicore__ inline void Process4(int batch, int start, int end, int chunk)
     {
+        AscendC::printf("***Half---3D---Process-4-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> workLocal2 = workLocal[64];
@@ -676,6 +683,7 @@ public:
     
     __aicore__ inline void Process3(int batch, int start, int end)
     {
+        AscendC::printf("***Half---3D---Process-3-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal1[64];
@@ -731,6 +739,7 @@ public:
     
     __aicore__ inline void Process1(int start, int end)
     {
+        AscendC::printf("***Half---3D---Process-1-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
@@ -835,6 +844,7 @@ public:
     
     __aicore__ inline void Process2(int start, int end)
     {
+        AscendC::printf("***Half---3D---Process-2-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
@@ -999,6 +1009,7 @@ public:
     
     __aicore__ inline void Process1(int start, int end)
     {
+        AscendC::printf("***BF16---2D---Process-1-***\n");
         int align_n = align_to(n, 64);
         int step = 8192 / align_n;
         int loop = (end - start + step - 1) / step;
@@ -1126,6 +1137,7 @@ public:
     
     __aicore__ inline void Process3(int start, int end)
     {
+        AscendC::printf("***BF16---3D---Process-3-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
@@ -1229,6 +1241,7 @@ public:
     
     __aicore__ inline void Process1(int start, int end)
     {
+        AscendC::printf("***BF16---3D---Process-1-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
@@ -1336,6 +1349,7 @@ public:
     
     __aicore__ inline void Process2(int batch, int start, int end)
     {
+        AscendC::printf("***BF16---3D---Process-2-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
 
@@ -1394,6 +1408,7 @@ public:
     
     __aicore__ inline void Process4(int batch, int start, int end, int chunk)
     {
+        AscendC::printf("***BF16---3D---Process-4-***\n");
         LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal;
