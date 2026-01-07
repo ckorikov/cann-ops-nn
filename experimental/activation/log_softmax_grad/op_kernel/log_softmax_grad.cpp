@@ -58,7 +58,7 @@ template<> struct LogSoftmaxGradTraits<bfloat16_t> {
 
 // ========================== 核心逻辑实现 ==========================
 template<typename T>
-__aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM_ADDR y, const LogSoftmaxGradTilingData& tilingData) {
+__aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR grad, GM_ADDR x, GM_ADDR y, const LogSoftmaxGradTilingData& tilingData) {
     using Traits = LogSoftmaxGradTraits<T>;
     const uint32_t dims = tilingData.dims;
     const uint64_t* shape = tilingData.shape;
@@ -67,7 +67,7 @@ __aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM
 
     if (dims == 2) {
         typename Traits::Op2D op;
-        op.Init(input, out, shape[0], shape[1]);
+        op.Init(grad, x, y, shape[0], shape[1]);
         int start = blockIdx * shape[0] / blockDim;
         int end = (blockIdx + 1) * shape[0] / blockDim;
         if (end > start) op.Process1(start, end);
@@ -81,7 +81,7 @@ __aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM
             size = (int(size / DEFAULT_ALIGN_BLOCK)) * DEFAULT_ALIGN_BLOCK;
             size = min((int)MAX_CHUNK_SIZE, size);
             
-            op.Init(input, out, shape[1], shape[2], 1);
+            op.Init(grad, x, y, shape[1], shape[2], 1);
             int chunk = ((shape[2] + size - 1) / size);
             int total = chunk * shape[0];
             int start = blockIdx * total / blockDim;
@@ -96,7 +96,7 @@ __aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM
         else if ((std::is_same_v<T, float> && shape[2] >= LARGE_SHAPE_LIMIT) || 
                  (!std::is_same_v<T, float> && shape[2] >= (uint32_t)blockDim * MAX_CHUNK_SIZE)) {
             
-            op.Init(input, out, shape[1], shape[2], 1);
+            op.Init(grad, x, y, shape[1], shape[2], 1);
             int chunk = ((shape[2] + (MAX_CHUNK_SIZE - 1)) / MAX_CHUNK_SIZE);
             int total = chunk * shape[0];
             int start = blockIdx * total / blockDim;
@@ -117,7 +117,7 @@ __aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM
         else if ((!std::is_same_v<T, bfloat16_t> && shape[0] * shape[2] <= SMALL_BATCH_LIMIT) ||
                  (std::is_same_v<T, bfloat16_t> && shape[0] * shape[2] >= SMALL_BATCH_LIMIT)) {
             
-            op.Init(input, out, shape[1], shape[2], 1);
+            op.Init(grad, x, y, shape[1], shape[2], 1);
             uint32_t align = Traits::ALIGN.smallBatchAlign;
             int total = ((shape[2] + (align - 1)) / align) * shape[0];
             int start = blockIdx * total / blockDim;
@@ -126,7 +126,7 @@ __aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM
         } 
         // 逻辑4: 默认场景
         else {
-            op.Init(input, out, shape[1], shape[2], 0);
+            op.Init(grad, x, y, shape[1], shape[2], 0);
             uint32_t align = Traits::ALIGN.defaultAlign;
             int total = ((shape[2] + (align - 1)) / align) * shape[0];
             int start = blockIdx * total / blockDim;
@@ -142,17 +142,18 @@ __aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM
 
 // ========================== Kernel 入口 ==========================
 template <uint32_t schMode>
-__global__ __aicore__ void log_softmax_grad(GM_ADDR x, GM_ADDR grad, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling) {
+__global__ __aicore__ void log_softmax_grad(GM_ADDR grad, GM_ADDR x, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling) {
+    AscendC::printf("***自定义算子***\n");
     REGISTER_TILING_DEFAULT(LogSoftmaxGradTilingData);
     GET_TILING_DATA_WITH_STRUCT(LogSoftmaxGradTilingData, tilingData, tiling);
 
     if constexpr (std::is_same_v<DTYPE_X, float>) {
-        ProcessLogSoftmaxGradInternal<float>(x, grad, y, tilingData);
+        ProcessLogSoftmaxGradInternal<float>(grad, x, y, tilingData);
     }
     else if constexpr (std::is_same_v<DTYPE_X, half>) {
-        ProcessLogSoftmaxGradInternal<half>(x, grad, y, tilingData);
+        ProcessLogSoftmaxGradInternal<half>(grad, x, y, tilingData);
     }
     else if constexpr (std::is_same_v<DTYPE_X, bfloat16_t>) {
-        ProcessLogSoftmaxGradInternal<bfloat16_t>(x, grad, y, tilingData);
+        ProcessLogSoftmaxGradInternal<bfloat16_t>(grad, x, y, tilingData);
     }
 }
