@@ -58,7 +58,7 @@ template<> struct LogSoftmaxGradTraits<bfloat16_t> {
 
 // ========================== 核心逻辑实现 ==========================
 template<typename T>
-__aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR input, GM_ADDR out, const LogSoftmaxGradTilingData& tilingData) {
+__aicore__ inline void ProcessLogSoftmaxGradInternal(GM_ADDR x, GM_ADDR grad, GM_ADDR y, const LogSoftmaxGradTilingData& tilingData) {
     using Traits = LogSoftmaxGradTraits<T>;
     const uint32_t dims = tilingData.dims;
     const uint64_t* shape = tilingData.shape;
@@ -146,13 +146,13 @@ __global__ __aicore__ void log_softmax_grad(GM_ADDR x, GM_ADDR grad, GM_ADDR y, 
     REGISTER_TILING_DEFAULT(LogSoftmaxGradTilingData);
     GET_TILING_DATA_WITH_STRUCT(LogSoftmaxGradTilingData, tilingData, tiling);
 
-    if constexpr (std::is_same_v<DTYPE_INPUT, float>) {
+    if constexpr (std::is_same_v<DTYPE_X, float>) {
         ProcessLogSoftmaxGradInternal<float>(x, grad, y, tilingData);
     }
-    else if constexpr (std::is_same_v<DTYPE_INPUT, half>) {
+    else if constexpr (std::is_same_v<DTYPE_X, half>) {
         ProcessLogSoftmaxGradInternal<half>(x, grad, y, tilingData);
     }
-    else if constexpr (std::is_same_v<DTYPE_INPUT, bfloat16_t>) {
+    else if constexpr (std::is_same_v<DTYPE_X, bfloat16_t>) {
         ProcessLogSoftmaxGradInternal<bfloat16_t>(x, grad, y, tilingData);
     }
 }
