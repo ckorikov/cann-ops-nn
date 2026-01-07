@@ -120,7 +120,7 @@ aclnnStatus aclnnQuantize(
       <td>-</td>
     </tr>
     <tr>
-      <td>y</td>
+      <td>out</td>
       <td>输出</td>
       <td>表示量化输出Tensor。对应公式中的`out`。</td>
       <td><ul><li>支持空Tensor。</li><li>其shape需要与`x`一致，数据类型由入参`dstType`指定。</li></ul></td>
