@@ -32,7 +32,7 @@ class LogSoftmaxGrad {
 public:
     __aicore__ inline LogSoftmaxGrad() {}
     
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n)
+    __aicore__ inline void Init(GM_ADDR grad, GM_ADDR x, GM_ADDR y, int m, int n)
     {
         this->xGm.SetGlobalBuffer((__gm__ float *)x);
         this->inputGm.SetGlobalBuffer((__gm__ float *)grad);
@@ -137,7 +137,7 @@ class LogSoftmaxGradCol {
 public:
     __aicore__ inline LogSoftmaxGradCol() {}
     
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n, int flag)
+    __aicore__ inline void Init(GM_ADDR grad, GM_ADDR x, GM_ADDR y, int m, int n, int flag)
     {
         this->xGm.SetGlobalBuffer((__gm__ float *)x);
         this->inputGm.SetGlobalBuffer((__gm__ float *)grad);
@@ -471,7 +471,7 @@ class LogSoftmaxGradHalf {
 public:
     __aicore__ inline LogSoftmaxGradHalf() {}
     
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n)
+    __aicore__ inline void Init(GM_ADDR grad, GM_ADDR x, GM_ADDR y, int m, int n)
     {
         this->inputGm.SetGlobalBuffer((__gm__ half *)grad);
         this->xGm.SetGlobalBuffer((__gm__ half *)x);
@@ -598,7 +598,7 @@ class LogSoftmaxGradHalfCol {
 public:
     __aicore__ inline LogSoftmaxGradHalfCol() {}
     
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n, int flag)
+    __aicore__ inline void Init(GM_ADDR grad, GM_ADDR x, GM_ADDR y, int m, int n, int flag)
     {
         this->inputGm.SetGlobalBuffer((__gm__ half *)grad);
         this->xGm.SetGlobalBuffer((__gm__ half *)x);
@@ -972,7 +972,7 @@ class LogSoftmaxGradBf16 {
 public:
     __aicore__ inline LogSoftmaxGradBf16() {}
     
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n)
+    __aicore__ inline void Init(GM_ADDR grad, GM_ADDR x, GM_ADDR y, int m, int n)
     {
         this->inputGm.SetGlobalBuffer((__gm__ bfloat16_t *)grad);
         this->xGm.SetGlobalBuffer((__gm__ bfloat16_t *)x);
@@ -1094,7 +1094,7 @@ class LogSoftmaxGradBF16Col {
 public:
     __aicore__ inline LogSoftmaxGradBF16Col() {}
     
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR grad, GM_ADDR y, int m, int n, int flag)
+    __aicore__ inline void Init(GM_ADDR grad, GM_ADDR x, GM_ADDR y, int m, int n, int flag)
     {
         this->inputGm.SetGlobalBuffer((__gm__ bfloat16_t *)grad);
         this->xGm.SetGlobalBuffer((__gm__ bfloat16_t *)x);
