@@ -95,7 +95,7 @@ public:
             PipeBarrier<PIPE_V>();
             SetMaskNorm();
             
-            Muls(outLocal, xLocal, outLocal(0), n);
+            Muls(outLocal, xLocal, static_cast<float>(outLocal(0)), n);
             
             Sub(outLocal, inputLocal, outLocal, n);
             
@@ -557,7 +557,7 @@ public:
             Cast(workLocal2, xLocal, RoundMode::CAST_NONE, align_n*lines);
             Exp(workLocal2, workLocal2, align_n*lines);
             for(int k = 0; k != lines; k++) {
-                Muls(workLocal2[k*align_n], workLocal2[k*align_n], workLocal1(k*align_n), n);
+                Muls(workLocal2[k*align_n], workLocal2[k*align_n], static_cast<float>(workLocal1(k*align_n)), n);
             }
             Cast(workLocal1, inputLocal, RoundMode::CAST_NONE, align_n*lines);
             Sub(workLocal2, workLocal1, workLocal2, align_n*lines);
@@ -1053,7 +1053,7 @@ public:
             Exp(workLocal2, workLocal2, align_n*lines);
 
             for(int k = 0; k != lines; k++) {            
-                Muls(workLocal2[k*align_n], workLocal2[k*align_n], workLocal1(k*align_n), n);
+                Muls(workLocal2[k*align_n], workLocal2[k*align_n], static_cast<float>(workLocal1(k*align_n)), n);
             }
             Cast(workLocal1, inputLocal, RoundMode::CAST_NONE, align_n*lines);
             Sub(workLocal2, workLocal1, workLocal2, lines*align_n);
