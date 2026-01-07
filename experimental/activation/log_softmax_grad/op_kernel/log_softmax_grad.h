@@ -95,9 +95,9 @@ public:
             PipeBarrier<PIPE_V>();
             SetMaskNorm();
             
-            Mul(outLocal, xLocal, outLocal, n);
+            Muls(outLocal, xLocal, outLocal(0), n);
             
-            Adds(outLocal, inputLocal, -outLocal(0), n);
+            Sub(outLocal, inputLocal, outLocal, n);
             
             outQueue.EnQue(outLocal);
             outQueue.DeQue<float>();
@@ -168,6 +168,7 @@ public:
     
     __aicore__ inline void Process3(int batch, int start, int end)
     {
+        LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> expsum = workLocal[64];
         for(int i = start; i != end; i++) {
             int len = min(n - i*chunksize, chunksize);
@@ -334,7 +335,7 @@ public:
                     xLocal = inQueueX.DeQue<float>();
                     LocalTensor<float> outLocal = outQueue.AllocTensor<float>();
                     Exp(xLocal, xLocal, collen*16);
-                    Mul(outLocal, xLocal, expsum, 16, static_cast<uint8_t>(collen), {1, 1, 1, 2, 2, 0})
+                    Mul(outLocal, xLocal, expsum, 16, static_cast<uint8_t>(collen), {1, 1, 1, 2, 2, 0});
                     Sub(outLocal, inputLocal, outLocal, collen*16);
                     inQueue.FreeTensor(inputLocal);
                     inQueueX.FreeTensor(xLocal);
@@ -474,7 +475,7 @@ public:
     {
         this->inputGm.SetGlobalBuffer((__gm__ half *)grad);
         this->xGm.SetGlobalBuffer((__gm__ half *)x);
-        this->outGm.SetGlobalBuffer((__gm__ half *)out);
+        this->outGm.SetGlobalBuffer((__gm__ half *)y);
         this->m = m;
         this->n = n;
         
@@ -675,7 +676,7 @@ public:
     
     __aicore__ inline void Process3(int batch, int start, int end)
     {
-        LocalTensor<half> workLocal = workQueue.Get<half>();
+        LocalTensor<float> workLocal = workQueue.Get<float>();
         LocalTensor<float> workLocal1 = workQueue1.Get<float>();
         LocalTensor<float> expsum = workLocal1[64];
         LocalTensor<float> workLocal2 = workLocal[64];
@@ -1022,6 +1023,7 @@ public:
             xLocal = inQueueX.DeQue<bfloat16_t>();
             if(i != loop - 1) {
                 LocalTensor<bfloat16_t> aLocal = inQueue.AllocTensor<bfloat16_t>();
+                LocalTensor<bfloat16_t> bLocal = inQueueX.AllocTensor<bfloat16_t>();
                 DataCopyPad(aLocal, inputGm[(i*step+start+tail)*n], copyParams, padParams);
                 DataCopyPad(bLocal, xGm[(i*step+start+tail)*n], copyParams, padParams);
                 inQueue.EnQue(aLocal);
@@ -1314,7 +1316,7 @@ public:
                     Mul(workLocal1, workLocal1, expsum, 64, uint8_t(collen), {1, 1, 1, 16, 16, 0});
                     Mul(workLocal1[64], workLocal1[64], expsum[64], 64, uint8_t(collen), {1, 1, 1, 16, 16, 0});
                     Cast(workLocal2, inputLocal, RoundMode::CAST_NONE, collen*128);
-                    Cast(workLocal1, workLocal2, workLocal1, collen*128);
+                    Sub(workLocal1, workLocal2, workLocal1, collen*128);
                     
                     LocalTensor<bfloat16_t> outLocal = outQueue.AllocTensor<bfloat16_t>();
                     Cast(outLocal, workLocal1, RoundMode::CAST_RINT, collen*128);
