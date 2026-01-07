@@ -218,6 +218,12 @@ static ge::graphStatus LogSoftmaxGradTilingFunc(gert::TilingContext* context)
     tiling->shape[0] = static_cast<uint64_t>(shape[0]);
     tiling->shape[1] = static_cast<uint64_t>(shape[1]);
     tiling->shape[2] = static_cast<uint64_t>(shape[2]);
+    std::cout << "axis: " << axis << std::endl;
+    std::cout << "dims: " << dims << std::endl;
+    std::cout << "shape[0]: " << shape[0] << std::endl;
+    std::cout << "shape[1]: " << shape[1] << std::endl;
+    std::cout << "shape[2]: " << shape[2] << std::endl;
+    std::cout << "coreNum: " << coreNum << std::endl;
 
     context->SetBlockDim(coreNum);
     
