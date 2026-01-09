@@ -13,12 +13,12 @@ static aclDataType toAclDtype(torch::ScalarType t) {
     }
 }
 
+// 原始 Tensor 的引用，确保生命周期
 static aclTensor* toAclTensor(const torch::Tensor& t) {
-    auto c = t.contiguous();
-    std::vector<int64_t> sh(c.sizes().begin(), c.sizes().end());
-    std::vector<int64_t> st(c.strides().begin(), c.strides().end());
-    return aclCreateTensor(sh.data(), sh.size(), toAclDtype(c.scalar_type()), st.data(), 0, 
-                           ACL_FORMAT_ND, sh.data(), sh.size(), c.data_ptr());
+    std::vector<int64_t> sh(t.sizes().begin(), t.sizes().end());
+    std::vector<int64_t> st(t.strides().begin(), t.strides().end());
+    return aclCreateTensor(sh.data(), sh.size(), toAclDtype(t.scalar_type()), st.data(), 0, 
+                           ACL_FORMAT_ND, sh.data(), sh.size(), t.data_ptr());
 }
 
 static torch::Tensor npuEmpty(const std::vector<int64_t>& shape, torch::ScalarType dtype) {
@@ -39,29 +39,55 @@ std::tuple<torch::Tensor, torch::Tensor> rnnt_loss(
     const torch::Tensor& logits, const torch::Tensor& targets,
     const torch::Tensor& logit_lens, const torch::Tensor& target_lens, int64_t blank) {
     
-    int64_t B = logit_lens.size(0);
+    // 1. 确保所有输入都是连续的，并保持对象在作用域内，防止显存提前释放
+    auto logits_ = logits.contiguous();
+    auto targets_ = targets.contiguous();
+    auto logit_lens_ = logit_lens.contiguous();
+    auto target_lens_ = target_lens.contiguous();
+
+    int64_t B = logit_lens_.size(0);
     auto loss = npuEmpty({B}, torch::kFloat32);
-    auto grad = npuEmpty(logits.sizes().vec(), torch::kFloat32);
+    auto grad = npuEmpty(logits_.sizes().vec(), torch::kFloat32);
     
+    // 2. 创建 aclTensor 描述符
     std::vector<aclTensor*> ts = {
-        toAclTensor(logits), toAclTensor(targets),
-        toAclTensor(logit_lens), toAclTensor(target_lens),
+        toAclTensor(logits_), toAclTensor(targets_),
+        toAclTensor(logit_lens_), toAclTensor(target_lens_),
         toAclTensor(loss), toAclTensor(grad)
     };
     
+    // 3. 获取需要的 Workspace 大小
     uint64_t wsSize = 0;
     aclOpExecutor* exec = nullptr;
-    aclnnOptimizedTransducerGetWorkspaceSize(
+    auto ret = aclnnOptimizedTransducerGetWorkspaceSize(
         ts[0], ts[1], ts[2], ts[3], blank, -1.0, true, ts[4], ts[5], &wsSize, &exec);
     
-    void* ws = nullptr;
-    if (wsSize > 0) aclrtMalloc(&ws, wsSize, ACL_MEM_MALLOC_HUGE_FIRST);
+    if (ret != ACL_SUCCESS) {
+        for (auto* t : ts) if (t) aclDestroyTensor(t);
+        throw std::runtime_error("aclnnOptimizedTransducerGetWorkspaceSize failed");
+    }
+
+    // 4. 使用 PyTorch NPU 分配器管理 Workspace，自动处理流同步释放
+    torch::Tensor workspace;
+    void* ws_ptr = nullptr;
+    if (wsSize > 0) {
+        workspace = npuEmpty({(int64_t)wsSize}, torch::kInt8);
+        ws_ptr = workspace.data_ptr();
+    }
     
+    // 5. 执行算子
     auto stream = static_cast<aclrtStream>(c10_npu::getCurrentNPUStream(0).stream());
-    aclnnOptimizedTransducer(ws, wsSize, exec, stream);
+    ret = aclnnOptimizedTransducer(ws_ptr, wsSize, exec, stream);
     
-    if (ws) aclrtFree(ws);
-    for (auto* t : ts) aclDestroyTensor(t);
+    if (ret != ACL_SUCCESS) {
+        for (auto* t : ts) if (t) aclDestroyTensor(t);
+        throw std::runtime_error("aclnnOptimizedTransducer failed");
+    }
+
+    // 6. 清理描述符（不释放显存，显存由 PyTorch Tensor 管理）
+    for (auto* t : ts) {
+        if (t) aclDestroyTensor(t);
+    }
     
     return {loss, grad};
 }

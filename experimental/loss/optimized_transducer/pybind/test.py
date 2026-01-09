@@ -38,6 +38,9 @@ def run_test(B, T, U, V, warmup=False):
     target_lens_npu = target_lens.to("npu:0")
     torch_npu.npu.synchronize()
 
+    # log_softmax
+    log_softmax_cpu = torch.nn.functional.log_softmax(logits_4d, dim=-1)
+
     # 计时
     start = time.perf_counter()
     loss_npu, grad_npu = ops.rnnt_loss(
@@ -52,6 +55,7 @@ def run_test(B, T, U, V, warmup=False):
     # 对比结果
     loss_diff = (loss_npu.cpu() - loss_cpu.detach()).abs()
     grad_diff = (grad_npu.cpu().view(B, T, U, V) - grad_cpu).abs()
+    log_softmax_diff = (grad_npu.cpu().view(B, T, U, V) - log_softmax_cpu).abs()
 
     print("=" * 60)
     print("性能")
@@ -61,6 +65,7 @@ def run_test(B, T, U, V, warmup=False):
     print("-" * 60)
     print("精度")
     print(f"  Loss 绝对误差 : Max = {loss_diff.max():.2e} | Mean = {loss_diff.mean():.2e}")
+    print(f"  LogSoftmax 绝对误差: Max = {log_softmax_diff.max():.2e} | Mean = {log_softmax_diff.mean():.2e}")
     print(f"  Grad 绝对误差 : Max = {grad_diff.max():.2e} | Mean = {grad_diff.mean():.2e}")
     print("=" * 60 + "\n ")
 
@@ -71,10 +76,12 @@ run_test(300, 10, 10, 10, warmup=True)
 
 # 测试
 print(">>> Testing ...")
-run_test(10, 10, 10, 1024)
+run_test(10, 10, 10, 1000)
 
-run_test(10, 10, 10, 18024)
+run_test(100, 10, 10, 1000)
 
-run_test(100, 10, 10, 1024)
+run_test(1, 10, 10, 2000000)
 
-run_test(100, 10, 10, 18024)
+run_test(1, 10000, 1000, 10)
+
+run_test(56, 5678, 648, 2304)
