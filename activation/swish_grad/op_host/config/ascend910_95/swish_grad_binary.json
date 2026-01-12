@@ -13,6 +13,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           },
           {
             "name": "x",
@@ -23,6 +24,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           },
           {
             "name": "y",
@@ -33,6 +35,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           }
         ],
         "outputs": [
@@ -45,6 +48,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           }
         ],
         "attrs": [
@@ -67,6 +71,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           },
           {
             "name": "x",
@@ -77,6 +82,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           },
           {
             "name": "y",
@@ -87,6 +93,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           }
         ],
         "outputs": [
@@ -99,6 +106,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           }
         ],
         "attrs": [
@@ -121,6 +129,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           },
           {
             "name": "x",
@@ -131,6 +140,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           },
           {
             "name": "y",
@@ -141,6 +151,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           }
         ],
         "outputs": [
@@ -153,6 +164,7 @@
             "shape": [
               -2
             ]
+            "format_match_mode": "FormatAgnostic"
           }
         ],
         "attrs": [
