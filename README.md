@@ -2,8 +2,10 @@
 
 ## 🔥Latest News
 
-- [2025/12] 开源算子支持Ascend 950PR/Ascend 950DT，可以通过CANN Simulator仿真工具开发调试；支持了conv算子<<<>>>调用示例，方便用户自定义使用。
-- [2025/09] ops-nn项目首次上线。
+- [2025/12] 开源算子支持Ascend 950PR/Ascend 950DT，可以通过[CANN Simulator](docs/zh/debug/cann_simulator.md)仿真工具开发调试；
+- [2025/11] 支持了conv算子<<<>>>调用示例，方便用户自定义使用。
+- [2025/10] 新增experimental目录，支持开发者调试并贡献自定义算子；
+- [2025/09] ops-nn项目首次上线，开源算子支持Atlas A2/A3系列产品。
 
 ## 🚀概述
 
