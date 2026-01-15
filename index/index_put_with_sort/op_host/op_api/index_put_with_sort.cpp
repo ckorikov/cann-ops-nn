@@ -177,7 +177,7 @@ static bool CheckDataSize(aclTensor *selfRef, const aclTensorList *indices) {
 }
 
 static bool IndexPutWithSortBetter(aclTensor *selfRef, const aclTensorList *indices, const aclTensor *values) {
-  auto indicesNums = (*indices)[0]->GetViewShape().GetShapeSize();
+  int64_t indicesNums = static_cast<int64_t>((*indices)[0]->GetViewShape().GetShapeSize());
   int64_t sliceSize = 1;
   auto indicesSize = indices->Size();
   auto selfRefSize = selfRef->GetViewShape().GetDimNum();
