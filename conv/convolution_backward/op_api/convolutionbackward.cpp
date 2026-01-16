@@ -68,7 +68,7 @@ const vector<vector<int64_t>> CONV2D_BACKPROP_INPUT_V2_WHITE_LIST =
     1, 1,                  // dilation
     1                      // groups
   },
-    {
+  {
     DataType::DT_FLOAT,  // input data type
     3, 2, 3, 3,        // input shape
     2, 2, 1, 1,        // filter shape
