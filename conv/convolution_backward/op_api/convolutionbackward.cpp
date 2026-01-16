@@ -1797,18 +1797,17 @@ static aclnnStatus Conv3DBackpropInputWithFlag(const aclTensor *input, const acl
     OP_LOGE(ACLNN_ERR_PARAM_INVALID, "Conv3DBackpropInput InferShape failed.");
     output = nullptr;
     return ACLNN_ERR_INNER_INFERSHAPE_ERROR;
-  }
-  
+  }  
   if (useV2Flag) {
     ret = ADD_TO_LAUNCHER_LIST_AICORE(
       Conv3DBackpropInputV2, OP_INPUT(inputSize, weight, outBackprop), OP_OUTPUT(output),
-       OP_ATTR(stride5, pad6, dilation5, groups, dataFormat, paddingString, useHf32Flag));
+        OP_ATTR(stride5, pad6, dilation5, groups, dataFormat, paddingString, useHf32Flag));
     OP_CHECK_ADD_TO_LAUNCHER_LIST_AICORE(ret != ACLNN_SUCCESS, return ACLNN_ERR_INNER_NULLPTR,
                                        "Conv3DBackpropInputV2 ADD_TO_LAUNCHER_LIST_AICORE failed.");
   } else {
     ret = ADD_TO_LAUNCHER_LIST_AICORE(
-       Conv3DBackpropInput, OP_INPUT(inputSize, weight, outBackprop), OP_OUTPUT(output),
-       OP_ATTR(stride5, pad6, dilation5, groups, dataFormat, paddingString, useHf32Flag));
+      Conv3DBackpropInput, OP_INPUT(inputSize, weight, outBackprop), OP_OUTPUT(output),
+      OP_ATTR(stride5, pad6, dilation5, groups, dataFormat, paddingString, useHf32Flag));
     OP_CHECK_ADD_TO_LAUNCHER_LIST_AICORE(ret != ACLNN_SUCCESS, return ACLNN_ERR_INNER_NULLPTR,
                                        "Conv3DBackpropInput ADD_TO_LAUNCHER_LIST_AICORE failed.");
   }
