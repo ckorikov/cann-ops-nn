@@ -29,8 +29,8 @@ OP_TYPE_REGISTER(SingleLayerLstmGrad);
 const std::array<const aclTensor *, 5> SingleLayerLstmGrad(
     const aclTensor *x, 
     const aclTensor *w, 
-    const aclTensor *b, 
-    const aclTensor *y,
+    aclTensor *b, 
+    aclTensor *y,
     const aclTensor *initH, 
     const aclTensor *initC,
     const aclTensor *h,
@@ -43,7 +43,7 @@ const std::array<const aclTensor *, 5> SingleLayerLstmGrad(
     const aclTensor *f,
     const aclTensor *o,
     const aclTensor *tanhc,
-    const aclTensor *seqLength,
+    aclTensor *seqLength,
     const char *direction,
     const char *gateOrder,
     aclOpExecutor *executor)
