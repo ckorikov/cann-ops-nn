@@ -5,11 +5,11 @@
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
-- 算子功能：返回一个和输入张量列表同样形状大小的新张量列表，它的每一个张量是输入张量列表的每个张量进行scalars相减运算的结果。
+- 算子功能：对输入张量列表的每个张量与标量列表scalars的每个标量逐元素执行相减运算。
 
 - 计算公式：
 
@@ -17,7 +17,7 @@
   x = [{x_0}, {x_1}, ... {x_{n-1}}]\\
   scalars = [{scalars_0}, {scalars_1}, ... {scalars_{n-1}}]\\
   y = [{y_0}, {y_1}, ... {y_{n-1}}]\\
-  $$ 
+  $$
 
   $$
   y_i = x_i - scalars_i (i=0,1,...n-1)
@@ -51,7 +51,7 @@
     <tr>
       <td>scalars</td>
       <td>输入</td>
-      <td>表示减法运算的第二个输入标量列表，对应公式中的`scalars`。与输入参数的数据类型具有一定对应关系：当入参`x`的数据类型为FLOAT32、FLOAT16、BFLOAT16时，`scalars`的数据类型仅支持FLOAT32；当入参`x`的数据类型为INT32时，`scalars`的数据类型仅支持INT64。</td>
+      <td>表示减法运算的第二个输入标量列表，对应公式中的`scalars`。元素个数与`x`中Tensor的个数相等。与输入参数的数据类型具有一定对应关系：当入参`x`的数据类型为FLOAT32、FLOAT16、BFLOAT16时，`scalars`的数据类型仅支持FLOAT32；当入参`x`的数据类型为INT32时，`scalars`的数据类型仅支持INT64。</td>
       <td>FLOAT32、INT64</td>
       <td>ND</td>
     </tr>
@@ -72,8 +72,5 @@
 
 | 调用方式   | 样例代码           | 说明                                         |
 | ---------------- | --------------------------- | --------------------------------------------------- |
-| aclnn接口  | - | 通过[aclnnForeachSubScalarList](docs/aclnnForeachSubScalarList.md)接口方式调用ForeachSubScalarList算子。 |
+| aclnn接口  | [test_aclnn_foreach_sub_scalar_list](examples/test_aclnn_foreach_sub_scalar_list.cpp) | 通过[aclnnForeachSubScalarList](docs/aclnnForeachSubScalarList.md)接口方式调用ForeachSubScalarList算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/foreach_sub_scalar_list_proto.h)构图方式调用ForeachSubScalarList算子。         |
-
-<!--[test_geir_foreach_sub_scalar_list](examples/test_geir_foreach_sub_scalar_list.cpp)-->
-<!--[test_aclnn_foreach_sub_scalar_list](examples/test_aclnn_foreach_sub_scalar_list.cpp)-->

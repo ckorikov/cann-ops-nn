@@ -13,16 +13,8 @@
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/third_party/makeself-fetch.cmake)
 
 function(pack_custom)
-  message(STATUS "System processor: ${CMAKE_SYSTEM_PROCESSOR}")
-  if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-    set(ARCH x86_64)
-  elseif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64|arm64|arm")
-    set(ARCH aarch64)
-  else()
-    message(WARNING "Unknown architecture: ${CMAKE_SYSTEM_PROCESSOR}")
-  endif()
-  set(pack_custom_name "cann-ops-nn-${VENDOR_NAME}-linux.${ARCH}")
-  npu_op_package(${pack_custom_name}
+
+  npu_op_package(${PACK_CUSTOM_NAME}
     TYPE RUN
     CONFIG
       ENABLE_SOURCE_PACKAGE True
@@ -32,6 +24,10 @@ function(pack_custom)
       ENABLE_DEFAULT_PACKAGE_NAME_RULE False
   )
   set(op_package_list)
+  if(ENABLE_ASC_BUILD)
+    add_custom_kernel_library(ascendc_kernels)
+    list(APPEND op_package_list ${ascendc_kernels})
+  endif()
   if(TARGET ${OPHOST_NAME}_opapi_obj OR TARGET opbuild_gen_aclnn_all)
     list(APPEND op_package_list cust_opapi)
   endif()
@@ -42,7 +38,7 @@ function(pack_custom)
     list(APPEND op_package_list cust_opmaster)
   endif()
 
-  npu_op_package_add(${pack_custom_name}
+  npu_op_package_add(${PACK_CUSTOM_NAME}
     LIBRARY
       ${op_package_list}
   )
@@ -50,7 +46,7 @@ endfunction()
 
 macro(INSTALL_SCRIPTS src_path)
   install(DIRECTORY ${src_path}/
-      DESTINATION ops_nn/script
+      DESTINATION share/info/ops_nn/script
       FILE_PERMISSIONS
           OWNER_READ OWNER_WRITE OWNER_EXECUTE  # 文件权限
           GROUP_READ GROUP_EXECUTE
@@ -64,17 +60,6 @@ macro(INSTALL_SCRIPTS src_path)
 endmacro()
 
 function(pack_built_in)
-  #### built-in package ####
-  message(STATUS "System processor: ${CMAKE_SYSTEM_PROCESSOR}")
-  if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
-      message(STATUS "Detected architecture: x86_64")
-      set(ARCH x86_64)
-  elseif (CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|arm")
-      message(STATUS "Detected architecture: ARM64")
-      set(ARCH aarch64)
-  else ()
-      message(WARNING "Unknown architecture: ${CMAKE_SYSTEM_PROCESSOR}")
-  endif ()
   # 打印路径
   message(STATUS "CMAKE_INSTALL_PREFIX = ${CMAKE_INSTALL_PREFIX}")
   message(STATUS "CMAKE_SOURCE_DIR = ${CMAKE_SOURCE_DIR}")
@@ -93,7 +78,7 @@ function(pack_built_in)
   )
 
   install(FILES ${SCRIPTS_FILES}
-      DESTINATION ops_nn/script
+      DESTINATION share/info/ops_nn/script
   )
   set(COMMON_FILES
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/install_common_parser.sh
@@ -117,30 +102,19 @@ function(pack_built_in)
       ${CMAKE_SOURCE_DIR}/scripts/package/common/cfg/path.cfg
   )
   install(FILES ${CMAKE_SOURCE_DIR}/version.info
-      DESTINATION .
+      DESTINATION share/info/ops_nn
   )
   install(FILES ${CONF_FILES}
       DESTINATION ops_nn/conf
   )
   install(FILES ${PACKAGE_FILES}
-      DESTINATION ops_nn/script
+      DESTINATION share/info/ops_nn/script
   )
   install(FILES ${LATEST_MANGER_FILES}
       DESTINATION latest_manager
   )
   install(DIRECTORY ${CMAKE_SOURCE_DIR}/scripts/package/latest_manager/scripts/
       DESTINATION latest_manager
-  )
-  set(BIN_FILES
-      ${CMAKE_SOURCE_DIR}/scripts/package/ops_nn/scripts/prereq_check.bash
-      ${CMAKE_SOURCE_DIR}/scripts/package/ops_nn/scripts/prereq_check.csh
-      ${CMAKE_SOURCE_DIR}/scripts/package/ops_nn/scripts/prereq_check.fish
-      ${CMAKE_SOURCE_DIR}/scripts/package/ops_nn/scripts/setenv.bash
-      ${CMAKE_SOURCE_DIR}/scripts/package/ops_nn/scripts/setenv.csh
-      ${CMAKE_SOURCE_DIR}/scripts/package/ops_nn/scripts/setenv.fish
-  )
-  install(FILES ${BIN_FILES}
-      DESTINATION ops_nn/bin
   )
 
   string(FIND "${ASCEND_COMPUTE_UNIT}" ";" SEMICOLON_INDEX)
@@ -170,7 +144,7 @@ function(pack_built_in)
   set(CPACK_CMAKE_BINARY_DIR "${CMAKE_BINARY_DIR}")
   set(CPACK_CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
   set(CPACK_CMAKE_CURRENT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-  # set(CPACK_COMPONENTS_ALL runtime documentation)
+  set(CPACK_MAKESELF_PATH "${MAKESELF_PATH}")
   set(CPACK_SOC "${compute_unit}")
   set(CPACK_ARCH "${ARCH}")
   set(CPACK_SET_DESTDIR ON)

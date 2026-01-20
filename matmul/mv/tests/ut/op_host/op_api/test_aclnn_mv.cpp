@@ -1,10 +1,10 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <vector>
@@ -78,7 +78,7 @@ TEST_F(l2_mv_test, l2_mv_test_01)
         ACL_FORMAT_ND, 1);
 }
 
-// self + other + out: fp32 1980不支持FP32, cubeMathType为0/3/其余值时报错，1/2正常运行
+// self + other + out: fp32 910不支持FP32, cubeMathType为0/3/其余值时报错，1/2正常运行
 TEST_F(l2_mv_test, l2_mv_test_02)
 {
     test_run_invalid(
@@ -98,7 +98,7 @@ TEST_F(l2_mv_test, l2_mv_test_02)
         ACL_FORMAT_ND, 4);
 }
 
-// self + other + out: fp32 1971支持FP32, cubeMathType为0/1/2/3正常运行, 其余值报错
+// self + other + out: fp32 910B支持FP32, cubeMathType为0/1/2/3正常运行, 其余值报错
 TEST_F(l2_mv_test, ascend910B2_l2_mv_test_02)
 {
     test_run(

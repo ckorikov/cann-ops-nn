@@ -1,10 +1,10 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
@@ -33,6 +33,9 @@ extern "C" {
 static const std::string REDUCTION_NONE = "none";
 static const std::string REDUCTION_MEAN = "mean";
 static const std::string REDUCTION_SUM = "sum";
+static const int64_t REDUCTION_NONE_NUM = 0;
+static const int64_t REDUCTION_MEAN_NUM = 1;
+static const int64_t REDUCTION_SUM_NUM = 2;
 static const size_t NC1HWC0_DIM = 5;
 
 // 根据API定义，需要列出所能支持的所有dtype
@@ -63,7 +66,7 @@ static bool CheckPromoteType(const op::DataType selfDtype, const op::DataType ta
            return false);
 
   // 检查推导后的数据类型能否转换为输出的数据类型
-  OP_CHECK_RESULT_DTYPE_CAST_FAILED(promoteType, resultDtype, return false)
+  OP_CHECK_RESULT_DTYPE_CAST_FAILED(promoteType, resultDtype, return false);
 
   return true;
 }
@@ -77,6 +80,24 @@ static bool CheckDtypeValid(const aclTensor *self, const aclTensor *target) {
   OP_CHECK_DTYPE_NOT_SUPPORT(target, supportList, return false);
 
   return true;
+}
+
+static bool CheckReduction(int64_t reduction) {
+  // 检查reduction不能超过范围
+  if (reduction > REDUCTION_SUM_NUM || reduction < REDUCTION_NONE_NUM) {
+      OP_LOGE(ACLNN_ERR_PARAM_INVALID, "Reduction should be between 0 and 2, but current is %ld.", reduction);
+      return false;
+  }
+  return true;
+}
+
+static void CheckFormat(const aclTensor* self) {
+  // 检查self的format类型，NZ添加告警
+  if (self->GetStorageFormat() == Format::FORMAT_FRACTAL_NZ) {
+      OP_LOGW(
+          "Format of self gets [%s], this format may lead to precision failure.",
+          op::ToString(self->GetStorageFormat()).GetString());
+  }
 }
 
 static bool CheckNotNullTensor(const aclTensor *self, const aclTensor *target, const aclTensor *result) {
@@ -120,8 +141,14 @@ static aclnnStatus CheckParams(const aclTensor *self, const aclTensor *target,
   CHECK_RET(CheckPromoteType(self->GetDataType(), target->GetDataType(), result->GetDataType(), promoteType),
             ACLNN_ERR_PARAM_INVALID);
 
-  // 4. 检查tensor的shape是否合理
+  // 4. 检查reduction是否符合规则
+  CHECK_RET(CheckReduction(reduction), ACLNN_ERR_PARAM_INVALID);
+  
+  // 5. 检查tensor的shape是否合理
   CHECK_RET(CheckShape(self, target, reduction, result), ACLNN_ERR_PARAM_INVALID);
+  
+  // 6. 检查tensor的format是否合理，nz添加warning打印
+  CheckFormat(self);
 
   return ACLNN_SUCCESS;
 }

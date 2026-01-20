@@ -4,12 +4,13 @@
 
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
+|  <term>Ascend 950PR/Ascend 950DT</term>                  |    √     |
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
-- 算子功能：返回一个和输入张量列表同样形状大小的新张量列表，对张量x和标量列表scalars执行逐元素除法。
+- 算子功能：对张量列表x和标量列表scalars执行逐元素除法。
 
 - 计算公式：
 
@@ -51,7 +52,7 @@
     <tr>
       <td>scalars</td>
       <td>输入</td>
-      <td>表示进行除法运算的第二个输入标量列表，对应公式中的`scalars`。ScalarList的长度需要与x的TensorList长度相等。</td>
+      <td>表示进行除法运算的第二个输入标量列表，对应公式中的`scalars`。元素个数与`x`中Tensor的个数相等。</td>
       <td>FLOAT32</td>
       <td>ND</td>
     </tr>
@@ -74,5 +75,3 @@
 | ---------------- | --------------------------- | --------------------------------------------------- |
 | aclnn接口  | [test_aclnn_foreach_div_scalar_list](examples/test_aclnn_foreach_div_scalar_list.cpp) | 通过[aclnnForeachDivScalarList](docs/aclnnForeachDivScalarList.md)接口方式调用ForeachDivScalarList算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/foreach_div_scalar_list_proto.h)构图方式调用ForeachDivScalarList算子。         |
-
-<!--[test_geir_foreach_div_scalar_list](examples/test_geir_foreach_div_scalar_list.cpp)-->

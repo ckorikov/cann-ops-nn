@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: UTF-8 -*-
 # ----------------------------------------------------------------------------
-# This program is free software, you can redistribute it and/or modify.
 # Copyright (c) 2025 Huawei Technologies Co., Ltd.
-# This file is a part of the CANN Open Software.
-# Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
 # Please refer to the License for details. You may not use this file except in compliance with the License.
-# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ logger = logging.getLogger()
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 
 
-class UtMathcer():
+class UtMatcher():
     def __init__(self):
         self.ops = set()
 
@@ -45,22 +45,26 @@ class UtMathcer():
         pass
 
 
-class OpApiUt(UtMathcer):
+class OpApiUt(UtMatcher):
     def _ut_match(self, changed_file):
-        return changed_file.find('op_api') != -1
+        return (
+            changed_file.find('op_api') != -1 and changed_file.find('.txt') == -1
+            or (changed_file.find('op_host') != -1 and changed_file.find('test_aclnn_') != -1)
+        )
 
 
-class OpHostUt(UtMathcer):
+class OpHostUt(UtMatcher):
     def _ut_match(self, changed_file):
-        return changed_file.find('op_host') != -1 and changed_file.find('config') == -1
+        return changed_file.find('op_host') != -1 and changed_file.find('config') == -1 and \
+            changed_file.find('test_aclnn_') == -1 and changed_file.find('.txt') == -1
 
 
-class OpKernelUt(UtMathcer):
+class OpKernelUt(UtMatcher):
     def _ut_match(self, changed_file):
         return changed_file.find('op_kernel') != -1
 
 
-class OpGraphUt(UtMathcer):
+class OpGraphUt(UtMatcher):
     def _ut_match(self, changed_file):
         return changed_file.find('op_graph') != -1
 

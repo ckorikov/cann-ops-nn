@@ -1,10 +1,10 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
@@ -19,6 +19,8 @@
 #include "opdev/tensor_view_utils.h"
 #include "opdev/framework_op.h"
 #include "aclnn_kernels/common/op_error_check.h"
+#include "opdev/platform.h"
+#include "runtime/context.h"
 
 #include "aclnn_kernels/contiguous.h"
 #include "level0/padv3.h"
@@ -107,6 +109,7 @@ static aclnnStatus CheckArrayDataAvgPoolBackWard(
 }
 } // namespace op
 
+namespace {
 static bool CheckNotNull(
     const aclTensor* gradOutput, const aclTensor* self, const aclIntArray* kernelSize, const aclIntArray* stride,
     const aclIntArray* padding, const aclTensor* out)
@@ -312,7 +315,23 @@ const aclTensor* TransGrad2CDHW(const aclTensor* gradOutput, aclOpExecutor* exec
     int64_t depth = gradShape.GetDim(gradDimNum - 3);
     int64_t height = gradShape.GetDim(gradDimNum - 2);
     int64_t weight = gradShape.GetDim(gradDimNum - 1);
-    FVector<int64_t> reshapeVec = {num, mergeNC, depth, height, weight};
+
+    uint32_t coreNum = GetCurrentPlatformInfo().GetVectorCoreNum();
+    int64_t usedCoreNum = 1;
+    int64_t deterministicValue = 0;
+    rtError_t retRts = rtCtxGetSysParamOpt(SYS_OPT_DETERMINISTIC, &deterministicValue);
+    if (retRts != RT_ERROR_NONE) {
+        deterministicValue = 0;
+    }
+    if (deterministicValue != 0) {
+        for (size_t i = coreNum;i >= 1;i--) {
+            if (mergeNC % i == 0) {
+                usedCoreNum = i;
+                break;
+            }
+        }
+    }
+    FVector<int64_t> reshapeVec = {usedCoreNum, mergeNC / usedCoreNum, depth, height, weight};
     aclIntArray* reshapeArray = executor->AllocIntArray(reshapeVec.data(), reshapeVec.size());
     CHECK_RET(reshapeArray != nullptr, nullptr);
     auto grad5hd = l0op::Reshape(gradOutput, reshapeArray, executor);
@@ -349,6 +368,7 @@ const aclTensor* CopyShape2OneDim(const aclTensor* self, aclOpExecutor* executor
     auto shapeCopy = executor->ConvertToTensor(shapeVec.data(), shapeVec.size(), DataType::DT_INT32);
     return shapeCopy;
 }
+} //namespace
 
 aclnnStatus aclnnAvgPool3dBackwardGetWorkspaceSize(
     const aclTensor* gradOutput, const aclTensor* self, const aclIntArray* kernelSize, const aclIntArray* stride,

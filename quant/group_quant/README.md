@@ -5,7 +5,7 @@
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
@@ -37,7 +37,7 @@
     <tr>
       <td>x</td>
       <td>输入</td>
-      <td>需要做量化的输入，对应公式中的`x`。shape支持2维。</td>
+      <td>需要执行量化的输入，对应公式中的`x`。shape支持2维。</td>
       <td>FLOAT32、FLOAT16、BFLOAT16</td>
       <td>ND</td>
     </tr>
@@ -73,7 +73,7 @@
     <tr>
       <td>y</td>
       <td>输出</td>
-      <td>表示LayerNorm的结果输出`y`，对应公式中的y。shape与`x`的shape一致。</td>
+      <td>表示分组量化后的输出，对应公式中的y。shape与`x`的shape一致。</td>
       <td>INT4、INT8</td>
       <td>ND</td>
     </tr>
@@ -82,9 +82,9 @@
 ## 约束说明
 
 - 输入`scale`与输入`offset`的数据类型一致。
-- 如果属性`dstType`为29(INT4)，那么输入`y`的shape的最后一维需要能被2整除。
-- 输入`groupIndex`必须是非递减序列，最大值必须与输入`x`的shape的第1维大小相等。
-- 输入`offsetOptional`的shape当前仅支持[1, ]或[ , ]。
+- 如果属性`dst_type`为29(INT4)，那么输出`y`的shape的最后一维需要能被2整除。
+- 输入`group_index`必须是非递减序列，最大值必须与输入`x`的shape的第1维大小相等。
+- 输入`offset`的shape当前仅支持[1, ]或[]。
 
 ## 调用说明
 
@@ -92,5 +92,3 @@
 | ---------------- | --------------------------- | --------------------------------------------------- |
 | aclnn接口  | [test_aclnn_group_quant](examples/test_aclnn_group_quant.cpp) | 通过[aclnnGroupQuant](docs/aclnnGroupQuant.md)接口方式调用GroupQuant算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/group_quant_proto.h)构图方式调用GroupQuant算子。         |
-
-<!--[test_geir_group_quant](examples/test_geir_group_quant.cpp)-->

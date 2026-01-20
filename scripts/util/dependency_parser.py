@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # ----------------------------------------------------------------------------
-# This program is free software, you can redistribute it and/or modify.
 # Copyright (c) 2025 Huawei Technologies Co., Ltd.
-# This file is a part of the CANN Open Software.
-# Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
 # Please refer to the License for details. You may not use this file except in compliance with the License.
-# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
@@ -18,6 +18,7 @@ import subprocess
 
 
 KEYS = ['OP_CATEGORY', 'OP_NAME', 'HOSTNAME', 'MODE', 'DIR', 'OPTYPE', 'ACLNNTYPE', 'DEPENDENCIES']
+OP_CATEGORY_SET = {''}
 logger = logging.getLogger()
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 
@@ -48,7 +49,7 @@ class OpDependenciesParser:
     def __init__(self, build_path):
         self.all_ops_dependency = {}
         self.all_ops_reverse_dependency = {}
-        self.all_ops = []
+        self.all_ops = ["add_example", "add_example_aicpu"]
         self.all_category_ops = {}
         self.parse_dependency(build_path)
         pass
@@ -121,14 +122,31 @@ class OpDependenciesParser:
         return self.all_category_ops.keys()
 
 
+def find_category(ops_list, all_category_ops):
+    result = []
+    for value in ops_list.split(';'):
+        keys = [key for key, val in all_category_ops.items() if value in val]
+        if keys:
+            result.append(keys[0])
+    return result
+
+
 def main():
     args = args_parse()
     parser = OpDependenciesParser(args.path)
     (op_dependencies, reverse_op_dependencies) = parser.get_dependencies_by_ops(args.ops.split(';'))
     op_dependencies = ';'.join(op_dependencies)
     reverse_op_dependencies = ';'.join(reverse_op_dependencies)
+    category_set = set(find_category(op_dependencies, parser.all_category_ops))
+    enable_asc_build = 'FALSE'
+    if category_set == OP_CATEGORY_SET:
+        enable_asc_build = 'TRUE'
+    
     logging.info('op_dependencies:%s, reverse_op_dependencies:%s', op_dependencies, reverse_op_dependencies)
-    subprocess.run(['cmake', '-DASCEND_COMPILE_OPS=' + op_dependencies, '..'], cwd=args.path)
+    subprocess.run(['cmake', 
+                    '-DASCEND_COMPILE_OPS=' + op_dependencies, 
+                    '-DENABLE_ASC_BUILD=' + enable_asc_build, '..'], 
+                    cwd=args.path)
 
 
 if __name__ == '__main__':

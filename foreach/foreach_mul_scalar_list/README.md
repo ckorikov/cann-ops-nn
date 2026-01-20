@@ -4,12 +4,13 @@
 
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
-|  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Ascend 950PR/Ascend 950DT</term>|√|
+|  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     ×    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
-- 算子功能：返回一个和输入张量列表同样形状大小的新张量列表，它的每一个张量是输入张量列表的每个张量进行scalar相乘运算的结果。
+- 算子功能：对输入张量列表与标量列表执行逐元素相乘运算。
 
 - 计算公式：
 
@@ -51,7 +52,7 @@
     <tr>
       <td>scalars</td>
       <td>输入</td>
-      <td>表示乘法运算的输入标量列表，对应公式中的`scalars`。元素个数为1。</td>
+      <td>表示乘法运算的输入标量列表，对应公式中的`scalars`。元素个数与`x`中Tensor的个数相等。</td>
       <td>FLOAT32、INT64</td>
       <td>ND</td>
     </tr>
@@ -64,11 +65,9 @@
     </tr>
   </tbody></table>
 
-  - <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>：
-    - 当入参`x`的数据类型为FLOAT32、FLOAT16、BFLOAT16时，`scalars`的数据类型仅支持FLOAT32。
-    - 当入参`x`的数据类型为INT32时，`scalars`的数据类型仅支持INT64。
-
-
+- <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>：
+  - 当入参`x`的数据类型为FLOAT32、FLOAT16、BFLOAT16时，`scalars`的数据类型仅支持FLOAT32。
+  - 当入参`x`的数据类型为INT32时，`scalars`的数据类型仅支持INT64。
 ## 约束说明
 
 无
@@ -79,5 +78,3 @@
 | ---------------- | --------------------------- | --------------------------------------------------- |
 | aclnn接口  | [test_aclnn_foreach_mul_scalar_list](examples/test_aclnn_foreach_mul_scalar_list.cpp) | 通过[aclnnForeachMulScalarList](docs/aclnnForeachMulScalarList.md)接口方式调用ForeachMulScalarList算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/foreach_mul_scalar_list_proto.h)构图方式调用ForeachMulScalarList算子。         |
-
-<!--[test_geir_foreach_mul_scalar_list](examples/test_geir_foreach_mul_scalar_list.cpp)-->

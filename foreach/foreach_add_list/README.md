@@ -5,11 +5,11 @@
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
-- 算子功能：两个Tensor列表中的元素逐个相加，并返回一个新的Tensor列表。可以通过设置alpha参数来调整相加的系数。
+- 算子功能：两个Tensor列表中的元素逐个相加，并可以通过alpha参数调整相加系数。
 
 - 计算公式：
 
@@ -19,7 +19,7 @@
   $$
 
   $$
-  y_i = {x1}_{i}+{x2}_{i}*{alpha} (i=0,1,...n-1)
+  y_i = x1_i + x2_i * alpha (i=0,1,...n-1)
   $$
 
 ## 参数说明
@@ -81,5 +81,3 @@
 | aclnn接口  | [test_aclnn_foreach_add_list](examples/test_aclnn_foreach_add_list.cpp) | 通过[aclnnForeachAddList](docs/aclnnForeachAddList.md)接口方式调用ForeachAddList算子。 |
 | aclnn接口  | [test_aclnn_foreach_add_list_v2](examples/test_aclnn_foreach_add_list_v2.cpp) | 通过[aclnnForeachAddListV2](docs/aclnnForeachAddListV2.md)接口方式调用ForeachAddList算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/foreach_add_list_proto.h)构图方式调用ForeachAddList算子。         |
-
-<!--[test_geir_foreach_add_list](examples/test_geir_foreach_add_list.cpp)-->

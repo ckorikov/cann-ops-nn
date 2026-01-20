@@ -5,16 +5,16 @@
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
 - 算子功能：
-  
+
   计算输入x和目标y中每个元素之间的均方误差。
 
 - 计算公式：
-  
+
   当`reduction`为`none`时：
 
 $$
@@ -53,14 +53,14 @@ $$
     <tr>
       <td>self</td>
       <td>输入</td>
-      <td>公式中的输入x </td>
+      <td>公式中的输入x，任意形状，只要与target相同即可。 </td>
       <td>BFLOAT16、FLOAT16、FLOAT</td>
       <td>ND</td>
     </tr>
     <tr>
       <td>target</td>
       <td>输入</td>
-      <td>公式中的输入y。</td>
+      <td>公式中的输入y，与输入同形状。</td>
       <td>BFLOAT16、FLOAT16、FLOAT</td>
       <td>ND</td>
     </tr>
@@ -82,7 +82,7 @@ $$
 
 ## 约束说明
 
-无  
+无
 
 ## 调用说明
 

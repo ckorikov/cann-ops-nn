@@ -4,8 +4,9 @@
 
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
-|  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Ascend 950PR/Ascend 950DT</term>|√|
+|  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     ×    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
@@ -73,7 +74,7 @@
       <td>FLOAT16、FLOAT32、BFLOAT16</td>
       <td>ND</td>
     </tr>
-    </tr>
+    <tr>
       <td>gamma</td>
       <td>输入</td>
       <td>表示每个channel的缩放系数，对应公式中的`γ`，数据类型与`mean`相同。必须是1D。`gamma`的值需要与`x`的C轴值一致。</td><!--C在IR原型中没有这些参数，看看么破-->
@@ -118,7 +119,7 @@
     <tr>
       <td>dx</td>
       <td>输出</td>
-      <td>计算输出的梯度，用于更新输入`x`的梯度，对应公式中的`dx`。数据类型与`dy`相同，shape与`x`相同，</td>
+      <td>计算输出的梯度，用于更新输入`x`的梯度，对应公式中的`dx`。数据类型与`dy`相同，shape与`x`相同。</td>
       <td>FLOAT16、FLOAT32、BFLOAT16</td>
       <td>ND</td>
     </tr>
@@ -138,7 +139,6 @@
     </tr>
   </tbody></table>
 
-
 ## 约束说明
 
 无
@@ -149,5 +149,3 @@
 | ---------------- | --------------------------- | --------------------------------------------------- |
 | aclnn接口  | [test_aclnn_group_norm_grad](examples/test_aclnn_group_norm_grad.cpp) | 通过[aclnnGroupNormBackward](docs/aclnnGroupNormBackward.md)接口方式调用GroupNormGrad算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/group_norm_grad_proto.h)构图方式调用GroupNormGrad算子。         |
-
-<!--[test_geir_group_norm_grad](examples/test_geir_group_norm_grad.cpp)-->

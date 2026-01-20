@@ -5,11 +5,11 @@
 |产品             |  是否支持  |
 |:-------------------------|:----------:|
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     √    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     √    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     √    |
 
 ## 功能说明
 
-- 算子功能：返回一个和输入张量列表同样形状大小的新张量列表，它的每一个张量是输入张量列表的每个张量进行x次方运算的结果。
+- 算子功能：对输入张量列表的每个张量进行x次方运算。
 
 - 计算公式：
 
@@ -50,7 +50,7 @@
     <tr>
       <td>scalar</td>
       <td>输入</td>
-      <td>表示进行x次方运算的底数，对应公式中的`scalar`。与入参`x`的数据类型具有一定对应关系：当x的数据类型为FLOAT32、FLOAT16、BFLOAT16时，数据类型支持FLOAT32、DOUBLE；当x的数据类型为INT32时，数据类型支持INT64。</td>
+      <td>表示进行x次方运算的底数，对应公式中的`scalar`。与入参`x`的数据类型具有一定对应关系：当x的数据类型为FLOAT32、FLOAT16、BFLOAT16时，数据类型支持FLOAT32；当x的数据类型为INT32时，数据类型支持INT64。</td>
       <td>FLOAT32、INT64</td>
       <td>ND</td>
     </tr>
@@ -73,5 +73,3 @@
 | ---------------- | --------------------------- | --------------------------------------------------- |
 | aclnn接口  | [test_aclnn_foreach_pow_scalar_and_tensor](examples/test_aclnn_foreach_pow_scalar_and_tensor.cpp) | 通过[aclnnForeachPowScalarAndTensor](docs/aclnnForeachPowScalarAndTensor.md)接口方式调用ForeachPowScalarAndTensor算子。 |
 | 图模式 | -  | 通过[算子IR](op_graph/foreach_pow_scalar_and_tensor_proto.h)构图方式调用ForeachPowScalarAndTensor算子。         |
-
-<!--[test_geir_foreach_pow_scalar_and_tensor](examples/test_geir_foreach_pow_scalar_and_tensor.cpp)-->
