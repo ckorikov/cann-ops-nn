@@ -30,6 +30,7 @@ using Ops::NN::SwapLastTwoDimValue;
 using TupleTensor = std::tuple<
     const aclTensor*&, const aclTensor*&, const aclTensor*&, const aclTensor*&, const aclTensor*&, const aclTensor*&>;
 using TupleAttr = std::tuple<int&, bool&, bool&>;
+using Gemm::Arch::DAV_3510;
 
 static constexpr int INDEX_X_IN_MANDTORY_TUPLE = 0;
 static constexpr int INDEX_WEIGHT_IN_MANDTORY_TUPLE = 1;
