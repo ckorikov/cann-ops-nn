@@ -186,10 +186,7 @@ private:
         outQueueY.EnQue<bfloat16_t>(yLocal);
         Cast(resFp32, yLocal, RoundMode::CAST_NONE, numCol);
         PipeBarrier<PIPE_V>();
-        event_t eventVMte3 = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::V_MTE3));
-        SetFlag<HardEvent::V_MTE3>(eventVMte3);
-        WaitFlag<HardEvent::V_MTE3>(eventVMte3);
-        DataCopyCustom<float>(y1Gm[progress], resFp32, numCol);
+        CopyOutY1(resFp32, progress);
         WaitFlag<HardEvent::MTE3_V>(eventMte3V1);
     }
 
@@ -246,11 +243,16 @@ private:
         outQueueY.EnQue<half>(yLocal);
         Cast(resFp32, yLocal, RoundMode::CAST_NONE, numCol);
         PipeBarrier<PIPE_V>();
+        CopyOutY1(resFp32, progress);
+        WaitFlag<HardEvent::MTE3_V>(eventMte3V1);
+    }
+
+    __aicore__ inline void CopyOutY1(LocalTensor<float> resFp32, uint64_t progress)
+    {
         event_t event_v_mte3 = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::V_MTE3));
         SetFlag<HardEvent::V_MTE3>(event_v_mte3);
         WaitFlag<HardEvent::V_MTE3>(event_v_mte3);
         DataCopyCustom<float>(y1Gm[progress], resFp32, numCol);
-        WaitFlag<HardEvent::MTE3_V>(eventMte3V1);
     }
 
     __aicore__ inline void CopyOutY(uint64_t progress)
