@@ -30,6 +30,9 @@
 #if (ORIG_DTYPE_SCALE == DT_FLOAT8_E8M0)
 #include "arch35/qbmm_mx_basic_api_cmct.h"
 #endif
+#if (ORIG_DTYPE_SCALE == DT_FLOAT8_E8M0)
+#include "arch35/qbmm_mx_basic_api_act.h"
+#endif
 #include "kernel_operator.h"
 
 // if run with ttk without bias, can't get DTYPE_BIAS macro
