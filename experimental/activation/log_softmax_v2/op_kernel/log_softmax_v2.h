@@ -273,11 +273,11 @@ public:
         LocalTensor<float> newmax = workLocal[64+chunksize];
         LocalTensor<float> expsum = workLocal[64+2*chunksize];
         for(int i = start; i != end; i++) {
-            int len = min(n - i*chunksize, chunksize);
+            int len = std::min(n - i*chunksize, chunksize);
             Duplicate(oldmax, -3.4028235e38f, chunksize);
             Duplicate(expsum, 0.0f, chunksize);
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<float> inputLocal = inQueue.AllocTensor<float>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(float)), static_cast<uint32_t>((n-len) * sizeof(float)), static_cast<uint32_t>(256-(len+7)/8), 0};
                 DataCopyPadExtParams<float> padParams{false, 0, 0, 0};
@@ -290,7 +290,7 @@ public:
                 inQueue.FreeTensor(inputLocal);
             }
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<float> inputLocal = inQueue.AllocTensor<float>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(float)), static_cast<uint32_t>((n-len) * sizeof(float)), static_cast<uint32_t>(256-(len+7)/8), 0};
                 DataCopyPadExtParams<float> padParams{false, 0, 0, 0};
@@ -310,7 +310,7 @@ public:
             Ln(expsum, expsum, len);
             
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<float> inputLocal = inQueue.AllocTensor<float>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(float)), static_cast<uint32_t>((n-len) * sizeof(float)), static_cast<uint32_t>(256-(len+7)/8), 0};
                 DataCopyPadExtParams<float> padParams{false, 0, 0, 0};
@@ -340,7 +340,7 @@ public:
         LocalTensor<float> expsum = workLocal[64+chunk];
         int blocklen = chunk / 8;
         for(int i = start; i != end; i++) {
-            int len = min(n - i*chunk, chunk);
+            int len = std::min(n - i*chunk, chunk);
             Duplicate(oldmax, -3.4028235e38f, chunk);
             Duplicate(expsum, 0.0f, chunk);
             
@@ -799,7 +799,7 @@ public:
         LocalTensor<float> workLocal3 = workLocal1[128+(2+m)*chunk];
         int blocklen = chunk / 16;
         for(int i = start; i != end; i++) {
-            int len = min(n - i*chunk, chunk);
+            int len = std::min(n - i*chunk, chunk);
             Duplicate(oldmax, half(-65504), chunk);
             Duplicate(expsum, 0.0f, chunk);
             
@@ -849,11 +849,11 @@ public:
         LocalTensor<float> workLocal4 = workLocal1[128+3*chunksize];
 
         for(int i = start; i != end; i++) {
-            int len = min(n - i*chunksize, chunksize);
+            int len = std::min(n - i*chunksize, chunksize);
             Duplicate(oldmax, half(-65504), chunksize);
             Duplicate(expsum, 0.0f, chunksize);
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<half> inputLocal = inQueue.AllocTensor<half>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(half)), static_cast<uint32_t>((n-len) * sizeof(half)), static_cast<uint32_t>(128-(len+15)/16), 0};
                 DataCopyPadExtParams<half> padParams{false, 0, 0, 0};
@@ -867,7 +867,7 @@ public:
             }
             Cast(workLocal2, oldmax, RoundMode::CAST_NONE, len);
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<half> inputLocal = inQueue.AllocTensor<half>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(half)), static_cast<uint32_t>((n-len) * sizeof(half)), static_cast<uint32_t>(128-(len+15)/16), 0};
                 DataCopyPadExtParams<half> padParams{false, 0, 0, 0};
@@ -884,7 +884,7 @@ public:
             }
             Ln(expsum, expsum, len);
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<half> inputLocal = inQueue.AllocTensor<half>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(half)), static_cast<uint32_t>((n-len) * sizeof(half)), static_cast<uint32_t>(128-(len+15)/16), 0};
                 DataCopyPadExtParams<half> padParams{false, 0, 0, 0};
@@ -1616,11 +1616,11 @@ public:
         LocalTensor<float> workLocal4 = workLocal1[64+3*chunksize];
 
         for(int i = start; i != end; i++) {
-            int len = min(n - i*chunksize, chunksize);
+            int len = std::min(n - i*chunksize, chunksize);
             Duplicate(oldmax, -3.4028235e38f, chunksize);
             Duplicate(expsum, 0.0f, chunksize);
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<bfloat16_t> inputLocal = inQueue.AllocTensor<bfloat16_t>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(bfloat16_t)), static_cast<uint32_t>((n-len) * sizeof(bfloat16_t)), static_cast<uint32_t>(128-(len+15)/16), 0};
                 DataCopyPadExtParams<bfloat16_t> padParams1{false, 0, 0, 0};
@@ -1635,7 +1635,7 @@ public:
             }
             
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<bfloat16_t> inputLocal = inQueue.AllocTensor<bfloat16_t>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(bfloat16_t)), static_cast<uint32_t>((n-len) * sizeof(bfloat16_t)), static_cast<uint32_t>(128-(len+15)/16), 0};
                 DataCopyPadExtParams<bfloat16_t> padParams{false, 0, 0, 0};
@@ -1654,7 +1654,7 @@ public:
             Ln(expsum, expsum, len);
 
             for(int j = 0; j < m; j+=4) {
-                int blocklen = min(m - j, 4);
+                int blocklen = std::min(m - j, 4);
                 LocalTensor<bfloat16_t> inputLocal = inQueue.AllocTensor<bfloat16_t>();
                 DataCopyExtParams copyParams{static_cast<uint16_t>(blocklen), static_cast<uint32_t>(len * sizeof(bfloat16_t)), static_cast<uint32_t>((n-len) * sizeof(bfloat16_t)), static_cast<uint32_t>(128-(len+15)/16), 0};
                 DataCopyPadExtParams<bfloat16_t> padParams{false, 0, 0, 0};
@@ -1688,7 +1688,7 @@ public:
         LocalTensor<float> workLocal3 = workLocal1[m*chunk];
         int blocklen = chunk / 16;
         for(int i = start; i != end; i++) {
-            int len = min(n - i*chunk, chunk);
+            int len = std::min(n - i*chunk, chunk);
             Duplicate(oldmax, -3.4028235e38f, chunk);
             Duplicate(expsum, 0.0f, chunk);
             

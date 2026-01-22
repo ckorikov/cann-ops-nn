@@ -78,7 +78,7 @@ __aicore__ inline void ProcessLogSoftmaxInternal(GM_ADDR input, GM_ADDR out, con
         if (shape[1] <= SMALL_AXIS_LIMIT) {
             int size = MAX_L1_WORKSPACE / shape[1];
             size = (int(size / DEFAULT_ALIGN_BLOCK)) * DEFAULT_ALIGN_BLOCK;
-            size = min((int)MAX_CHUNK_SIZE, size);
+            size = std::min((int)MAX_CHUNK_SIZE, size);
             
             op.Init(input, out, shape[1], shape[2], 1);
             int chunk = ((shape[2] + size - 1) / size);
@@ -145,13 +145,13 @@ __global__ __aicore__ void log_softmax_v2(GM_ADDR input, GM_ADDR out, GM_ADDR wo
     REGISTER_TILING_DEFAULT(LogSoftmaxV2TilingData);
     GET_TILING_DATA_WITH_STRUCT(LogSoftmaxV2TilingData, tilingData, tiling);
 
-    if constexpr (std::is_same_v<DTYPE_INPUT, float>) {
+    if constexpr (std::is_same_v<DTYPE_X, float>) {
         ProcessLogSoftmaxInternal<float>(input, out, tilingData);
     }
-    else if constexpr (std::is_same_v<DTYPE_INPUT, half>) {
+    else if constexpr (std::is_same_v<DTYPE_X, half>) {
         ProcessLogSoftmaxInternal<half>(input, out, tilingData);
     }
-    else if constexpr (std::is_same_v<DTYPE_INPUT, bfloat16_t>) {
+    else if constexpr (std::is_same_v<DTYPE_X, bfloat16_t>) {
         ProcessLogSoftmaxInternal<bfloat16_t>(input, out, tilingData);
     }
 }

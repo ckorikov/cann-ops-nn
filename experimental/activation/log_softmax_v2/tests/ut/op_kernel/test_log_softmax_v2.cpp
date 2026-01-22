@@ -43,8 +43,8 @@ private:
     const static std::string dataPath;
 };
 
-const std::string SigmoidTest::rootPath = "../../../../";
-const std::string SigmoidTest::dataPath = rootPath + "experimental/activation/log_softmax_v2/tests/ut/op_kernel/logsoftmax_data";
+const std::string log_softmax_v2_test::rootPath = "../../../../";
+const std::string log_softmax_v2_test::dataPath = rootPath + "experimental/activation/log_softmax_v2/tests/ut/op_kernel/logsoftmax_data";
 
 TEST_F(log_softmax_v2_test, test_case_0)
 {
