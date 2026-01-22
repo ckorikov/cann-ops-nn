@@ -16,9 +16,9 @@
 #include "repeat_interleave_tiling_normal.h"
 #include "log/log.h"
 #include "register/tilingdata_base.h"
-#include "common/op_host/op_tiling/tiling_cache.h"
+#include "../../../../matmul/common/op_host/op_tiling/tiling_cache.h"
 #include "common/runtime2_util.h"
-#include "common/op_host/op_tiling/hash.h"
+#include "../../../../matmul/common/op_host/op_tiling/hash.h"
 
 
 namespace optiling {
