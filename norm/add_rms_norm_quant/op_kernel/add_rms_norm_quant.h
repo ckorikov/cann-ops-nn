@@ -126,7 +126,7 @@ public:
         uint32_t iO, uint32_t calcRowNum, LocalTensor<TX>& gammaLocal, LocalTensor<TX>& betaLocal = nullptr)
     {
         for (uint32_t iI = 0; iI < calcRowNum; iI++) {
-            uint64_t gmBias = (iO * rowFactor + iI) * numCol;
+            uint64_t gmBias = (static_cast<uint64_t>(iO) * static_cast<uint64_t>(rowFactor) + static_cast<uint64_t>(iI)) * static_cast<uint64_t>(numCol);
             CopyIn(gmBias);
             Compute(iI, gammaLocal, gmBias, betaLocal);
             CopyOutY(gmBias);
