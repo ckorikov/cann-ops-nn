@@ -300,9 +300,11 @@ bool QuantBatchMatmulV3Checker::CheckDtypesInRange() const
                                 ge::TypeUtils::DataTypeToSerialString(inputParams_.cDtype).c_str()),
         return false);
     OP_TILING_CHECK(
- 	         inputParams_.cDtype == ge::DT_INT32 && (inputParams_.aDtype != ge::DT_INT8 || inputParams_.bDtype != ge::DT_INT8),
- 	         CUBE_INNER_ERR_REPORT(inputParams_.opName, "When out is INT32, x1 and x2 should be INT8."),
- 	         return false);
+        inputParams_.cDtype == ge::DT_INT32 && (inputParams_.aDtype != ge::DT_INT8 || inputParams_.bDtype != ge::DT_INT8),
+        CUBE_INNER_ERR_REPORT(inputParams_.opName, "When out is INT32, x1 and x2 should be INT8, actual are %s and %s.",
+                            ge::TypeUtils::DataTypeToSerialString(inputParams_.aDtype).c_str(),
+                            ge::TypeUtils::DataTypeToSerialString(inputParams_.bDtype).c_str()),
+        return false);
     auto offsetDesc = context_->GetOptionalInputDesc(GetOffsetIdx());
     OP_TILING_CHECK(offsetDesc != nullptr && offsetDesc->GetDataType() != ge::DT_FLOAT,
         CUBE_INNER_ERR_REPORT(inputParams_.opName, "The offset dtype should be FLOAT, actual dtype is %s.",
