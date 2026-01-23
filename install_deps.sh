@@ -165,9 +165,9 @@ install_gcc() {
     local curr_ver=""
 
     if command -v gcc &> /dev/null; then
-        curr_ver=$(gcc --version | awk '/^gcc/ {print $4}')
+        curr_ver=$(gcc --version | awk '/^gcc/ {print $NF}')
     elif command -v g++ &> /dev/null; then
-        curr_ver=$(g++ --version | awk '/^g\+\+/ {print $4}')
+        curr_ver=$(g++ --version | awk '/^g\+\+/ {print $NF}')
     else
         curr_ver="0.0.0"
     fi
@@ -348,71 +348,6 @@ install_dos2unix() {
     fi
 }
 
-install_googletest() {
-    # Recommended googletest version: release-1.11.0
-    echo -e "\n==== Checking googletest ===="
-    local req_ver="1.11.0"
-    local curr_ver=""
-    local gtest_src_dir="/usr/src/gtest"
-
-    if pkg-config --exists gtest; then
-        curr_ver=$(pkg-config --modversion gtest)
-        echo "Current googletest version: $curr_ver"
-        if version_ge "$curr_ver" "$req_ver"; then
-            echo "googletest meets requirements"
-            return
-        fi
-    fi
-    read -p "Install googletest? [Y/n] " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        echo "Skipping googletest installation"
-        return
-    fi
-
-    echo "Installing googletest..."
-    case "$OS" in
-        debian)
-            # Install libgtest-dev
-            run_command sudo $PKG_MANAGER install -y libgtest-dev
-            # Check if gtest source directory exists
-            if [ ! -d "$gtest_src_dir" ]; then
-                echo "googletest source directory not found: $gtest_src_dir"
-                echo "Attempting to reinstall libgtest-dev..."
-                run_command sudo $PKG_MANAGER purge -y libgtest-dev
-                run_command sudo $PKG_MANAGER install -y libgtest-dev
-                # Check directory again
-                if [ ! -d "$gtest_src_dir" ]; then
-                    echo "Still cannot find $gtest_src_dir, please install manually:"
-                    echo "1. Download source: wget https://github.com/google/googletest/archive/refs/tags/release-1.11.0.tar.gz"
-                    echo "2. Extract and compile: tar -zxf release-1.11.0.tar.gz && cd googletest-release-1.11.0 && cmake . && make && sudo make install"
-                    exit 1
-                fi
-            fi
-            # Force cmake execution in gtest source directory (even if cd fails)
-            echo "Entering $gtest_src_dir to compile..."
-            run_command sudo cmake -S "$gtest_src_dir" -B "$gtest_src_dir/build"
-            run_command sudo make -C "$gtest_src_dir/build"
-            run_command sudo cp "$gtest_src_dir/build/lib/"*.a /usr/lib
-            ;;
-        rhel|euler)
-            run_command sudo $PKG_MANAGER install -y gtest gtest-devel
-            ;;
-        macos)
-            run_command brew install googletest
-            echo 'export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH"'
-            ;;
-    esac
-
-    if pkg-config --exists gtest; then
-        curr_ver=$(pkg-config --modversion gtest)
-        echo "googletest installed successfully ($curr_ver)"
-    else
-        echo "googletest installation failed"
-        exit 1
-    fi
-}
-
 main() {
     echo "===================================================="
     echo "Starting project dependency installation"
@@ -425,7 +360,6 @@ main() {
     install_cmake
     install_pigz
     install_dos2unix
-    install_googletest
 
     echo -e "===================================================="
     echo "All dependencies installed successfully!"

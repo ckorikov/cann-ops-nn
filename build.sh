@@ -1002,7 +1002,7 @@ build_binary() {
     OPC_CMD_FILE="${BUILD_PATH}/binary/${unit}/bin/opc_cmd/opc_cmd.sh"
     if [[ -f "$OPC_CMD_FILE" ]]; then
       opc_list_num=$(wc -l < "$OPC_CMD_FILE" 2>/dev/null || echo 0);
-    else 
+    else
       opc_list_num=0;
     fi
     CMAKE_ARGS="${CMAKE_ARGS} -DOPC_NUM_${unit}=${opc_list_num}"
