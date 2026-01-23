@@ -2472,7 +2472,13 @@ static aclnnStatus CalculateConv2DBp(ConvolutionBackwardInputTensor &inputTensor
                                      aclOpExecutor *executor)
 {
   // 只支持NCDHW格式
-  bool isConv2DTo3D = isConv2dTo3d(inputTensor, params);
+  int64_t deterministicValue = 0;
+  rtError_t retRts = rtCtxGetSysParamOpt(SYS_OPT_DETERMINISTIC, &deterministicValue);
+  if (retRts != RT_ERROR_NONE) {
+    deterministicValue = 0;
+  }
+    
+  bool isConv2DTo3D = deterministicValue || isConv2dTo3d(inputTensor, params);
   if(isConv2DTo3D) {
     OP_LOGD("ConvolutionBackward change 2D to 3D");
     inputTensor.input = View4Das5D(inputTensor.input, executor);

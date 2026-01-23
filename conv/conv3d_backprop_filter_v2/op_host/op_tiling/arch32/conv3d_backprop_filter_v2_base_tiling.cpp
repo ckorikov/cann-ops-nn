@@ -573,6 +573,10 @@ void Conv3DBackpropFilterV2Tiling::InitTilingValue(TilingValueDw& tilingParams)
         tbeTiling_.d_dim = 1;
         tbeTiling_.k_dim = 1;
     }
+    tbeTiling_.group_dim = coreNum_;
+    tbeTiling_.k_dim = 1;
+    OP_LOGD(opName_, "tbeTiling_.group_dim:%d, tbeTiling_.k_dim:%d",
+            static_cast<int32_t>(tbeTiling_.group_dim), static_cast<int32_t>(tbeTiling_.k_dim));
     // singleCore
     tilingParams.singleCoreBatch = static_cast<uint64_t>(Ops::Base::CeilDiv(runInfo_.batch, tbeTiling_.batch_dim)) *
                             Ops::Base::CeilDiv(runInfo_.dout, tbeTiling_.d_dim);
