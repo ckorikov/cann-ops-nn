@@ -13,23 +13,20 @@
  * \brief
  */
 
-#ifndef ACT_INCLUDE_MATMUL_BLOCK_BLOCK_MMAD_A_PREFETCH_B_PROLOGUE_H
-#define ACT_INCLUDE_MATMUL_BLOCK_BLOCK_MMAD_A_PREFETCH_B_PROLOGUE_H
+#ifndef CMCT_BLOCK_BLOCK_MMAD_A_PREFETCH_B_PROLOGUE_H
+#define CMCT_BLOCK_BLOCK_MMAD_A_PREFETCH_B_PROLOGUE_H
 
-#include "../constant.h"
+#include "../utils/constant.h"
 #include "../utils/gemm_type.h"
 #include "../utils/tensor_utils.h"
-#include "../dispatch_policy.h"
-#include "act/utils/tuple_utils.h"
+#include "../policy/dispatch_policy.h"
+#include "../utils/tuple_utils.h"
 #include "kernel_operator_intf.h"
 #include "../utils/underscore.h"
 #include "../utils/tensor_traits.h"
 #include "../utils/math_utils.h"
-namespace WeightQuantBatchMatmulV2::Arch35::Act::Block {
-using ::Act::Gemm::Get;
+namespace Cmct::Gemm::Block {
 using AscendC::BLOCK_CUBE;
-using Act::CeilAlign;
-using Act::CeilDiv;
 using AscendC::CrossCoreSetFlag;
 using AscendC::CrossCoreWaitFlag;
 using AscendC::GlobalTensor;
@@ -44,6 +41,10 @@ using AscendC::SetFlag;
 using AscendC::TEventID;
 using AscendC::TPosition;
 using AscendC::WaitFlag;
+using Cmct::Gemm::CeilAlign;
+using Cmct::Gemm::CeilDiv;
+using Cmct::Gemm::CreateTensor;
+using Cmct::Gemm::Get;
 
 template <
     TPosition Position, CubeFormat Format, typename Type, bool IsTrans = false, LayoutMode Layout = LayoutMode::NONE,
@@ -55,7 +56,7 @@ struct MatmulL1GmType : AscendC::MatmulType<Position, Format, Type, IsTrans, Lay
 template <
     uint64_t AivNum, class L1TileShape_, class L0TileShape_, class AType_, class BType_, class CType_, class BiasType_,
     class TileCopy_, class TileMmad_>
-class BlockMmadAct<
+class BlockMmad<
     MmadAPrefetchBAntiquantScmc<AivNum>, L1TileShape_, L0TileShape_, AType_, BType_, CType_, BiasType_, TileCopy_,
     TileMmad_> {
 public:
@@ -150,8 +151,8 @@ public:
         ClearAFullLoadFlag();
     }
 
-    __aicore__ inline BlockMmadAct() = delete;
-    __aicore__ inline BlockMmadAct(const Params& params)
+    __aicore__ inline BlockMmad() = delete;
+    __aicore__ inline BlockMmad(const Params& params)
     {
         kSize_ = params.kSize;
         isBias_ = params.isBias;
@@ -174,10 +175,10 @@ public:
                 L1_SIZE * KB_ELEM<ElementA> - DOUBLE_BUFFER_NUM * aF16L1Offset; // L1上A可占据剩余空间
             aF16L1DbOffset_ = aF16L1Space >> 1;
             if constexpr (IsSameType<ElementBias, float>::value) {
-                biasL1_ = Act::CreateTensor<BiasL1TensorTrait>((weightL1Space >> 1) * sizeof(ElementBias));
+                biasL1_ = CreateTensor<BiasL1TensorTrait>((weightL1Space >> 1) * sizeof(ElementBias));
                 biasL1DbOffset_ = (aF16L1Space + biasL1Space) >> 1;
             } else {
-                biasL1_ = Act::CreateTensor<BiasL1TensorTrait>(weightL1Space * sizeof(ElementBias));
+                biasL1_ = CreateTensor<BiasL1TensorTrait>(weightL1Space * sizeof(ElementBias));
                 biasL1DbOffset_ = aF16L1Space + biasL1Space;
             }
         } else {
@@ -187,7 +188,7 @@ public:
         // 3、kbL1
         aL1Count_ = CeilDiv(kSize_, static_cast<uint64_t>(Get<3>(params.tileShapeL1)));
         aL1MaxHalfCount_ = CeilDiv(aL1Count_, static_cast<uint64_t>(DOUBLE_BUFFER_NUM));
-        aF16L1_ = Act::CreateTensor<AL1TensorTrait>(aF16L1Offset * sizeof(ElementA));
+        aF16L1_ = CreateTensor<AL1TensorTrait>(aF16L1Offset * sizeof(ElementA));
 
         // 当前tiling策略的细分场景：
         // 1. stepKa <= stepKb
@@ -206,7 +207,7 @@ public:
         kTileCount_ = CeilDiv(kSize_, static_cast<uint64_t>(Get<3>(params.tileShapeL1)));
         // 3 in order to obtain kb
         kbL1Size_ = Get<3>(params.tileShapeL1);
-        weightF16L1_ = Act::CreateTensor<BL1TensorTrait>(0);
+        weightF16L1_ = CreateTensor<BL1TensorTrait>(0);
     }
 
     template <typename TensorA>
@@ -227,7 +228,7 @@ public:
         uint64_t biasL1Space = params.isBias ? 4 * KB_ELEM<ElementA> : 0; // bias单块分配4K空间
         uint64_t weightL1Space = Get<1>(params.tileShapeL1) * Get<3>(params.tileShapeL1);
         uint64_t aF16L1Offset = weightL1Space + biasL1Space; // A要跳过WeightL1_P0 + Bias_P0
-        auto aF16L1 = Act::CreateTensor<AL1TensorTrait>(aF16L1Offset * sizeof(ElementA));
+        auto aF16L1 = CreateTensor<AL1TensorTrait>(aF16L1Offset * sizeof(ElementA));
         // PS 需要api支持
         LocalTensor<ElementA> tmpAF16L1;
         tmpAF16L1.address_ = aF16L1.address_;
@@ -237,7 +238,7 @@ public:
         PipeBarrier<PIPE_MTE2>();
     }
 
-    __aicore__ inline ~BlockMmadAct()
+    __aicore__ inline ~BlockMmad()
     {
         // 考虑到只循环一次时， 只需要同步wait第0块缓存。 不止1次时， 2个同步块都需要wait
         if (cvLoopIdx_ > 1 && al1DbNum_ > SINGLE_BUFFER_NUM) {
@@ -301,13 +302,18 @@ private:
 
         // bias仅与n有关，与k无关，所以只需要拷贝一次
         if (isBias_ && kaGmOffset == 0) {
+            AscendC::DataCopyPadExtParams<ElementBias> extParams;
+            AscendC::DataCopyExtParams param;
+            param.blockCount = 1;
+            param.blockLen = biasRealN * sizeof(ElementBias);
+            param.srcStride = 0;
+            param.dstStride = 0;
             LocalTensor<ElementBias> tmpBiasL1;
             tmpBiasL1.address_ = biasL1_[(cvLoopIdx_ & 1) * biasL1DbOffset_].address_;
             GlobalTensor<ElementBias> tmpTensorBias;
             tmpTensorBias.address_ = tensorBias.address_;
-            DataCopy(tmpBiasL1, tmpTensorBias, CeilAlign(biasRealN, static_cast<int64_t>(BLOCK_CUBE)));
+            DataCopyPad(tmpBiasL1, tmpTensorBias, param, extParams);
         }
-
         SetFlag<HardEvent::MTE2_MTE1>(0);
         WaitFlag<HardEvent::MTE2_MTE1>(0);
     }
@@ -489,8 +495,8 @@ private:
     LocalTensor<AL1TensorTrait> aF16L1_;
     using BiasL1TensorTrait = AscendC::TensorTrait<
         ElementBias, AscendC::TPosition::C1,
-        AscendC::Layout<AscendC::Shape<uint64_t>, AscendC::Stride<::Act::Gemm::_1>>>;
+        AscendC::Layout<AscendC::Shape<uint64_t>, AscendC::Stride<Cmct::Gemm::_1>>>;
     AscendC::LocalTensor<BiasL1TensorTrait> biasL1_;
 };
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act::Block
+} // namespace Cmct::Gemm::Block
 #endif

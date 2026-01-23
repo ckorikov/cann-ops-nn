@@ -7,13 +7,14 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-#ifndef ARCH35_ACT_CONSTANT_H
-#define ARCH35_ACT_CONSTANT_H
+#ifndef UTILS_CONSTANT_H
+#define UTILS_CONSTANT_H
 
-#include "act/utils/integral_constant.h"
-#include "utils/tensor_traits.h"
+#include "common_utils.h"
+#include "integral_constant.h"
+#include "tensor_traits.h"
 
-namespace WeightQuantBatchMatmulV2::Arch35::Act {
+namespace Cmct::Gemm {
 enum class QuantType
 {
     NONE = 0,
@@ -40,24 +41,24 @@ template <typename T, typename U = void>
 struct QuantTypeFrom;
 
 template <typename U>
-struct QuantTypeFrom<AscendC::Std::tuple<::Act::Gemm::_1>, U> {
+struct QuantTypeFrom<AscendC::Std::tuple<Cmct::Gemm::_1>, U> {
     static constexpr QuantType VALUE = QuantType::PER_TENSOR;
 };
 
 template <typename U>
-struct QuantTypeFrom<AscendC::Std::tuple<uint64_t, ::Act::Gemm::_1>, U> {
+struct QuantTypeFrom<AscendC::Std::tuple<uint64_t, Cmct::Gemm::_1>, U> {
     static constexpr QuantType VALUE = QuantType::PER_CHANNEL;
 };
 
 template <typename T0, typename T1, typename U>
 struct QuantTypeFrom<AscendC::Std::tuple<T0, T1>, U>
-    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, ::Act::Gemm::_1>> {
+    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, Cmct::Gemm::_1>> {
     static constexpr QuantType VALUE = QuantType::PER_GROUP;
 };
 
 template <typename T0, typename T1>
-struct QuantTypeFrom<AscendC::Std::tuple<T0, T1>, fp8_e8m0_t>
-    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, ::Act::Gemm::_1>> {
+struct QuantTypeFrom<AscendC::Std::tuple<T0, T1>, AscendC::fp8_e8m0_t>
+    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, Cmct::Gemm::_1>> {
     static constexpr QuantType VALUE = QuantType::MX;
 };
 } // namespace detail
@@ -81,29 +82,29 @@ struct Is2D1Dim1Impl : AscendC::Std::false_type {};
 template <typename S0, typename S1, typename T0, typename T1>
 struct Is2D1Dim1Impl<AscendC::Layout<AscendC::Std::tuple<S0, S1>, AscendC::Std::tuple<T0, T1>>>
     : AscendC::Std::bool_constant<
-          AscendC::Std::is_same_v<S1, ::Act::Gemm::_1> && AscendC::Std::is_same_v<T0, ::Act::Gemm::_1>> {};
+          AscendC::Std::is_same_v<S1, Cmct::Gemm::_1> && AscendC::Std::is_same_v<T0, Cmct::Gemm::_1>> {};
 
 template <typename Layout>
 struct IsRowMajor2DImpl : AscendC::Std::false_type {};
 
 template <typename Shape, typename T0>
-struct IsRowMajor2DImpl<AscendC::Layout<Shape, AscendC::Std::tuple<T0, ::Act::Gemm::_1>>>
-    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T0, ::Act::Gemm::_1>> {};
+struct IsRowMajor2DImpl<AscendC::Layout<Shape, AscendC::Std::tuple<T0, Cmct::Gemm::_1>>>
+    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T0, Cmct::Gemm::_1>> {};
 
 template <typename Layout>
 struct IsColumnMajor2DImpl : AscendC::Std::false_type {};
 
 // shape(t0, t1) stride(t0, t1)
 template <typename T0, typename T1, typename U1>
-struct IsColumnMajor2DImpl<AscendC::Layout<AscendC::Std::tuple<T0, T1>, AscendC::Std::tuple<::Act::Gemm::_1, U1>>>
-    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, ::Act::Gemm::_1> && !AscendC::Std::is_tuple_v<T1>> {};
+struct IsColumnMajor2DImpl<AscendC::Layout<AscendC::Std::tuple<T0, T1>, AscendC::Std::tuple<Cmct::Gemm::_1, U1>>>
+    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, Cmct::Gemm::_1> && !AscendC::Std::is_tuple_v<T1>> {};
 
 template <typename Layout>
 struct IsNz2DImpl : AscendC::Std::false_type {};
 template <typename Shape, typename T>
 struct IsNz2DImpl<AscendC::Layout<
     Shape, AscendC::Std::tuple<
-               AscendC::Std::tuple<::Act::Gemm::_16, ::Act::Gemm::_256>, AscendC::Std::tuple<::Act::Gemm::_1, T>>>>
+               AscendC::Std::tuple<Cmct::Gemm::_16, Cmct::Gemm::_256>, AscendC::Std::tuple<Cmct::Gemm::_1, T>>>>
     : AscendC::Std::true_type {};
 
 // (a1,b1,b0,a0)
@@ -113,14 +114,13 @@ struct IsZn2DImpl : AscendC::Std::false_type {};
 template <typename Shape, typename T1>
 struct IsZn2DImpl<AscendC::Layout<
     Shape, AscendC::Std::tuple<
-               AscendC::Std::tuple<::Act::Gemm::_1, T1>, AscendC::Std::tuple<::Act::Gemm::_16, ::Act::Gemm::_256>>>>
-    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, ::Act::Gemm::_1>> {};
+               AscendC::Std::tuple<Cmct::Gemm::_1, T1>, AscendC::Std::tuple<Cmct::Gemm::_16, Cmct::Gemm::_256>>>>
+    : AscendC::Std::bool_constant<!AscendC::Std::is_same_v<T1, Cmct::Gemm::_1>> {};
 
 template <typename Layout>
 struct IsRowMajor2DContiguousImpl : AscendC::Std::false_type {};
 template <typename S0, typename S1>
-struct IsRowMajor2DContiguousImpl<
-    AscendC::Layout<AscendC::Std::tuple<S0, S1>, AscendC::Std::tuple<S1, ::Act::Gemm::_1>>>
+struct IsRowMajor2DContiguousImpl<AscendC::Layout<AscendC::Std::tuple<S0, S1>, AscendC::Std::tuple<S1, Cmct::Gemm::_1>>>
     : AscendC::Std::bool_constant<is_static_v<S1>> {};
 } // namespace detail
 
@@ -159,7 +159,7 @@ template <typename T>
 struct KbElemImpl;
 
 template <>
-struct KbElemImpl<int4b_t> {
+struct KbElemImpl<AscendC::int4b_t> {
     static constexpr uint32_t VALUE = 2048;
 };
 
@@ -200,5 +200,5 @@ constexpr uint64_t BLK_ELEM = 32 / sizeof(T);
 
 template <typename T>
 inline constexpr uint32_t C0 = 32 / sizeof(T);
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act
+} // namespace Cmct::Gemm
 #endif

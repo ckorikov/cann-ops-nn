@@ -13,7 +13,7 @@
 #include "kernel_operator_intf.h"
 #include "../utils/tensor_traits.h"
 
-namespace WeightQuantBatchMatmulV2::Arch35::Act::Prologue {
+namespace Cmct::Prologue {
 namespace detail {
 template <typename Dst, typename Src, typename = void>
 struct VectorRegSize {
@@ -56,5 +56,5 @@ struct VectorRegSize<Dst, fp4x2_e2m1_t, AscendC::Std::enable_if_t<AscendC::Suppo
 template <typename Dst, typename Src = Dst>
 constexpr uint32_t VECTOR_REG_SIZE = detail::VectorRegSize<
     typename AscendC::Std::remove_cvref_t<Dst>, typename AscendC::Std::remove_cvref_t<Src>>::VALUE;
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act::Prologue
+} // namespace Cmct::Prologue
 #endif

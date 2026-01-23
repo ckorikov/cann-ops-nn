@@ -8,23 +8,33 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#ifndef ARCH35_ACT_CONVERTOR_H
-#define ARCH35_ACT_CONVERTOR_H
-#include "act/dispatch_policy.h"
-#include "act/kernel/kernel_matmul_a_prefetch_b_antiquant.h"
-#include "act/scheduler/tile_scheduler_tail_resplit_expanded.h"
-#include "act/block/block_decl.h"
-#include "act/prologue/block/block_prologue.h"
-#include "act/prologue/dispatch_policy.h"
-#include "act/utils/constant.h"
-#include "act/utils/math_utils.h"
-#include "act/utils/integral_constant.h"
+#ifndef ARCH35_CMCT_CONVERTOR_H
+#define ARCH35_CMCT_CONVERTOR_H
+#include "cmct/policy/dispatch_policy.h"
+#include "cmct/kernel/kernel_matmul_a_prefetch_b_antiquant.h"
+#include "cmct/block/block_scheduler_tail_resplit_expanded.h"
+#include "cmct/block/block_mmad.h"
+#include "cmct/prologue/block_prologue.h"
+#include "cmct/prologue/dispatch_policy.h"
+#include "cmct/utils/math_utils.h"
+#include "cmct/utils/integral_constant.h"
+#include "cmct/utils/gemm_type.h"
+#include "cmct/utils/constant.h"
 
 using AscendC::int4b_t;
 
-namespace WeightQuantBatchMatmulV2::Arch35::Act {
-using Act::CeilAlign;
-using Act::CeilDiv;
+namespace WeightQuantBatchMatmulV2 {
+using Cmct::CeilAlign;
+using Cmct::CeilDiv;
+using Cmct::Gemm::GemmType;
+using Cmct::Gemm::KB_ELEM;
+using Cmct::Gemm::MmadAPrefetchBAntiquantScmc;
+using Cmct::Gemm::Arch::Ascend910_95;
+using Cmct::Gemm::Block::BlockMmad;
+using Cmct::Gemm::Block::BlockSchedulerTailResplitExpanded;
+using Cmct::Gemm::Kernel::KernelMatmulAPrefetchBAntiquant;
+using Cmct::Prologue::BlockPrologue;
+
 template <bool InnerK, bool IsNz>
 struct XWeightShape {
     static_assert(AscendC::Std::always_false_v<decltype(InnerK)>, "can not find the specialization.");
@@ -39,7 +49,7 @@ template <bool InnerK>
 struct XWeightShape<InnerK, true> {
     // k1, n1, n0, k0
     using Type = AscendC::Std::tuple<
-        AscendC::Std::tuple<::Act::Gemm::_16, uint64_t>, AscendC::Std::tuple<::Act::Gemm::_16, uint64_t>>;
+        AscendC::Std::tuple<Cmct::Gemm::_16, uint64_t>, AscendC::Std::tuple<Cmct::Gemm::_16, uint64_t>>;
 };
 
 template <bool InnerK, bool IsNz, typename DtypeA, typename DtypeB>
@@ -49,9 +59,9 @@ template <typename DtypeA, typename DtypeB>
 struct XWeightStride<false, false, DtypeA, DtypeB> {
     // k,m
     // k,n
-    DEVICE decltype(auto) operator()(uint64_t outer, uint64_t k)
+    __aicore__ inline decltype(auto) operator()(uint64_t outer, uint64_t k)
     {
-        return AscendC::Std::make_tuple(::Act::Gemm::_1{}, outer);
+        return AscendC::Std::make_tuple(Cmct::Gemm::_1{}, outer);
     }
 };
 
@@ -59,77 +69,80 @@ template <typename DtypeA, typename DtypeB>
 struct XWeightStride<true, false, DtypeA, DtypeB> {
     // m,k
     // n,k
-    DEVICE decltype(auto) operator()(uint64_t outer, uint64_t k)
+    __aicore__ inline decltype(auto) operator()(uint64_t outer, uint64_t k)
     {
-        return AscendC::Std::make_tuple(k, ::Act::Gemm::_1{});
+        return AscendC::Std::make_tuple(k, Cmct::Gemm::_1{});
     }
 };
 
 template <bool InnerK, typename DtypeA, typename DtypeB>
 struct XWeightStride<InnerK, true, DtypeA, DtypeB> {
-    DEVICE decltype(auto) operator()(uint64_t outer, uint64_t k)
+    __aicore__ inline decltype(auto) operator()(uint64_t outer, uint64_t k)
     {
         if constexpr (InnerK) {
             // n, k -> k1, n1, n0(16), k0(16)
             // m, k -> k1, m1, m0(16), k0(16)
             // stride(以m,k为例) m1*m0*k0, m0*k0(256), k0(16), 1
             return AscendC::MakeStride(
-                AscendC::MakeStride(::Act::Gemm::_16{}, ::Act::Gemm::_256{}),
-                AscendC::MakeStride(::Act::Gemm::_1{}, CeilAlign(outer, 16UL) * 16UL));
+                AscendC::MakeStride(Cmct::Gemm::_16{}, Cmct::Gemm::_256{}),
+                AscendC::MakeStride(Cmct::Gemm::_1{}, CeilAlign(outer, 16UL) * 16UL));
         } else {
             // k, n -> n1, k1, k0(16), n0(16)
             // k, m -> m1, k1, k0(16), m0(16)
             // stride(以k,m为例) k1*k0*m0, k0*m0(256), m0(16), 1
             return AscendC::MakeStride(
-                AscendC::MakeStride(::Act::Gemm::_1{}, CeilAlign(k, 16UL) * 16UL),
-                AscendC::MakeStride(::Act::Gemm::_16{}, ::Act::Gemm::_256{}));
+                AscendC::MakeStride(Cmct::Gemm::_1{}, CeilAlign(k, 16UL) * 16UL),
+                AscendC::MakeStride(Cmct::Gemm::_16{}, Cmct::Gemm::_256{}));
         }
     }
 };
 
-template <bool Trans, QuantType AntiquantType, typename Enable = void>
+template <bool Trans, Cmct::Gemm::QuantType AntiquantType, typename Enable = void>
 struct ScaleOffsetStride {};
 
 template <bool Trans>
-struct ScaleOffsetStride<Trans, QuantType::PER_TENSOR> {
-    DEVICE decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
+struct ScaleOffsetStride<Trans, Cmct::Gemm::QuantType::PER_TENSOR> {
+    __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
-        return AscendC::Std::make_tuple(::Act::Gemm::_1{});
+        return AscendC::Std::make_tuple(Cmct::Gemm::_1{});
     }
 };
 
 template <bool Trans>
-struct ScaleOffsetStride<Trans, QuantType::PER_CHANNEL> {
-    DEVICE decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
+struct ScaleOffsetStride<Trans, Cmct::Gemm::QuantType::PER_CHANNEL> {
+    __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
-        return AscendC::Std::make_tuple(::Act::Gemm::_1{}, n);
+        return AscendC::Std::make_tuple(Cmct::Gemm::_1{}, n);
     }
 };
 
-template <QuantType AntiquantType>
+template <Cmct::Gemm::QuantType AntiquantType>
 struct ScaleOffsetStride<
     false, AntiquantType,
-    typename AscendC::Std::enable_if_t<AntiquantType == QuantType::PER_GROUP || AntiquantType == QuantType::MX>> {
-    DEVICE decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
+    typename AscendC::Std::enable_if_t<
+        AntiquantType == Cmct::Gemm::QuantType::PER_GROUP || AntiquantType == Cmct::Gemm::QuantType::MX>> {
+    __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
-        return AscendC::Std::make_tuple(::Act::Gemm::_1{}, n);
+        return AscendC::Std::make_tuple(Cmct::Gemm::_1{}, n);
     }
 };
 
-template <QuantType AntiquantType>
+template <Cmct::Gemm::QuantType AntiquantType>
 struct ScaleOffsetStride<
     true, AntiquantType,
-    typename AscendC::Std::enable_if_t<AntiquantType == QuantType::PER_GROUP || AntiquantType == QuantType::MX>> {
-    DEVICE decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
+    typename AscendC::Std::enable_if_t<
+        AntiquantType == Cmct::Gemm::QuantType::PER_GROUP || AntiquantType == Cmct::Gemm::QuantType::MX>> {
+    __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
         return AscendC::Std::make_tuple(
-            groupSize == 0 ? k : CeilDiv(k, static_cast<uint64_t>(groupSize)), ::Act::Gemm::_1{});
+            groupSize == 0 ? k : CeilDiv(k, static_cast<uint64_t>(groupSize)), Cmct::Gemm::_1{});
     }
 };
 
 // PS bias在编译期不清楚，通过tiling获取
-using StrideBias = AscendC::Std::tuple<::Act::Gemm::_1>;
-using StrideC = AscendC::Std::tuple<uint64_t, ::Act::Gemm::_1>;
+using StrideBias = AscendC::Std::tuple<Cmct::Gemm::_1>;
+using StrideC = AscendC::Std::tuple<uint64_t, Cmct::Gemm::_1>;
+
 using ProblemShape = AscendC::Std::tuple<uint64_t, uint64_t, uint64_t>;          // m, n, k
 using TileShapeL1 = AscendC::Std::tuple<uint32_t, uint32_t, uint32_t, uint32_t>; // m, n, ka, kb
 using TileShapeL0 = AscendC::Std::tuple<uint32_t, uint32_t, uint32_t>;           // m, n, k
@@ -143,53 +156,55 @@ struct StrideXWeight {
 template <>
 struct StrideXWeight<true, true> {
     using Type = AscendC::Std::tuple<
-        AscendC::Std::tuple<::Act::Gemm::_16, ::Act::Gemm::_256>, AscendC::Std::tuple<::Act::Gemm::_1, uint64_t>>;
+        AscendC::Std::tuple<Cmct::Gemm::_16, Cmct::Gemm::_256>, AscendC::Std::tuple<Cmct::Gemm::_1, uint64_t>>;
 };
 
 template <>
 struct StrideXWeight<true, false> {
     using Type = AscendC::Std::tuple<
-        AscendC::Std::tuple<::Act::Gemm::_1, uint64_t>, AscendC::Std::tuple<::Act::Gemm::_16, ::Act::Gemm::_256>>;
+        AscendC::Std::tuple<Cmct::Gemm::_1, uint64_t>, AscendC::Std::tuple<Cmct::Gemm::_16, Cmct::Gemm::_256>>;
 };
 
 template <>
 struct StrideXWeight<false, true> {
-    using Type = AscendC::Std::tuple<uint64_t, ::Act::Gemm::_1>;
+    using Type = AscendC::Std::tuple<uint64_t, Cmct::Gemm::_1>;
 };
 
 template <>
 struct StrideXWeight<false, false> {
-    using Type = AscendC::Std::tuple<::Act::Gemm::_1, uint64_t>;
+    using Type = AscendC::Std::tuple<Cmct::Gemm::_1, uint64_t>;
 };
 
-template <QuantType AntiquantType, bool InnerK, typename Enable = void>
+template <Cmct::Gemm::QuantType AntiquantType, bool InnerK, typename Enable = void>
 struct StrideAntiquant {
     static_assert(
         AscendC::Std::always_false_v<decltype(AntiquantType)>, "Unsupported (AntiquantType, InnerK) combination");
 };
 
 template <bool InnerK>
-struct StrideAntiquant<QuantType::PER_TENSOR, InnerK> {
-    using Type = AscendC::Std::tuple<::Act::Gemm::_1>;
+struct StrideAntiquant<Cmct::Gemm::QuantType::PER_TENSOR, InnerK> {
+    using Type = AscendC::Std::tuple<Cmct::Gemm::_1>;
 };
 
 template <bool InnerK>
-struct StrideAntiquant<QuantType::PER_CHANNEL, InnerK> {
-    using Type = AscendC::Std::tuple<::Act::Gemm::_1, uint64_t>;
+struct StrideAntiquant<Cmct::Gemm::QuantType::PER_CHANNEL, InnerK> {
+    using Type = AscendC::Std::tuple<Cmct::Gemm::_1, uint64_t>;
 };
 
-template <QuantType AntiquantType>
+template <Cmct::Gemm::QuantType AntiquantType>
 struct StrideAntiquant<
     AntiquantType, true,
-    typename AscendC::Std::enable_if_t<AntiquantType == QuantType::PER_GROUP || AntiquantType == QuantType::MX>> {
-    using Type = AscendC::Std::tuple<uint64_t, ::Act::Gemm::_1>;
+    typename AscendC::Std::enable_if_t<
+        AntiquantType == Cmct::Gemm::QuantType::PER_GROUP || AntiquantType == Cmct::Gemm::QuantType::MX>> {
+    using Type = AscendC::Std::tuple<uint64_t, Cmct::Gemm::_1>;
 };
 
-template <QuantType AntiquantType>
+template <Cmct::Gemm::QuantType AntiquantType>
 struct StrideAntiquant<
     AntiquantType, false,
-    typename AscendC::Std::enable_if_t<AntiquantType == QuantType::PER_GROUP || AntiquantType == QuantType::MX>> {
-    using Type = AscendC::Std::tuple<::Act::Gemm::_1, uint64_t>;
+    typename AscendC::Std::enable_if_t<
+        AntiquantType == Cmct::Gemm::QuantType::PER_GROUP || AntiquantType == Cmct::Gemm::QuantType::MX>> {
+    using Type = AscendC::Std::tuple<Cmct::Gemm::_1, uint64_t>;
 };
 
 template <bool IsNz>
@@ -211,63 +226,66 @@ struct XWeightShapeObj<true> {
     __aicore__ inline decltype(auto) operator()(uint64_t outer, uint64_t k)
     {
         return AscendC::MakeShape(
-            AscendC::MakeShape(::Act::Gemm::_16{}, CeilDiv(outer, 16UL)),
-            AscendC::MakeShape(::Act::Gemm::_16{}, CeilDiv(k, 16UL)));
+            AscendC::MakeShape(Cmct::Gemm::_16{}, CeilDiv(outer, 16UL)),
+            AscendC::MakeShape(Cmct::Gemm::_16{}, CeilDiv(k, 16UL)));
     }
 };
 
-template <QuantType AntiquantType, typename Enable = void>
+template <Cmct::Gemm::QuantType AntiquantType, typename Enable = void>
 struct ScaleOffsetShapeObj {};
 
 template <>
-struct ScaleOffsetShapeObj<QuantType::PER_TENSOR> {
+struct ScaleOffsetShapeObj<Cmct::Gemm::QuantType::PER_TENSOR> {
     __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
-        return AscendC::Std::make_tuple(::Act::Gemm::_1{});
+        return AscendC::Std::make_tuple(Cmct::Gemm::_1{});
     }
 };
 
 template <>
-struct ScaleOffsetShapeObj<QuantType::PER_CHANNEL> {
+struct ScaleOffsetShapeObj<Cmct::Gemm::QuantType::PER_CHANNEL> {
     __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
-        return AscendC::Std::make_tuple(n, ::Act::Gemm::_1{});
+        return AscendC::Std::make_tuple(n, Cmct::Gemm::_1{});
     }
 };
 
-template <QuantType AntiquantType>
+template <Cmct::Gemm::QuantType AntiquantType>
 struct ScaleOffsetShapeObj<
     AntiquantType,
-    typename AscendC::Std::enable_if_t<AntiquantType == QuantType::PER_GROUP || AntiquantType == QuantType::MX>> {
+    typename AscendC::Std::enable_if_t<
+        AntiquantType == Cmct::Gemm::QuantType::PER_GROUP || AntiquantType == Cmct::Gemm::QuantType::MX>> {
     __aicore__ inline decltype(auto) operator()(uint64_t n, uint64_t k, int32_t groupSize)
     {
         return AscendC::Std::make_tuple(n, CeilDiv(k, static_cast<uint64_t>(groupSize)));
     }
 };
 
-template <bool trans, QuantType AntiquantType, typename Enable = void>
+template <bool trans, Cmct::Gemm::QuantType AntiquantType, typename Enable = void>
 struct ScaleOffsetShape {};
 
 template <bool trans>
-struct ScaleOffsetShape<trans, QuantType::PER_TENSOR> {
-    using Type = AscendC::Std::tuple<::Act::Gemm::_1>;
+struct ScaleOffsetShape<trans, Cmct::Gemm::QuantType::PER_TENSOR> {
+    using Type = AscendC::Std::tuple<Cmct::Gemm::_1>;
 };
 
 template <bool trans>
-struct ScaleOffsetShape<trans, QuantType::PER_CHANNEL> {
-    using Type = AscendC::Std::tuple<uint64_t, ::Act::Gemm::_1>;
+struct ScaleOffsetShape<trans, Cmct::Gemm::QuantType::PER_CHANNEL> {
+    using Type = AscendC::Std::tuple<uint64_t, Cmct::Gemm::_1>;
 };
 
-template <QuantType AntiquantType, bool trans>
+template <Cmct::Gemm::QuantType AntiquantType, bool trans>
 struct ScaleOffsetShape<
     trans, AntiquantType,
-    typename AscendC::Std::enable_if_t<AntiquantType == QuantType::PER_GROUP || AntiquantType == QuantType::MX>> {
+    typename AscendC::Std::enable_if_t<
+        AntiquantType == Cmct::Gemm::QuantType::PER_GROUP || AntiquantType == Cmct::Gemm::QuantType::MX>> {
     using Type = AscendC::Std::tuple<uint64_t, uint64_t>;
 };
 
 template <
     typename HighBitType, typename ScaleType, bool IsWeightNz, bool bTrans, typename xType, typename wType,
-    uint32_t ubMte2InnerSize, uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM, QuantType AntiQuantType>
+    uint32_t ubMte2InnerSize, uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM,
+    Cmct::Gemm::QuantType QuantType>
 struct ConfigBAntiquantScmc {};
 
 // Dtype: A16
@@ -276,12 +294,11 @@ struct ConfigBAntiquantScmc {};
 // AntiquantType: PerChannel
 template <
     typename HighBitType, typename ScaleType, bool bTrans, typename xType, typename wType, uint32_t ubMte2InnerSize,
-    uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM,
-    WeightQuantBatchMatmulV2::Arch35::Act::QuantType QuantType>
+    uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM, Cmct::Gemm::QuantType QuantType>
 struct ConfigBAntiquantScmc<
     HighBitType, ScaleType, true, bTrans, xType, wType, ubMte2InnerSize, ubMte2BufNum, hasAntiquantOffset, AIV_NUM,
     QuantType> {
-    static constexpr uint64_t UB_OUT_BUF_NUM = QUADRUPLE_BUFFER_NUM;
+    static constexpr uint64_t UB_OUT_BUF_NUM = Cmct::Gemm::QUADRUPLE_BUFFER_NUM;
     static constexpr uint64_t UB_IN_SIZE = 112;
     static constexpr uint64_t UB_OUT_SIZE = 128;
     static constexpr uint64_t SCALE_SIZE = 4;
@@ -290,8 +307,8 @@ struct ConfigBAntiquantScmc<
     static constexpr uint64_t VF_N = 64;
     static constexpr uint64_t VF_K = 256;
     static_assert(VF_K == ubMte2InnerSize);
-    using Type = Prologue::BAntiquantScmc<
-        Arch::Ascend910_95, HighBitType, ScaleType, !bTrans, false, AIV_NUM, hasAntiquantOffset, ubMte2BufNum,
+    using Type = Cmct::Prologue::BAntiquantScmc<
+        Ascend910_95, HighBitType, ScaleType, !bTrans, false, AIV_NUM, hasAntiquantOffset, ubMte2BufNum,
         ubMte2InnerSize, VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE,
         ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
 };
@@ -305,8 +322,8 @@ template <
     uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM>
 struct ConfigBAntiquantScmc<
     HighBitType, ScaleType, true, bTrans, xType, int4b_t, ubMte2InnerSize, ubMte2BufNum, hasAntiquantOffset, AIV_NUM,
-    QuantType::PER_GROUP> {
-    static constexpr uint64_t UB_OUT_BUF_NUM = DOUBLE_BUFFER_NUM;
+    Cmct::Gemm::QuantType::PER_GROUP> {
+    static constexpr uint64_t UB_OUT_BUF_NUM = Cmct::Gemm::DOUBLE_BUFFER_NUM;
     static constexpr uint64_t UB_IN_SIZE = 128;
     static constexpr uint64_t UB_OUT_SIZE = 64;
     static constexpr uint64_t SCALE_SIZE = 16;
@@ -314,10 +331,9 @@ struct ConfigBAntiquantScmc<
     static constexpr uint64_t ANTIQUANT_SCALE_AFTER_CAST_SIZE = 0;
     static constexpr uint64_t VF_N = 32;
     static constexpr uint64_t VF_K = 512;
-    using Type = Prologue::BAntiquantScmc<
-        Arch::Ascend910_95, HighBitType, ScaleType, !bTrans, true, AIV_NUM, hasAntiquantOffset, ubMte2BufNum,
-        ubMte2InnerSize, VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE,
-        ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
+    using Type = Cmct::Prologue::BAntiquantScmc<
+        Ascend910_95, HighBitType, ScaleType, !bTrans, true, AIV_NUM, hasAntiquantOffset, ubMte2BufNum, ubMte2InnerSize,
+        VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE, ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
 };
 
 // Dtype: A16
@@ -326,11 +342,11 @@ struct ConfigBAntiquantScmc<
 // AntiquantType: PerChannel/PerTensor
 template <
     typename HighBitType, typename ScaleType, bool bTrans, typename xType, typename wType, uint32_t ubMte2InnerSize,
-    uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM, QuantType AntiQuantType>
+    uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM, Cmct::Gemm::QuantType AntiQuantType>
 struct ConfigBAntiquantScmc<
     HighBitType, ScaleType, false, bTrans, xType, wType, ubMte2InnerSize, ubMte2BufNum, hasAntiquantOffset, AIV_NUM,
     AntiQuantType> {
-    static constexpr uint64_t UB_OUT_BUF_NUM = DOUBLE_BUFFER_NUM;
+    static constexpr uint64_t UB_OUT_BUF_NUM = Cmct::Gemm::DOUBLE_BUFFER_NUM;
     static constexpr uint64_t UB_IN_SIZE = 174;
     static constexpr uint64_t UB_OUT_SIZE = 66;
     static constexpr uint64_t SCALE_SIZE = 4;
@@ -338,10 +354,9 @@ struct ConfigBAntiquantScmc<
     static constexpr uint64_t ANTIQUANT_SCALE_AFTER_CAST_SIZE = 0;
     static constexpr uint64_t VF_N = bTrans ? 64 : 256;
     static constexpr uint64_t VF_K = bTrans ? 256 : 64;
-    using Type = Prologue::BAntiquantScmc<
-        Arch::Ascend910_95, HighBitType, ScaleType, bTrans, false, AIV_NUM, hasAntiquantOffset, ubMte2BufNum,
-        ubMte2InnerSize, VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE,
-        ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
+    using Type = Cmct::Prologue::BAntiquantScmc<
+        Ascend910_95, HighBitType, ScaleType, bTrans, false, AIV_NUM, hasAntiquantOffset, ubMte2BufNum, ubMte2InnerSize,
+        VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE, ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
 };
 
 // Dtype: A16
@@ -353,8 +368,8 @@ template <
     uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM>
 struct ConfigBAntiquantScmc<
     HighBitType, ScaleType, false, bTrans, xType, wType, ubMte2InnerSize, ubMte2BufNum, hasAntiquantOffset, AIV_NUM,
-    QuantType::MX> {
-    static constexpr uint64_t UB_OUT_BUF_NUM = DOUBLE_BUFFER_NUM;
+    Cmct::Gemm::QuantType::MX> {
+    static constexpr uint64_t UB_OUT_BUF_NUM = Cmct::Gemm::DOUBLE_BUFFER_NUM;
     static constexpr uint64_t UB_IN_SIZE = 128;
     static constexpr uint64_t UB_OUT_SIZE = 66;
     static constexpr uint64_t SCALE_SIZE = 8;
@@ -362,10 +377,9 @@ struct ConfigBAntiquantScmc<
     static constexpr uint64_t ANTIQUANT_SCALE_AFTER_CAST_SIZE = 32;
     static constexpr uint64_t VF_N = bTrans ? 64 : 256;
     static constexpr uint64_t VF_K = bTrans ? 256 : 64;
-    using Type = Prologue::BAntiquantScmc<
-        Arch::Ascend910_95, HighBitType, ScaleType, bTrans, false, AIV_NUM, hasAntiquantOffset, ubMte2BufNum,
-        ubMte2InnerSize, VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE,
-        ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
+    using Type = Cmct::Prologue::BAntiquantScmc<
+        Ascend910_95, HighBitType, ScaleType, bTrans, false, AIV_NUM, hasAntiquantOffset, ubMte2BufNum, ubMte2InnerSize,
+        VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE, ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
 };
 
 // Dtype: A16
@@ -377,8 +391,8 @@ template <
     uint32_t ubMte2BufNum, bool hasAntiquantOffset, uint64_t AIV_NUM>
 struct ConfigBAntiquantScmc<
     HighBitType, ScaleType, true, bTrans, xType, wType, ubMte2InnerSize, ubMte2BufNum, hasAntiquantOffset, AIV_NUM,
-    QuantType::MX> {
-    static constexpr uint64_t UB_OUT_BUF_NUM = QUADRUPLE_BUFFER_NUM;
+    Cmct::Gemm::QuantType::MX> {
+    static constexpr uint64_t UB_OUT_BUF_NUM = Cmct::Gemm::QUADRUPLE_BUFFER_NUM;
     static constexpr uint64_t UB_IN_SIZE = 64;
     static constexpr uint64_t UB_OUT_SIZE = 128;
     static constexpr uint64_t SCALE_SIZE = 8;
@@ -386,14 +400,13 @@ struct ConfigBAntiquantScmc<
     static constexpr uint64_t ANTIQUANT_SCALE_AFTER_CAST_SIZE = 16;
     static constexpr uint64_t VF_N = static_cast<uint64_t>(32 * KB_ELEM<HighBitType> / ubMte2InnerSize);
     static constexpr uint64_t VF_K = static_cast<uint64_t>(ubMte2InnerSize);
-    using Type = Prologue::BAntiquantScmc<
-        Arch::Ascend910_95, HighBitType, ScaleType, !bTrans, true, AIV_NUM, hasAntiquantOffset, ubMte2BufNum,
-        ubMte2InnerSize, VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE,
-        ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
+    using Type = Cmct::Prologue::BAntiquantScmc<
+        Ascend910_95, HighBitType, ScaleType, !bTrans, true, AIV_NUM, hasAntiquantOffset, ubMte2BufNum, ubMte2InnerSize,
+        VF_N, VF_K, UB_OUT_BUF_NUM, UB_IN_SIZE, UB_OUT_SIZE, SCALE_SIZE, OFFSET_SIZE, ANTIQUANT_SCALE_AFTER_CAST_SIZE>;
 };
 
 template <
-    uint32_t UbMte2InnerSize, uint32_t UbMte2BufNum, bool TransA, bool TransB, QuantType AntiquantType,
+    uint32_t UbMte2InnerSize, uint32_t UbMte2BufNum, bool TransA, bool TransB, Cmct::Gemm::QuantType AntiquantType,
     bool HasAntiquantOffset, bool IsBiasFp32, bool IsWeightNz>
 struct ScmcKernel {
 #if defined(__DAV_310R6__)
@@ -415,23 +428,23 @@ struct ScmcKernel {
     using ScaleType = GemmType<DTYPE_ANTIQUANT_SCALE, AscendC::Layout<ShapeScale, StrideAntiquantScale>>;
 
     using ShapeC = AscendC::Std::tuple<uint64_t, uint64_t>;
-    using StrideC = AscendC::Std::tuple<uint64_t, ::Act::Gemm::_1>;
+    using StrideC = AscendC::Std::tuple<uint64_t, Cmct::Gemm::_1>;
     using CType = GemmType<DTYPE_Y, AscendC::Layout<ShapeC, StrideC>>;
 
     using DtypeBias = AscendC::Std::conditional_t<IsBiasFp32, float, DTYPE_X>;
     using BiasType =
-        GemmType<DtypeBias, AscendC::Layout<AscendC::Std::tuple<uint64_t>, AscendC::Std::tuple<::Act::Gemm::_1>>>;
+        GemmType<DtypeBias, AscendC::Layout<AscendC::Std::tuple<uint64_t>, AscendC::Std::tuple<Cmct::Gemm::_1>>>;
 
     using DispatchPolicyMmad = MmadAPrefetchBAntiquantScmc<SUB_BLOCK_NUM>;
-    using BlockMmad = Block::BlockMmadAct<DispatchPolicyMmad, TileShapeL1, TileShapeL0, AType, BType, CType, BiasType>;
+    using BlockMmad = BlockMmad<DispatchPolicyMmad, TileShapeL1, TileShapeL0, AType, BType, CType, BiasType>;
 
     using DispatchPolicyPrologue = typename ConfigBAntiquantScmc<
         DTYPE_X, DTYPE_ANTIQUANT_SCALE, IsWeightNz, TransB, DTYPE_X, DTYPE_WEIGHT, UbMte2InnerSize, UbMte2BufNum,
         HasAntiquantOffset, SUB_BLOCK_NUM, AntiquantType>::Type;
-    using BlockPrologue = Prologue::Block::BlockPrologue<DispatchPolicyPrologue, BType, ScaleType, TileShapeL1>;
+    using BlockPrologue = BlockPrologue<DispatchPolicyPrologue, BType, ScaleType, TileShapeL1>;
 
-    using Kernel = Kernel::KernelMatmulAPrefetchBAntiquant<
-        ProblemShape, BlockMmad, BlockPrologue, Scheduler::TileSchedulerTailResplitExpanded>;
+    using Kernel =
+        KernelMatmulAPrefetchBAntiquant<ProblemShape, BlockMmad, BlockPrologue, BlockSchedulerTailResplitExpanded>;
 
     __aicore__ inline void operator()(
         GM_ADDR x, GM_ADDR weight, GM_ADDR antiquantScale, GM_ADDR antiquantOffset, GM_ADDR quantScale,
@@ -449,9 +462,9 @@ struct ScmcKernel {
                 XWeightStride<!TransA, false, DTYPE_X, DTYPE_WEIGHT>{}(tilingDataIn.mSize, tilingDataIn.kSize)),
             .layoutC = AscendC::MakeLayout(
                 AscendC::MakeShape(tilingDataIn.mSize, tilingDataIn.nSize),
-                AscendC::MakeStride(tilingDataIn.nSize, ::Act::Gemm::_1{})),
+                AscendC::MakeStride(tilingDataIn.nSize, Cmct::Gemm::_1{})),
             .layoutBias =
-                AscendC::MakeLayout(AscendC::MakeShape(tilingDataIn.nSize), AscendC::MakeStride(::Act::Gemm::_1{}))};
+                AscendC::MakeLayout(AscendC::MakeShape(tilingDataIn.nSize), AscendC::MakeStride(Cmct::Gemm::_1{}))};
         typename BlockPrologue::Arguments prologueArgs{
             .ptrB = weight,
             .ptrScale = antiquantScale,
@@ -465,7 +478,7 @@ struct ScmcKernel {
                     tilingDataIn.nSize, tilingDataIn.kSize, tilingDataIn.groupSize)),
             .antiQuantGroupSize = tilingDataIn.groupSize};
 
-        typename Scheduler::TileSchedulerTailResplitExpanded::Arguments schedulerArgs{};
+        typename BlockSchedulerTailResplitExpanded::Arguments schedulerArgs{};
 
         typename Kernel::Arguments args{
             .problemShape = problemShape, .mmad = mmadArgs, .prologue = prologueArgs, .scheduler = schedulerArgs};
@@ -478,12 +491,12 @@ struct ScmcKernel {
 template <
     int TemplateCustom, bool TransA, bool TransB, int AntiquantType, bool HasAntiquantOffset, bool IsBiasFp32,
     bool IsWeightNz>
-DEVICE void InvokeActKernel(
+__aicore__ inline void InvokeKernel(
     GM_ADDR x, GM_ADDR weight, GM_ADDR antiquantScale, GM_ADDR antiquantOffset, GM_ADDR quantScale, GM_ADDR quantOffset,
     GM_ADDR bias, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
 {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
-    static constexpr QuantType ANTIQUANT_TYPE = static_cast<QuantType>(AntiquantType);
+    static constexpr Cmct::Gemm::QuantType ANTIQUANT_TYPE = static_cast<Cmct::Gemm::QuantType>(AntiquantType);
 
     static constexpr bool B8 =
         IsSameType<DTYPE_WEIGHT, int8_t>::value || IsSameType<DTYPE_WEIGHT, float8_e5m2_t>::value ||
@@ -499,7 +512,7 @@ DEVICE void InvokeActKernel(
         UB_MTE2_INNER_SIZE, UB_MTE2_BUF_NUM, TransA, TransB, ANTIQUANT_TYPE, HasAntiquantOffset, IsBiasFp32,
         IsWeightNz>{}(x, weight, antiquantScale, antiquantOffset, quantScale, quantOffset, bias, y, workspace, tiling);
 }
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act
+} // namespace WeightQuantBatchMatmulV2
 
 #define KERNEL_PARAMS x, weight, antiquantScale, antiquantOffset, quantScale, quantOffset, bias, y, workspace, tiling
 

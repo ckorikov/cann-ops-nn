@@ -7,10 +7,21 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-#ifndef PROLOGUE_DISPATCH_POLICY_H
-#define PROLOGUE_DISPATCH_POLICY_H
-#include "../constant.h"
-namespace WeightQuantBatchMatmulV2::Arch35::Act::Prologue {
+
+/*!
+ * \file dispatch_policy.h
+ * \brief
+ */
+#ifndef CMCT_INCLUDE_PROLOGUE_DISPATCH_POLICY_H
+#define CMCT_INCLUDE_PROLOGUE_DISPATCH_POLICY_H
+
+#include "../utils/constant.h"
+
+namespace Cmct::Prologue {
+using Cmct::Gemm::KB_ELEM;
+
+struct BCastScsc{};
+
 template <
     typename ArchTag_, typename HighBitType, typename ScaleType, bool InnerK, bool WeightNz, uint64_t AivNum,
     bool HasOffset, uint64_t UbInBufNum, uint64_t InnerSize, uint64_t VfN, uint64_t VfK, uint64_t UbOutBufNum,
@@ -49,6 +60,6 @@ struct BAntiquantScmc {
     static constexpr uint64_t HIGH_BIT_DATA_UB_SINGLE_BUFFER_SIZE =
         HIGH_BIT_DATA_UB_TOTAL_SIZE / UB_WEIGHT_OUTPUT_HIGH_BIT_BUFFER_NUM;
 };
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act::Prologue
+}  // namespace Cmct::Prologue
 
 #endif

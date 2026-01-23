@@ -15,19 +15,19 @@
 #ifndef KERNEL_MATMUL_A_PREFETCH_B_ANTIQUANT_H
 #define KERNEL_MATMUL_A_PREFETCH_B_ANTIQUANT_H
 
-#include "act/utils/integral_constant.h"
-#include "act/utils/tuple_utils.h"
+#include "../utils/integral_constant.h"
+#include "../utils/tuple_utils.h"
 #include "kernel_operator.h"
 #include "kernel_operator_list_tensor_intf.h"
 #include "lib/matmul_intf.h"
-#include "../constant.h"
 #include "../prologue/constant.h"
+#include "../utils/constant.h"
 #include "../utils/math_utils.h"
 #include "../utils/underscore.h"
 #include "../utils/tensor_utils.h"
-namespace WeightQuantBatchMatmulV2::Arch35::Act::Kernel {
+namespace Cmct::Gemm::Kernel {
 
-using ::Act::Gemm::Get;
+using Cmct::Gemm::Get;
 using AscendC::MakeCoord;
 using AscendC::MakeLayout;
 using AscendC::MakeShape;
@@ -176,7 +176,7 @@ private:
         if constexpr (ANTIQUANT_TYPE == QuantType::PER_TENSOR) {
             return scaleOffset;
         } else if constexpr (ANTIQUANT_TYPE == QuantType::PER_CHANNEL) {
-            return GetTile(scaleOffset, MakeCoord(coordN, _), MakeShape(tileN, ::Act::Gemm::_1{}));
+            return GetTile(scaleOffset, MakeCoord(coordN, _), MakeShape(tileN, Cmct::Gemm::_1{}));
         } else if constexpr (ANTIQUANT_TYPE == QuantType::PER_GROUP) {
             return GetTile(scaleOffset, MakeCoord(coordN, _), MakeShape(tileN, Get<1>(scaleOffset.GetShape())));
         } else if constexpr (ANTIQUANT_TYPE == QuantType::MX) {
@@ -193,7 +193,7 @@ private:
         if constexpr (IsPrivate) {
             return GetTile(
                 weight, MakeCoord(MakeCoord(_, coordN / 16), MakeCoord(_, _)),
-                MakeShape(MakeShape(::Act::Gemm::_16{}, Act::CeilDiv(tileN, 16UL)), Get<1>(weight.GetShape())));
+                MakeShape(MakeShape(Cmct::Gemm::_16{}, Cmct::CeilDiv(tileN, 16UL)), Get<1>(weight.GetShape())));
         } else {
             return GetTile(weight, MakeCoord(coordN, _), MakeShape(tileN, Get<1>(weight.GetShape())));
         }
@@ -209,6 +209,6 @@ private:
         }
     }
 };
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act::Kernel
+} // namespace Cmct::Gemm::Kernel
 
 #endif

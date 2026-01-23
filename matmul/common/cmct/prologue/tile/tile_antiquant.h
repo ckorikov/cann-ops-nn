@@ -10,7 +10,7 @@
 #ifndef PROLOGUE_TILE_ANTIQUANT_H
 #define PROLOGUE_TILE_ANTIQUANT_H
 
-namespace WeightQuantBatchMatmulV2::Arch35::Act::Prologue::Tile {
+namespace Cmct::Prologue::Tile {
 
 template <int32_t N_, int32_t K_, bool HasOffset>
 struct AntiquantFixTile {
@@ -52,7 +52,7 @@ __aicore__ inline void Antiquant(
         AscendC::Std::remove_cvref_t<TensorScale>, AscendC::Std::remove_cvref_t<TensorOffset>,
         AscendC::Std::remove_cvref_t<Shape>>::Run(tensorOut, tensorIn, tensorScale, tensorOffset, shape);
 }
-} // namespace WeightQuantBatchMatmulV2::Arch35::Act::Prologue::Tile
+} // namespace Cmct::Prologue::Tile
 
 #include "antiquant_nd_nk.h"
 #include "antiquant_nd_kn.h"
