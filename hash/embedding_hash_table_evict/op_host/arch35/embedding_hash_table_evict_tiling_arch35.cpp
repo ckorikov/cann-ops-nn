@@ -42,13 +42,8 @@ enum class ATTR_INDEX : uint32_t {
     CONST_VAL = 3,
 };
 
-ge::graphStatus TilingForEmbeddingHashTableEvict(gert::TilingContext *context)
+static ge::graphStatus FillTilingAttrs(gert::TilingContext *context, EmbeddingHashTableEvictTilingData &tiling)
 {
-    const auto *compile_info = reinterpret_cast<const EmbeddingHashTableEvictCompileInfo*>(context->GetCompileInfo());
-    OP_CHECK_NULL_WITH_CONTEXT(context, compile_info);
-
-    EmbeddingHashTableEvictTilingData tiling;
-
     auto attrs = context->GetAttrs();
     OP_CHECK_NULL_WITH_CONTEXT(context, attrs);
 
@@ -66,20 +61,33 @@ ge::graphStatus TilingForEmbeddingHashTableEvict(gert::TilingContext *context)
     auto initMode = attrs->GetAttrPointer<char>(static_cast<uint32_t>(ATTR_INDEX::INIT_MODE));
     tiling.set_initMode(initMode == nullptr ? INIT_MODE_CONST : ((std::strcmp(initMode, "constant") == 0) ? INIT_MODE_CONST : INIT_MODE_RANDOM));
 
+    return ge::GRAPH_SUCCESS;
+}
+
+static ge::graphStatus FillKeyInfo(gert::TilingContext *context,
+    const EmbeddingHashTableEvictCompileInfo *compile_info, EmbeddingHashTableEvictTilingData &tiling, int64_t &keyNum,
+    int64_t &usedThreadNum)
+{
     const auto keyTensorShape = context->GetInputShape(static_cast<uint32_t>(INPUT_INDEX::KEYS));
     OP_CHECK_NULL_WITH_CONTEXT(context, keyTensorShape);
-    int64_t keyNum = keyTensorShape->GetStorageShape().GetShapeSize();
+    keyNum = keyTensorShape->GetStorageShape().GetShapeSize();
     tiling.set_keyNum(keyNum);
 
-    int64_t usedThreadNum = std::min(compile_info->maxThreadNum, MAX_THREAD_NUM);
+    usedThreadNum = std::min(compile_info->maxThreadNum, MAX_THREAD_NUM);
     tiling.set_usedThreadNum(usedThreadNum);
 
+    return ge::GRAPH_SUCCESS;
+}
+
+static ge::graphStatus CheckInputTypes(gert::TilingContext *context)
+{
     auto keysDesc = context->GetInputDesc(static_cast<uint32_t>(INPUT_INDEX::KEYS));
     OP_CHECK_NULL_WITH_CONTEXT(context, keysDesc);
     auto keyDataType = keysDesc->GetDataType();
     if (keyDataType != ge::DT_INT64) {
         OP_LOGE(context->GetNodeName(), "Invalid data type of keys, only int64_t available.");
         return ge::GRAPH_FAILED;
+    }
 
     auto sampledValuesDesc = context->GetOptionalInputDesc(static_cast<uint32_t>(INPUT_INDEX::SAMPLED_VALUES));
     if (sampledValuesDesc != nullptr) {
@@ -90,14 +98,46 @@ ge::graphStatus TilingForEmbeddingHashTableEvict(gert::TilingContext *context)
         }
     }
 
+    return ge::GRAPH_SUCCESS;
+}
+
+static ge::graphStatus FinalizeTiling(gert::TilingContext *context, EmbeddingHashTableEvictTilingData &tiling,
+    int64_t keyNum, int64_t usedThreadNum, uint32_t coreNum)
+{
     context->SetTilingKey(0);
-    context->SetBlockDim(std::min(static_cast<uint32_t>(CeilDiv(keyNum, usedThreadNum)), compile_info->coreNum));
+    context->SetBlockDim(std::min(static_cast<uint32_t>(CeilDiv(keyNum, usedThreadNum)), coreNum));
     tiling.SaveToBuffer(context->GetRawTilingData()->GetData(), context->GetRawTilingData()->GetCapacity());
     context->GetRawTilingData()->SetDataSize(tiling.GetDataSize());
 
     size_t *workspace = context->GetWorkspaceSizes(1);
     OP_CHECK_NULL_WITH_CONTEXT(context, workspace);
     workspace[0] = ASCENDC_TOOLS_WORKSPACE;
+
+    return ge::GRAPH_SUCCESS;
+}
+
+ge::graphStatus TilingForEmbeddingHashTableEvict(gert::TilingContext *context)
+{
+    const auto *compile_info = reinterpret_cast<const EmbeddingHashTableEvictCompileInfo*>(context->GetCompileInfo());
+    OP_CHECK_NULL_WITH_CONTEXT(context, compile_info);
+
+    EmbeddingHashTableEvictTilingData tiling;
+
+    if (FillTilingAttrs(context, tiling) != ge::GRAPH_SUCCESS) {
+        return ge::GRAPH_FAILED;
+    }
+
+    int64_t keyNum = 0;
+    int64_t usedThreadNum = 0;
+    if (FillKeyInfo(context, compile_info, tiling, keyNum, usedThreadNum) != ge::GRAPH_SUCCESS) {
+        return ge::GRAPH_FAILED;
+    }
+    if (CheckInputTypes(context) != ge::GRAPH_SUCCESS) {
+        return ge::GRAPH_FAILED;
+    }
+    if (FinalizeTiling(context, tiling, keyNum, usedThreadNum, compile_info->coreNum) != ge::GRAPH_SUCCESS) {
+        return ge::GRAPH_FAILED;
+    }
 
     return ge::GRAPH_SUCCESS;
 }
