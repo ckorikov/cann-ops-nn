@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
  * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
@@ -71,11 +71,11 @@ aclnnStatus aclnnMishGetWorkspaceSize(const aclTensor* self, aclTensor* out, uin
 
   // 固定写法，创建OpExecutor
   auto uniqueExecutor = CREATE_EXECUTOR();
-  CHECK_RET(uniqueExecutor.get() != nullptr, ACLNN_ERR_INNER_CREATE_EXECUTOR);
+  CHECK_RET(uniqueExecutor.get() != nullptr, 1);
 
   // 固定写法，参数检查
   auto ret = CheckParams(self, out);
-  CHECK_RET(ret == ACLNN_SUCCESS, ret);
+  CHECK_RET(ret == ACLNN_SUCCESS, 2);
 
   // 空Tensor处理
   if (self->IsEmpty()) {
@@ -86,15 +86,15 @@ aclnnStatus aclnnMishGetWorkspaceSize(const aclTensor* self, aclTensor* out, uin
 
   // self如果非连续，需要转换
   auto selfContiguous = l0op::Contiguous(self, uniqueExecutor.get());
-  CHECK_RET(selfContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+  CHECK_RET(selfContiguous != nullptr, 3);
 
   // 调用l0算子进行计算
   auto mishResult = l0op::Mish(selfContiguous, uniqueExecutor.get());
-  CHECK_RET(mishResult != nullptr, ACLNN_ERR_INNER_NULLPTR);
+  CHECK_RET(mishResult != nullptr, 4);
 
   // 如果出参out是非连续Tensor，需要把计算完的连续Tensor转非连续
   auto viewCopyResult = l0op::ViewCopy(mishResult, out, uniqueExecutor.get());
-  CHECK_RET(viewCopyResult != nullptr, ACLNN_ERR_INNER_NULLPTR);
+  CHECK_RET(viewCopyResult != nullptr, 5);
 
   // 固定写法，获取计算过程中需要使用的workspace大小
   *workspaceSize = uniqueExecutor->GetWorkspaceSize();
