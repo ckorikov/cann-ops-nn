@@ -457,6 +457,54 @@ static bool IsRouteToUpdate(const aclTensor *x, const op::Shape &selfShape, cons
     return true;
 }
 
+static bool IsMeetScatterAddShape(const op::Shape &selfShape, const op::Shape &indexShape, const op::Shape &updatesShape, int64_t dim)
+{
+    int64_t varDimNum = static_cast<int64_t>(selfShape.GetDimNum());
+    // scatterElement要求输入3个shape维度相等，scatterAdd要求update.shape = indicesShape + varShape[1:]
+    if (dim != 0 || (static_cast<int32_t>(updatesShape.GetDim(0)) != static_cast<int32_t>(indexShape.GetDim(0)))) {
+        return false;
+    }
+
+    for (int64_t i = 1; i < varDimNum; i++) {
+        if (static_cast<int64_t>(updatesShape.GetDim(i)) != static_cast<int64_t>(selfShape.GetDim(i)) ||
+            static_cast<int64_t>(updatesShape.GetDim(i)) != static_cast<int64_t>(indexShape.GetDim(i))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static aclnnStatus ExecScatterNoTranspose(
+    const aclTensor* self, int64_t dim, const aclTensor* index, const aclTensor* src, int64_t reduce, aclTensor* out,
+    aclOpExecutor* executor) {
+    auto selfContiguous = l0op::Contiguous(self, executor);
+    CHECK_RET(selfContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto indexContiguous = l0op::Contiguous(index, executor);
+    CHECK_RET(indexContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto srcContiguous = l0op::Contiguous(src, executor);
+    CHECK_RET(srcContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto reduction = GetReduceStr(reduce);
+    auto isCopy = self->GetData() != out->GetData();
+
+    if (isCopy) {
+        auto selfCopy = executor->AllocTensor(self->GetViewShape(), self->GetDataType());
+        CHECK_RET(selfCopy != nullptr, ACLNN_ERR_INNER_NULLPTR);
+        auto copyResult = l0op::TensorMove(selfContiguous, selfCopy, executor);
+        CHECK_RET(copyResult != nullptr, ACLNN_ERR_INNER_NULLPTR);
+        auto scatterRes = l0op::ScatterElementsNoTranspose(selfCopy, indexContiguous, srcContiguous, dim, reduction, executor);
+        CHECK_RET(scatterRes != nullptr, ACLNN_ERR_INNER_NULLPTR);
+        auto viewCopyResult = l0op::ViewCopy(scatterRes, out, executor);
+        CHECK_COND(viewCopyResult != nullptr, ACLNN_ERR_INNER_NULLPTR, "viewCopy output failed!");
+        return ACLNN_SUCCESS;
+    } else {
+        auto scatterRes = l0op::ScatterElementsNoTranspose(selfContiguous, indexContiguous, srcContiguous, dim, reduction, executor);
+        CHECK_RET(scatterRes != nullptr, ACLNN_ERR_INNER_NULLPTR);
+        auto viewCopyResult = l0op::ViewCopy(scatterRes, out, executor);
+        CHECK_COND(viewCopyResult != nullptr, ACLNN_ERR_INNER_NULLPTR, "viewCopy output failed!");
+        return ACLNN_SUCCESS;
+    }
+}
+
 static aclnnStatus ExecScatterBase(
     const aclTensor* self, int64_t dim, const aclTensor* index, const aclTensor* src, int64_t reduce, aclTensor* out,
     aclOpExecutor* executor)
@@ -631,13 +679,18 @@ static aclnnStatus ExecScatterGetWorkspaceSize(
 {
     auto uniqueExecutor = CREATE_EXECUTOR();
     CHECK_COND(uniqueExecutor.get() != nullptr, ACLNN_ERR_INNER_CREATE_EXECUTOR, "CREATE_EXECUTOR failed!");
-
-    auto ret = ExecScatterBase(self, dim, index, src, reduce, out, uniqueExecutor.get());
-
-    *workspaceSize = uniqueExecutor->GetWorkspaceSize();
-    uniqueExecutor.ReleaseTo(executor);
-
-    return ret;
+    bool supportNoTranspose = l0op::SupportNoTranspose(self, index, src, dim, GetReduceStr(reduce));
+    if (supportNoTranspose) {
+        auto ret = ExecScatterNoTranspose(self, dim, index, src, reduce, out, uniqueExecutor.get());
+        *workspaceSize = uniqueExecutor->GetWorkspaceSize();
+        uniqueExecutor.ReleaseTo(executor);
+        return ret;
+    } else {
+        auto ret = ExecScatterBase(self, dim, index, src, reduce, out, uniqueExecutor.get());
+        *workspaceSize = uniqueExecutor->GetWorkspaceSize();
+        uniqueExecutor.ReleaseTo(executor);
+        return ret;
+    }
 }
 
 static aclnnStatus ExecScatterValueGetWorkspaceSize(
@@ -656,18 +709,25 @@ static aclnnStatus ExecScatterValueGetWorkspaceSize(
         isTensorComplex(self) || !isScalarComplex(value), ACLNN_ERR_PARAM_INVALID,
         "When value is COMPLEX, the data type of self must be COMPLEX.");
     auto src = uniqueExecutor.get()->ConvertToTensor(value, self->GetDataType());
-    if (self->GetViewShape().GetDimNum() != 0) {
+    bool supportNoTranspose = l0op::SupportNoTranspose(self, index, src, dim, GetReduceStr(reduce));
+    if (self->GetViewShape().GetDimNum() != 0 && !supportNoTranspose) {
         auto indexShape = GetTensorShape(index, uniqueExecutor.get());
         CHECK_COND(indexShape != nullptr, ACLNN_ERR_INNER_NULLPTR, "get indexShape failed!");
         src = l0op::BroadcastTo(src, indexShape, uniqueExecutor.get());
         CHECK_COND(src != nullptr, ACLNN_ERR_INNER_NULLPTR, "value broadcast failed!");
     }
 
-    auto ret = ExecScatterBase(self, dim, index, src, reduce, out, uniqueExecutor.get());
-
-    *workspaceSize = uniqueExecutor->GetWorkspaceSize();
-    uniqueExecutor.ReleaseTo(executor);
-    return ret;
+    if (supportNoTranspose) {
+        auto ret = ExecScatterNoTranspose(self, dim, index, src, reduce, out, uniqueExecutor.get());
+        *workspaceSize = uniqueExecutor->GetWorkspaceSize();
+        uniqueExecutor.ReleaseTo(executor);
+        return ret;
+    } else {
+        auto ret = ExecScatterBase(self, dim, index, src, reduce, out, uniqueExecutor.get());
+        *workspaceSize = uniqueExecutor->GetWorkspaceSize();
+        uniqueExecutor.ReleaseTo(executor);
+        return ret;
+    }
 }
 
 // 非inplace
