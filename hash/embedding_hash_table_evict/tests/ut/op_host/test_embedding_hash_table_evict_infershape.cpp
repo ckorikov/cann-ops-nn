@@ -41,7 +41,16 @@ TEST_F(EmbeddingHashTableEvictProtoTest, embedding_hash_table_evict_infer_shape_
     fe::PlatformInfoManager::Instance().platform_info_map_["Ascend910_95"] = platformInfo;
     fe::PlatformInfoManager::Instance().SetOptionalCompilationInfo(optiCompilationInfo);
 
-    auto inferShapeFunc = gert::OpImplRegistry::GetInstance().GetOpImpl("EmbeddingHashTableEvict")->infer_shape;
+    auto opImpl = gert::OpImplRegistry::GetInstance().GetOpImpl("EmbeddingHashTableEvict");
+    if (opImpl == nullptr) {
+        std::cout << "EmbeddingHashTableEvict opImpl is null; check libophost_nn_ut.so registration." << std::endl;
+    }
+    ASSERT_NE(opImpl, nullptr);
+    auto inferShapeFunc = opImpl->infer_shape;
+    if (inferShapeFunc == nullptr) {
+        std::cout << "EmbeddingHashTableEvict infer_shape is null." << std::endl;
+    }
+    ASSERT_NE(inferShapeFunc, nullptr);
 
     gert::StorageShape table_shape = {{5}, {5}};
     gert::StorageShape keys_shape = {{8}, {8}};
