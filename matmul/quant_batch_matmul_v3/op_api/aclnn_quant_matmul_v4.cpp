@@ -678,7 +678,7 @@ static aclnnStatus CheckParams910_95(TupleTensor mandatoryTensors, TupleTensor o
     return qmmV3Checker.CheckParams();
 }
 
-static aclnnStatus CheckWeightNzParams910_95(const aclTensor *x1, const aclTensor *x2, const aclTensor *out)
+static aclnnStatus CheckWeightNzParams910_95(const aclTensor *x1, const aclTensor *x2)
 {
     if (GetCurrentPlatformInfo().GetSocVersion() != SocVersion::ASCEND910_95) {
         return ACLNN_SUCCESS;
@@ -1219,7 +1219,7 @@ aclnnStatus aclnnQuantMatmulWeightNzGetWorkspaceSize(const aclTensor *x1, const 
     if (!checkNotSupportParam(yScale, x1Offset, yOffset, groupSize)) {
         return ACLNN_ERR_PARAM_INVALID;
     }
-    auto ret = CheckWeightNzParams910_95(x1, x2, out);
+    auto ret = CheckWeightNzParams910_95(x1, x2);
     CHECK_RET(ret == ACLNN_SUCCESS, ret);
     if (x2 == nullptr) {
         OP_LOGE(ACLNN_ERR_PARAM_INVALID, "QuantMatmul WeightNz do not support x2 is nullptr.");
