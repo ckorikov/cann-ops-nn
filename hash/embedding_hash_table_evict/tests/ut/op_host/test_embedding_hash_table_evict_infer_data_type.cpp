@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file test_embedding_hash_table_evict_infershape.cpp
+ * \file test_embedding_hash_table_evict_infer_data_type.cpp
  * \brief
  */
 
@@ -31,7 +31,7 @@ protected:
     static void TearDownTestCase() { std::cout << "EmbeddingHashTableEvict Proto Test TearDown" << std::endl; }
 };
 
-TEST_F(EmbeddingHashTableEvictProtoTest, embedding_hash_table_evict_infer_shape_test1)
+TEST_F(EmbeddingHashTableEvictProtoTest, embedding_hash_table_evict_infer_datatype_test1)
 {
     fe::PlatformInfo platformInfo;
     fe::OptionalInfo optiCompilationInfo;
@@ -46,29 +46,25 @@ TEST_F(EmbeddingHashTableEvictProtoTest, embedding_hash_table_evict_infer_shape_
         std::cout << "EmbeddingHashTableEvict opImpl is null; check libophost_nn_ut.so registration." << std::endl;
     }
     ASSERT_NE(opImpl, nullptr);
-    auto inferShapeFunc = opImpl->infer_shape;
-    if (inferShapeFunc == nullptr) {
-        std::cout << "EmbeddingHashTableEvict infer_shape is null." << std::endl;
+    auto inferDataTypeFunc = opImpl->infer_datatype;
+    if (inferDataTypeFunc == nullptr) {
+        std::cout << "EmbeddingHashTableEvict infer_datatype is null." << std::endl;
     }
-    ASSERT_NE(inferShapeFunc, nullptr);
+    ASSERT_NE(inferDataTypeFunc, nullptr);
 
-    gert::StorageShape table_shape = {{5}, {5}};
-    gert::StorageShape keys_shape = {{8}, {8}};
-    gert::StorageShape sampled_values_shape = {{16}, {16}};
+    auto table_handle_dtype = ge::DT_INT64;
+    auto keys_dtype = ge::DT_INT64;
+    auto sampled_values_dtype = ge::DT_FLOAT;
 
-    auto holder = gert::InferShapeContextFaker()
+    auto holder = gert::InferDataTypeContextFaker()
                       .NodeIoNum(3, 0)
                       .IrInputNum(3)
-                      .InputShapes({&table_shape, &keys_shape, &sampled_values_shape})
                       .NodeInputTd(0, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeInputTd(1, ge::DT_INT64, ge::FORMAT_ND, ge::FORMAT_ND)
                       .NodeInputTd(2, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
-                      .NodeAttrs({{"table_cap", Ops::NN::AnyValue::CreateFrom<int64_t>(1024)},
-                                  {"embedding_dim", Ops::NN::AnyValue::CreateFrom<int64_t>(2)},
-                                  {"init_mode", Ops::NN::AnyValue::CreateFrom<std::string>("random")},
-                                  {"const_val", Ops::NN::AnyValue::CreateFrom<float>(0.0f)}})
+                      .InputDataTypes({&table_handle_dtype, &keys_dtype, &sampled_values_dtype})
                       .Build();
 
-    ASSERT_EQ(inferShapeFunc(holder.GetContext<gert::InferShapeContext>()), ge::GRAPH_SUCCESS);
+    ASSERT_EQ(inferDataTypeFunc(holder.GetContext<gert::InferDataTypeContext>()), ge::GRAPH_SUCCESS);
 }
 } // namespace
