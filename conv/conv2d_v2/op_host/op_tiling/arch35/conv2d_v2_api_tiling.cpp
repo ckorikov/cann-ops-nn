@@ -456,12 +456,16 @@ uint32_t Conv2dTiling::CalcAL1SpaceSize(optiling::TConv2DTiling& tiling)
 
     uint64_t dilatedKernelH = (tiling.get_kernelH() - 1) * tiling.get_dilationH() + 1;
     if (outputOrder == static_cast<int8_t>(OutputOrder::M)) {
-        uint64_t mL1Max = tiling.get_hoL1() < tiling.get_singleCoreHo() ? tiling.get_hoL1() : tiling.get_singleCoreHo();
-        uint64_t hoL1Max = std::min(mL1Max / tiling.get_orgWo() + CONST_VALUE_2, tiling.get_orgHo());
-        uint64_t hiAL1Max = (hoL1Max - 1) * tiling.get_strideH() + dilatedKernelH;
-        hiAL1Max = hiAL1Max > tiling.get_orgHi() ? tiling.get_orgHi() : hiAL1Max;
+        if (isC04Flag && tiling.get_innerBatch() > 1) {
+            aL1SpaceSize = C04_CIN_SIZE * tiling.get_orgHi() * tiling.get_orgWi();
+        } else {
+            uint64_t mL1Max = tiling.get_hoL1() < tiling.get_singleCoreHo() ? tiling.get_hoL1() : tiling.get_singleCoreHo();
+            uint64_t hoL1Max = std::min(mL1Max / tiling.get_orgWo() + CONST_VALUE_2, tiling.get_orgHo());
+            uint64_t hiAL1Max = (hoL1Max - 1) * tiling.get_strideH() + dilatedKernelH;
+            hiAL1Max = hiAL1Max > tiling.get_orgHi() ? tiling.get_orgHi() : hiAL1Max;
 
-        aL1SpaceSize = tiling.get_cinAInCore() * hiAL1Max * tiling.get_orgWi();
+            aL1SpaceSize = tiling.get_cinAInCore() * hiAL1Max * tiling.get_orgWi();
+        }
     } else {
         uint64_t hiAL1Max = (tiling.get_hoL1() - 1) * tiling.get_strideH() + dilatedKernelH;
         hiAL1Max = hiAL1Max > tiling.get_orgHi() ? tiling.get_orgHi() : hiAL1Max;
@@ -479,8 +483,8 @@ uint32_t Conv2dTiling::CalcAL1SpaceSize(optiling::TConv2DTiling& tiling)
             aL1SpaceSize = tiling.get_cinAInCore() * hiAL1Max * wiAL1Max;
         }
     }
-    aL1SpaceSize = AlignB(aL1SpaceSize * fmapSize * tiling.get_innerBatch(), C0_SIZE);
-
+    aL1SpaceSize = AlignB(aL1SpaceSize * fmapSize , C0_SIZE) * tiling.get_innerBatch();
+    
     return static_cast<uint32_t>(aL1SpaceSize);
 }
 
@@ -674,9 +678,9 @@ void Conv2dTiling::SetRoundMode(int8_t roundMode)
     attrInfo.roundMode = roundMode;
 }
 
-void Conv2dTiling::SetDisContinuousFlag(bool disContinuousFlag)
+void Conv2dTiling::SetDisContinuousFlag(bool disContinuous)
 {
-    this->disContinuousFlag = disContinuousFlag;
+    this->disContinuousFlag = disContinuous;
 }
 
 void Conv2dTiling::SetGroups(int32_t groups)
