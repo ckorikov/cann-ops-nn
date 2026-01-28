@@ -65,6 +65,7 @@ constexpr int64_t NUM_TWO = 2;
 constexpr int64_t WEIGHT_DIM_LIMIT = 128L;
 constexpr uint64_t TILING_KEY_SIMT_1D = 300;
 constexpr uint64_t TILING_KEY_SIMT_2D = 400;
+constexpr uint64_t TILING_KEY_SIMT_EMPTY = 500;
 
 bool EmbeddingBagRegBaseTiling::IsCapable()
 {
@@ -159,6 +160,10 @@ ge::graphStatus EmbeddingBagRegBaseTiling::GetShapeAttrsInfo()
         numBags_ = indiceShape.GetDim(0);
         indiceSize_ = indiceShape.GetDim(1);
     }
+    std::cout << "embeddingDim_" << embeddingDim_ << std::endl;
+    std::cout << "indiceSize_" << indiceSize_ << std::endl;
+
+    OP_LOGD(opName, "EmbeddingBag after GetShapeAttrsInfo.");
     return ge::GRAPH_SUCCESS;
 }
 
@@ -474,14 +479,24 @@ ge::graphStatus EmbeddingBagRegBaseTiling::DoOpTiling()
         usedCoreNum_ = 1;
         return ge::GRAPH_SUCCESS;
     }
+    if (embeddingDim_ == 0){
+        isSimt_ = 1;
+        SetTilingData();
+        OP_LOGD(opName, "EmbeddingBag empty set simt.");
+        return ge::GRAPH_SUCCESS;
+    }
     
     AutoTiling();
+    OP_LOGD(opName, "EmbeddingBag after AutoTiling.");
     if (isNeedOffset_ == 1) {
         Compute1DFactor();
+        OP_LOGD(opName, "EmbeddingBag after Compute1DFactor.");
     } else {
         Compute2DFactor();
+        OP_LOGD(opName, "EmbeddingBag after Compute2DFactor.");
     }
     SetTilingData();
+    OP_LOGD(opName, "EmbeddingBag after SetTilingData.");
     return ge::GRAPH_SUCCESS;
 }
 
@@ -494,6 +509,15 @@ ge::graphStatus EmbeddingBagRegBaseTiling::DoLibApiTiling()
 uint64_t EmbeddingBagRegBaseTiling::GetTilingKey() const
 {
     uint64_t tilingKey = 0;
+    if (embeddingDim_ == 0){
+        tilingKey = TILING_KEY_SIMT_EMPTY;
+        tilingKey += (offsetsType_ == indicesType_) ? 0 : OFFSET_DIFF_TYPE_LARGE;
+        auto computeSize = std::max(indicesNumel_, numBags_);
+        if (computeSize > UINT32_MAX) {
+            tilingKey += 1;
+        }
+        return tilingKey;
+    }
     if (isSimt_ == 1) {
         tilingKey = isNeedOffset_ ? TILING_KEY_SIMT_1D : TILING_KEY_SIMT_2D;
 
@@ -527,6 +551,10 @@ ge::graphStatus EmbeddingBagRegBaseTiling::PostTiling()
     tilingKey_ = GetTilingKey();
     context_->SetTilingKey(tilingKey_);
     context_->SetBlockDim(usedCoreNum_);
+    std::cout << "usedCoreNum_==" << usedCoreNum_ << std::endl;
+    context_->SetBlockDim(64);
+    OP_LOGD(opName, "EmbeddingBag after PostTiling set key.");
+
     context_->SetScheduleMode(1);
     auto res = context_->SetLocalMemorySize(ubSize_);
     OP_CHECK_IF(
