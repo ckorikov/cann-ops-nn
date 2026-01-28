@@ -742,7 +742,7 @@ __aicore__ inline void WeightQuantBatchMatmulV2RegBaseCommonKernel<
             ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "not supported yet"); });
         } else {
             // 目前仅考虑 per-group 且 B 矩阵非转置场景
-            vecWeightInSize_ = tiling_->nBubSize * tiling_->kBubSize;
+            vecWeightInSize_ = CeilAlign(tiling_->nBubSize, BLOCK_CUBE) * CeilAlign(tiling_->kBubSize, BLOCK_CUBE);
             vecWeightOutSize_ = vecWeightInSize_;
             pipe_->InitBuffer(vecQueWeightOut_, bubpingpong_ * vecWeightOutSize_ * sizeof(xType));
             pipe_->InitBuffer(vecQueWeight_, bubpingpong_ * vecWeightInSize_ >> INT4_DTYPE_PARAM);
@@ -1553,20 +1553,20 @@ __aicore__ inline void WeightQuantBatchMatmulV2RegBaseCommonKernel<
                 // v0 (n1, k1, k0, n0)
                 // v1 (n1, k1, k0, n0)
                 if (bubKLen < bubNLen) {
-                    params.blockCount = (BLOCK_CUBE >> 1) * bubNLen * sizeof(xType) / VECTOR_REG_WIDTH;
+                    params.blockCount = CeilAlign(bubNLen, BLOCK_CUBE) * BLOCK_CUBE * sizeof(xType) / VECTOR_REG_WIDTH;
                     params.srcStride = (CeilDiv(vecKBL1Len_, BLOCK_CUBE) * 2 - 1) * BLOCK_NUM_REG;
-                    params.dstStride = (kBL1Len_ * BLOCK_CUBE - VECTOR_REG_WIDTH) / ONE_BLK_SIZE;
-                    for (int32_t idxK = 0; idxK < CeilDiv(bubKLen, BLOCK_CUBE >> 1); idxK++) {
+                    params.dstStride = (CeilAlign(kBL1Len_, BLOCK_CUBE) * BLOCK_CUBE - VECTOR_REG_WIDTH) / ONE_BLK_SIZE;
+                    for (int32_t idxK = 0; idxK < CeilDiv(bubKLen, BLOCK_CUBE); idxK++) {
                         DataCopy(l1Local_[l1Offset], ubLocal, params);
                         l1Offset += VECTOR_REG_WIDTH;
                     }
                 } else {
-                    params.blockCount = bubKLen * BLOCK_CUBE * sizeof(xType) / VECTOR_REG_WIDTH;
+                    params.blockCount = CeilAlign(bubKLen, BLOCK_CUBE) * BLOCK_CUBE * sizeof(xType) / VECTOR_REG_WIDTH;
                     params.srcStride = (bubpingpong_ - 1) * BLOCK_NUM_REG;
                     params.dstStride = 0;
                     for (int32_t idxN = 0; idxN < CeilDiv(bubNLen, BLOCK_CUBE); idxN++) {
                         DataCopy(l1Local_[l1Offset], ubLocal, params);
-                        l1Offset += (kBL1Len_ - bubKLen) * BLOCK_CUBE / ONE_BLK_SIZE;
+                        l1Offset += (CeilAlign(kBL1Len_, BLOCK_CUBE) - CeilAlign(bubKLen, BLOCK_CUBE)) * BLOCK_CUBE / ONE_BLK_SIZE;
                     }
                 }
             } else {
