@@ -16,7 +16,7 @@
 - 算子功能：目的数据类型为FLOAT4类的MX量化。只对尾轴进行量化，前面所有的轴都合轴处理，通过给定的level0_block_size将输入划分成多个数据块，对每个数据块进行一级量化，输出量化尺度level0_scale；然后将一级量化的结果作为新的输入，并通过给定的level1_block_size将其划分成多个数据块，对每个数据块进行二级量化，输出量化尺度level1_scale，根据round_mode进行数据类型的转换，得到量化结果y。
 
 - 计算公式：
-    - 将输入x在尾轴上按$k_0$ = level0_block_size个数分组，一组$k_0$个数  $\{\{x_i\}_{i=1}^{k_0}\}$ 动态量化为 $\{level0_scale, \{temp_i\}_{i=1}^{k_0}\}$, $k_0$ = level0_block_size，然后将temp在尾轴上按$k_1$ = level1_block_size个数分组，一组$k_1$个数  $\{\{temp_i\}_{i=1}^{k_1}\}$ 动态量化为 $\{level1_scale, \{y_i\}_{i=1}^{k_1}\}$, $k_1$ = level1_block_size
+  - 将输入x在尾轴上按$k_0$ = level0_block_size个数分组，一组$k_0$个数  $\{\{x_i\}_{i=1}^{k_0}\}$ 动态量化为 $\{level0_scale, \{temp_i\}_{i=1}^{k_0}\}$, $k_0$ = level0_block_size，然后将temp在尾轴上按$k_1$ = level1_block_size个数分组，一组$k_1$个数  $\{\{temp_i\}_{i=1}^{k_1}\}$ 动态量化为 $\{level1_scale, \{y_i\}_{i=1}^{k_1}\}$, $k_1$ = level1_block_size
 
   $$
   input\_max_i = max_i(abs(x_i))
@@ -42,14 +42,14 @@
   y_i = cast\_to\_FP4\_E2M1(temp_i/level1\_scale_i, round\_mode), \space i\space from\space 1\space to\space level1\_block\_size
   $$
 
-    - ​量化后的 $y_{i}$ 按对应的 $x_{i}$ 的位置组成输出y，$level0\_scale_i$按尾轴对应的分组组成输出$level0\_scale$，$level1\_scale_i$按尾轴对应的分组组成输出$level1\_scale$。
+  - ​量化后的 $y_{i}$ 按对应的 $x_{i}$ 的位置组成输出y，$level0\_scale_i$按尾轴对应的分组组成输出$level0\_scale$，$level1\_scale_i$按尾轴对应的分组组成输出$level1\_scale$。
 
-    - max_i代表求第i个分组中的最大值
+  - max_i代表求第i个分组中的最大值
 
-    - emax: 对应数据类型的最大正则数的指数位。
+  - emax: 对应数据类型的最大正则数的指数位。
 
       |   DataType    | emax |
-            | :-----------: | :--: |
+      | :-----------: | :--: |
       |  FLOAT4_E2M1  |  2   |
 
 ## 参数说明
