@@ -1357,7 +1357,7 @@ TEST_F(RmsNormGradTiling, rms_norm_grad_tiling_regbase_bigm_001)
     gert::StorageShape out_shape = {{4096, 30}, {4096, 30}};
     gert::StorageShape out1_shape = {{30}, {30}};
 
-    std::map<std::string, std::string> soc_version_infos = {{"Short_SoC_version", "Ascend910_95"}};
+    std::map<std::string, std::string> soc_version_infos = {{"Short_SoC_version", "Ascend950"}};
     string compile_info_string = R"({
       "hardware_info": {"BT_SIZE": 0, "load3d_constraints": "1",
                         "Intrinsic_fix_pipe_l0c2out": false,
@@ -1366,7 +1366,7 @@ TEST_F(RmsNormGradTiling, rms_norm_grad_tiling_regbase_bigm_001)
                         "Intrinsic_data_move_out2l1_nd2nz": false,
                         "UB_SIZE": 245760, "L2_SIZE": 33554432, "L1_SIZE": 524288,
                         "L0A_SIZE": 65536, "L0B_SIZE": 65536, "L0C_SIZE": 131072,
-                        "CORE_NUM": 64, "socVersion": "Ascend910_95"}
+                        "CORE_NUM": 64, "socVersion": "Ascend950"}
                         })";
     map<string, string> soc_infos;
     map<string, string> aicore_spec;
