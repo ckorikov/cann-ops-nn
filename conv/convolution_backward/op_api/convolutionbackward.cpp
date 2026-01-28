@@ -1164,8 +1164,8 @@ static bool CheckV2Functionality(const ConvBackpropParams &params)
   }
 
   // 参考CUBE算子规格梳理
-  SocVersion socVersion = GetCurrentPlatformInfo().GetSocVersion();
-  if (socVersion == SocVersion::ASCEND910B) {
+  NpuArch npuArch = GetCurrentPlatformInfo().GetCurNpuArch();
+  if (npuArch == NpuArch::DAV_2201) {
     auto outputShape = params.outBackprop->GetViewShape();
     // fmapH = min((2+(kernel_h-1)*dilation_h), ((Ho-1)*stride_h+1))
     int64_t fmapH = (outputShape[H_DIM_NCDHW_INDEX] - 1) * stride[1] + 1;
@@ -1649,8 +1649,8 @@ bool IsInputTransdataWhiteListCase(const ConvBackpropParams &params) {
 static bool CheckPreNHTransposeEnable(const aclTensor *input, const aclTensor *outBackprop,const aclIntArray *stride5,
  	                                                 const aclIntArray *pad6, const aclIntArray *dilation5, int groups){
   OP_LOGD("enter CheckPreNHTransposeEnable");
-  SocVersion socVersion = GetCurrentPlatformInfo().GetSocVersion();
-  if (socVersion != SocVersion::ASCEND910_95) {
+  auto curArch = GetCurrentPlatformInfo().GetCurNpuArch();
+  if (!Ops::NN::AclnnUtil::IsRegbase(curArch)) {
     OP_LOGD("unsupported soc, NH transpose disable.");
     return false;
   }
