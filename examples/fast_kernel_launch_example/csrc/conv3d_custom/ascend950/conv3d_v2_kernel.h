@@ -71,4 +71,4 @@ void Conv3dv2Template(
     const std::string& dtype,
     int32_t blockDim, aclrtStream stream);
  
-#endif
+#endif // CONV3D_V2_KERNEL_H

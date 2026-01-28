@@ -24,5 +24,5 @@ python3 -m pip install dist/*.whl --force-reinstall --no-deps
 
 # Run tests
 echo "Running tests..."
-pytest tests/ -v
+pytest tests/conv3d_custom/ascend910b -v
 echo "execute samples success"

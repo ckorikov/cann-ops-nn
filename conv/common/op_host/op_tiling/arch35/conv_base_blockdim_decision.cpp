@@ -102,6 +102,7 @@ ge::graphStatus ConvBaseDeci::GetBlockDimInfo(ConvAscendcTilingInfo& tilingInfo)
     ConvBaseInitPlatformInfo(tilingInfo.platformInfo);
     ConvBaseInitNodeInfo(tilingInfo.nodeInfo.nodeName, tilingInfo.nodeInfo.nodeType);
     InitblockDimConstParas();
+    GetConvBaseCoreInfo(tilingInfo.convOpsConstParams);
     if (BlockDimDecision(tilingInfo.blockDimRes) != 0) {
         return ge::GRAPH_FAILED;
     }
