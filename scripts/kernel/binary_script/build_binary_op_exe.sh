@@ -22,6 +22,7 @@ main() {
   result=$(bash build_binary_op_exe_task.sh $output_path $idx)
   local gen_res=$?
   if [ $gen_res -ne 0 ]; then
+    echo "$result"
     echo -e "[ERROR] build binary single op failed with ErrorCode[$gen_res]."
     echo -e "For more detail: please set env:"
     echo -e "export ASCEND_GLOBAL_LOG_LEVEL=0"
@@ -32,4 +33,4 @@ main() {
   echo "$result"
 }
 set -o pipefail
-main "$@" | gawk '{print strftime("[%Y-%m-%d %H:%M:%S]"), $0}'
+main "$@"
