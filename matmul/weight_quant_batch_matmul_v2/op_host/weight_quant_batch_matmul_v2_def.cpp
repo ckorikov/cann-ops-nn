@@ -254,8 +254,8 @@ public:
         this->AICore().AddConfig("ascend310p", aicore_config);
         this->AICore().AddConfig("kirinx90", aicore_config);
 
-        OpAICoreConfig aicore_config_910_95;
-        aicore_config_910_95.Input("x")
+        OpAICoreConfig aicore_config_950;
+        aicore_config_950.Input("x")
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT16, ge::DT_BF16, ge::DT_BF16, ge::DT_FLOAT16, ge::DT_BF16,
                        ge::DT_BF16, ge::DT_FLOAT16, ge::DT_BF16, ge::DT_BF16, ge::DT_FLOAT16,
@@ -529,7 +529,7 @@ public:
             .PrecisionReduceFlag(true)
             .ExtendCfgInfo("aclnnSupport.value", "support_aclnn")
             .ExtendCfgInfo("opFile.value", "weight_quant_batch_matmul_v2_apt");
-        this->AICore().AddConfig("ascend910_95", aicore_config_910_95);
+        this->AICore().AddConfig("ascend950", aicore_config_950);
     }
 };
 
