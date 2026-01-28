@@ -36,13 +36,6 @@ using namespace Cmct;
 using namespace Cmct::Gemm;
 using namespace AscendC;
 
-namespace {
-constexpr uint64_t IDX_M_BASE_NORM_CNT = 0UL;
-constexpr uint64_t IDX_M_BASE_TAIL_MAIN = 1UL;
-constexpr uint64_t IDX_N_BASE_NORM_CNT = 2UL;
-constexpr uint64_t IDX_N_BASE_TAIL_MAIN = 3UL;
-} // namespace
-
 QBMM_MX_KERNEL_CLASS_TEM_PARAMS
 class QuantMmBatchMX {
 public:
