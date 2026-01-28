@@ -11,9 +11,6 @@
 #include "aclnn_fused_matmul.h"
 #include <cstdio>
 #include <cstring>
-#include "level0/add.h"
-#include "level0/mul.h"
-#include "activation/relu/op_api/relu.h"
 #include "fusedmatmul.h"
 #include "aclnn_kernels/cast.h"
 #include "aclnn_kernels/contiguous.h"
@@ -25,8 +22,6 @@
 #include "opdev/shape_utils.h"
 
 #include "aclnn_kernels/reshape.h"
-#include "matmul/mat_mul_v3/op_host/op_api/matmul.h"
-#include "matmul/batch_mat_mul_v3/op_host/op_api/batch_matmul.h"
 #include "matmul/common/op_host/op_api/matmul_util.h"
 #include "matmul/common/op_host/op_api/cube_util.h"
 
@@ -79,6 +74,10 @@ static inline bool CheckMathType(const aclTensor* self, const aclTensor* mat2, i
     bool selfFloat = self->GetDataType() == DataType::DT_FLOAT;
     bool mat2Float = mat2->GetDataType() == DataType::DT_FLOAT;
     auto promoteType = selfFloat || mat2Float ? DataType::DT_FLOAT : self->GetDataType();
+    if (cubeMathType != USE_HF32 && promoteType == DataType::DT_FLOAT) {
+        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "fusedmatmul is only supported bf16/fp16/hf32, do not surrport fp32.");
+        return false;
+    }
     return CheckCubeMathTypeForMm(promoteType, cubeMathType);
 }
 
@@ -182,37 +181,6 @@ static aclnnStatus CheckParams(
     return ACLNN_SUCCESS;
 }
 
-static const aclTensor* FusedMatMulSplitProcess(
-    const aclTensor* selfCastOut, const aclTensor* mat2CastOut, const aclTensor* contiguousBias,
-    const aclTensor* contiguousX3, MmOpInfo& mmOpInfo, const char* fusedOpType, aclOpExecutor* executor)
-{
-    const aclTensor* matmulOut = nullptr;
-    if (selfCastOut->GetViewShape().GetDimNum() == DIM_LEN && mat2CastOut->GetViewShape().GetDimNum() == DIM_LEN) {
-        // matmul
-        matmulOut = l0op::MatMulV3Nd(
-            selfCastOut, mat2CastOut, contiguousBias, mmOpInfo.shapeInfo.transposeX1, mmOpInfo.shapeInfo.transposeX2, 0,
-            mmOpInfo.opImplModeEnum, executor);
-    } else {
-        matmulOut = l0op::BatchMatMulV3Nd(
-            selfCastOut, mat2CastOut, contiguousBias, nullptr, mmOpInfo.shapeInfo.transposeX1,
-            mmOpInfo.shapeInfo.transposeX2, 0, mmOpInfo.enableHf32, executor);
-    }
-    CHECK_RET(matmulOut != nullptr, nullptr);
-
-    // fusedOp
-    const aclTensor* mmOut = nullptr;
-    if (std::strcmp(fusedOpType, "add") == 0) {
-        mmOut = l0op::Add(contiguousX3, matmulOut, executor);
-    } else if (std::strcmp(fusedOpType, "mul") == 0) {
-        mmOut = l0op::Mul(contiguousX3, matmulOut, executor);
-    } else if (std::strcmp(fusedOpType, "relu") == 0) {
-        mmOut = l0op::Relu(matmulOut, executor);
-    } else {
-        mmOut = matmulOut;
-    }
-    return mmOut;
-}
-
 /*
                  x               x2
                  |               |
@@ -260,22 +228,9 @@ static const aclTensor* BuildFusedMatMulGraph(
         contiguousX3 = l0op::Contiguous(x3, executor);
         CHECK_RET(contiguousX3 != nullptr, nullptr);
     }
-    bool inputFp32Flag = mmOpInfo.support_info.self_dtype == DataType::DT_FLOAT &&
-                         mmOpInfo.support_info.mat2_dtype == DataType::DT_FLOAT;
-
-    const aclTensor* mmOut = nullptr;
-    if (inputFp32Flag && mmOpInfo.enableHf32 == false && IsBuiltInScene(fusedOpType)) {
-        OP_LOGD("fp32 do FusedMatMulSplitProcess.");
-        // fp32场景切换小算子
-        mmOut = FusedMatMulSplitProcess(
-            selfCastOut, mat2CastOut, contiguousBias, contiguousX3, mmOpInfo, fusedOpType, executor);
-    } else {
-        OP_LOGD("do FusedMatMulNd.");
-        mmOut = l0op::FusedMatMulNd(
-            selfCastOut, mat2CastOut, contiguousBias, contiguousX3, mmOpInfo.shapeInfo.transposeX1,
-            mmOpInfo.shapeInfo.transposeX2, mmOpInfo.enableHf32, fusedOpType, executor);
-    }
-
+    const aclTensor* mmOut = l0op::FusedMatMulNd(
+        selfCastOut, mat2CastOut, contiguousBias, contiguousX3, mmOpInfo.shapeInfo.transposeX1,
+        mmOpInfo.shapeInfo.transposeX2, mmOpInfo.enableHf32, fusedOpType, executor);
     CHECK_RET(mmOut != nullptr, nullptr);
     // output cast
     auto castOut = l0op::Cast(mmOut, mmOpInfo.ori_info.output_dtype, executor);
