@@ -119,6 +119,7 @@ ops-nn:
       - index/embedding_bag/op_kernel/arch35/embedding_bag_regbase_2d.h
       - index/embedding_bag/op_kernel/arch35/embedding_bag_regbase_1d_simt.h
       - index/embedding_bag/op_kernel/arch35/embedding_bag_regbase_2d_simt.h
+      - index/embedding_bag/op_host/embedding_bag_regbase_tiling.cpp
       - index/embedding_bag/op_kernel/embedding_bag_apt.cpp
       - pooling/max_pool3d_with_argmax_v2/op_kernel/arch35/max_pool3d_with_argmax_v2_simt.h
       - pooling/max_pool3d_with_argmax_v2/op_kernel/arch35/max_pool3d_with_argmax_v2_big_kernel_regbase.h

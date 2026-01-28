@@ -279,7 +279,7 @@ int64_t EmbeddingBagRegBaseTiling::GetWeightAlignSize1D(int64_t weightRowFactor,
 
 void EmbeddingBagRegBaseTiling::Compute1DFactor()
 {
-    auto halfUbSize = ubSize_ / DOUBLE_BUF - UB_RESERVED_BUFF;
+    auto halfUbSize = ubSize_ - UB_RESERVED_BUFF;
     int64_t ubBlock = static_cast<int64_t>(Ops::Base::GetUbBlockSize(context_));
 
     /* indices 分配4K */
