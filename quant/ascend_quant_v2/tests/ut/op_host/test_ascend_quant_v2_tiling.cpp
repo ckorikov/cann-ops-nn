@@ -879,7 +879,7 @@ TEST_F(AscendQuantV2Tiling, ascend_quant_v2_tiling_per_head_950_2)
     map<string, string> aicore_spec;
     map<string, string> intrinsics;
     InitPlatForm(platform_info, soc_infos, aicore_spec, intrinsics);
-    map<string, string> socversions = {{"Short_SoC_version", "Ascend910_95"}};
+    map<string, string> socversions = {{"Short_SoC_version", "Ascend950"}};
     map<string, string> npuarchs = {{"NpuArch", "3510"}};
     string compile_info_string = R"({
         "hardware_info": {"BT_SIZE": 0, "load3d_constraints": "1",
@@ -1138,7 +1138,7 @@ TEST_F(AscendQuantV2Tiling, ascend_quant_v2_tiling_950_error_axis)
     map<string, string> aicore_spec;
     map<string, string> intrinsics;
     InitPlatForm(platform_info, soc_infos, aicore_spec, intrinsics);
-    map<string, string> socversions = {{"Short_SoC_version", "Ascend910_95"}};
+    map<string, string> socversions = {{"Short_SoC_version", "Ascend950"}};
     map<string, string> npuarchs = {{"NpuArch", "3510"}};
     string compile_info_string = R"({
         "hardware_info": {"BT_SIZE": 0, "load3d_constraints": "1",
