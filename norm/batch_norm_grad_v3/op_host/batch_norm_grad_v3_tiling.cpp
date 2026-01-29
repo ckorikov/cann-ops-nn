@@ -776,14 +776,14 @@ ge::graphStatus BatchNormGradV3RAFullLoadTilingBase::DoOpTiling()
 void BatchNormGradV3RAFullLoadTilingBase::SetBlockFactors(int64_t aDim_, int64_t dtypeSize)
 {
     int64_t aFactor = std::max((aDim_ + coreNum - 1) / coreNum, static_cast<int64_t>(blockSize / dtypeSize));
-    int64_t blockDim = (aDim_ + aFactor - 1) / aFactor;
-    aFactor = (aDim_ + blockDim - 1) / blockDim;
+    int64_t numBlocks = (aDim_ + aFactor - 1) / aFactor;
+    aFactor = (aDim_ + numBlocks - 1) / numBlocks;
     int64_t mainBlockFactor = aFactor;
     int64_t mainBlockCount = aDim_ / aFactor;
     int64_t tailBlockFactor = aDim_ - mainBlockCount * mainBlockFactor;
     int64_t tailBlockCount = tailBlockFactor > 0 ? 1 : 0;
 
-    tilingData.set_blockDim(blockDim);
+    tilingData.set_blockDim(numBlocks);
     tilingData.set_mainBlockFactor(mainBlockFactor);
     tilingData.set_tailBlockFactor(tailBlockFactor);
     tilingData.set_mainBlockCount(mainBlockCount);
@@ -926,14 +926,14 @@ ge::graphStatus BatchNormGradV3RARecomputeTilingBase::DoOpTiling()
 void BatchNormGradV3RARecomputeTilingBase::SetBlockFactors(int64_t aDim_, int64_t dtypeSize)
 {
     int64_t aFactor = std::max((aDim_ + coreNum - 1) / coreNum, static_cast<int64_t>(blockSize / dtypeSize));
-    int64_t blockDim = (aDim_ + aFactor - 1) / aFactor;
-    aFactor = (aDim_ + blockDim - 1) / blockDim;
+    int64_t numBlocks = (aDim_ + aFactor - 1) / aFactor;
+    aFactor = (aDim_ + numBlocks - 1) / numBlocks;
     int64_t mainBlockFactor = aFactor;
     int64_t mainBlockCount = aDim_ / aFactor;
     int64_t tailBlockFactor = aDim_ - mainBlockCount * mainBlockFactor;
     int64_t tailBlockCount = tailBlockFactor > 0 ? 1 : 0;
 
-    tilingData.set_blockDim(blockDim);
+    tilingData.set_blockDim(numBlocks);
     tilingData.set_mainBlockFactor(mainBlockFactor);
     tilingData.set_tailBlockFactor(tailBlockFactor);
     tilingData.set_mainBlockCount(mainBlockCount);

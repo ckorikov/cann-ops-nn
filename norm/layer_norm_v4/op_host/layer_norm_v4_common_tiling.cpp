@@ -97,7 +97,7 @@ ge::graphStatus LayerNormV4CommonTiling::DoOpTiling()
 
 void LayerNormV4CommonTiling::TilingDataPrint()
 {
-    OP_LOGD(context_->GetNodeName(), "blockDim:             %ld", td_.get_blockDim());
+    OP_LOGD(context_->GetNodeName(), "numBlocks:             %ld", td_.get_blockDim());
     OP_LOGD(context_->GetNodeName(), "colSize:              %u", td_.get_colSize());
     OP_LOGD(context_->GetNodeName(), "rowSize:              %u", td_.get_rowSize());
     OP_LOGD(context_->GetNodeName(), "eps:                  %f", td_.get_eps());
