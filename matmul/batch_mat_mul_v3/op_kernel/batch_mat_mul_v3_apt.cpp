@@ -36,6 +36,7 @@ using namespace matmul;
 #define FORMAT_FRACTAL_NZ
 #endif
 
+
 #if defined(FORMAT_X1) && FORMAT_X1 == FORMAT_FRACTAL_NZ
 constexpr CubeFormat format_x1 = CubeFormat::NZ;
 #else

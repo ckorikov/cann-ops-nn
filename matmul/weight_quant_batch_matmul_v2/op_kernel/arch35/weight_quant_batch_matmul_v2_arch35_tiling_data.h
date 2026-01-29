@@ -13,6 +13,7 @@
  * \brief
  */
 
+
 #ifndef ARCH35_WEIGHT_QUANT_BATCH_MATMUL_V2_TILING_DATA_H
 #define ARCH35_WEIGHT_QUANT_BATCH_MATMUL_V2_TILING_DATA_H
 #include "kernel_tiling/kernel_tiling.h"

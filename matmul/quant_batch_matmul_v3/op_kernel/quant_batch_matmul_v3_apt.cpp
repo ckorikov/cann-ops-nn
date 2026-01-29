@@ -12,6 +12,7 @@
  * \file quant_batch_matmul_v3_apt.cpp
  * \brief
  */
+
 #include "arch35/quant_batch_matmul_v3_tiling_data.h"
 #include "arch35/qbmm_cube_on_the_fly.h"
 #include "arch35/qbmm_cube_on_the_fly_al1_full_load.h"
