@@ -512,7 +512,7 @@ static inline bool CheckOutAndOffsetShape(const TupleQuant& quantTensors, int64_
                                           const aclTensor* out)
 {
     auto bias = std::get<INDEX_BIAS_IN_QUANT_TUPLE>(quantTensors);
-    auto yOffset = std::get<INDEX_Y_SCALE_IN_QUANT_TUPLE>(quantTensors);
+    auto yOffset = std::get<INDEX_Y_OFFSET_IN_QUANT_TUPLE>(quantTensors);
     if (bias != nullptr) {
         if (bias->GetViewShape().GetDim(0) != 1 || bias->GetViewShape().GetDim(1) != x2NDim) {
             OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The bias shape must be [1, %ld], which are [%ld, %ld]", x2NDim,
@@ -591,7 +591,7 @@ static inline bool CheckShape(const TupleInput &inputTensors, const TupleQuant &
     auto x1Scale = std::get<INDEX_X1_SCALE_IN_QUANT_TUPLE>(quantTensors);
     auto x2Scale = std::get<INDEX_X2_SCALE_IN_QUANT_TUPLE>(quantTensors);
     bool isA8W4INT = isA8W4IntAfterPre(x1, x2);
-    bool isA8W4PerChannel = x1Scale->GetViewShape().GetDimNum() == 1 && x2Scale->GetViewShape().GetDimNum() == 1;
+    bool isA8W4PerChannel = x2Scale->GetViewShape().GetDimNum() == 1;
     bool transposeX1 = std::get<INDEX_X1_IN_INPUT_TUPLE>(boolsTrans);
     bool transposeX2 = std::get<INDEX_X2_IN_INPUT_TUPLE>(boolsTrans);
 
