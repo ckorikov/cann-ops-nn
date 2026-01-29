@@ -62,6 +62,7 @@ aclnnStatus aclnnInplaceMish(
   aclrtStream    stream)
 ```
 
+
 ## aclnnMishGetWorkspaceSize
 
 - **参数说明：**
@@ -132,6 +133,10 @@ aclnnStatus aclnnInplaceMish(
   </table>
   
    - <term>Atlas 训练系列产品</term>：数据类型支持FLOAT16、FLOAT。
+<<<<<<< HEAD
+=======
+
+>>>>>>> a75ca5bb (update)
 
 - **返回值：**
 
@@ -173,6 +178,7 @@ aclnnStatus aclnnInplaceMish(
     </tr>
   </tbody></table>
 
+
 ## aclnnMish
 
 - **参数说明：**
@@ -211,6 +217,7 @@ aclnnStatus aclnnInplaceMish(
     </tr>
   </tbody>
   </table>
+
 
 - **返回值：**
   aclnnStatus：返回状态码，具体参见[aclnn返回码](../../../docs/zh/context/aclnn返回码.md)。
@@ -275,6 +282,10 @@ aclnnStatus aclnnInplaceMish(
   </table>
   
    - <term>Atlas 训练系列产品</term>：数据类型支持FLOAT16、FLOAT。
+<<<<<<< HEAD
+=======
+
+>>>>>>> a75ca5bb (update)
 
 - **返回值：**
 
@@ -309,6 +320,7 @@ aclnnStatus aclnnInplaceMish(
       <td>dim超出输入selfRef的维度范围时。</td>
     </tr>
   </tbody></table>
+
 
 ## aclnnInplaceMish
 
@@ -348,6 +360,7 @@ aclnnStatus aclnnInplaceMish(
     </tr>
   </tbody>
   </table>
+
 
 - **返回值：**
 

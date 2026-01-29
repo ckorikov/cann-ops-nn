@@ -61,6 +61,7 @@ aclnnStatus aclnnInplaceErfinv(
   aclrtStream       stream)
 ```
 
+
 ## aclnnErfinvGetWorkspaceSize
 
 - **参数说明：**
@@ -92,7 +93,7 @@ aclnnStatus aclnnInplaceErfinv(
       <td>输入</td>
       <td>待进行erfinv计算的入参。对应计算公式中的x。</td>
       <td><ul><li>shape需要与out一致。</li><li>支持空Tensor。</li></ul></td>
-      <td>FLOAT、FLOAT16、BFLOAT16</td>
+      <td>FLOAT、FLOAT16、BFLOAT16、BOOL、INT8、INT16、INT32、INT64、UINT8</td>
       <td>ND</td>
       <td>0-8</td>
       <td>√</td>
@@ -166,6 +167,7 @@ aclnnStatus aclnnInplaceErfinv(
     </tr>
    </tbody></table>
 
+
 ## aclnnErfinv
 
 - **参数说明：**
@@ -205,9 +207,11 @@ aclnnStatus aclnnInplaceErfinv(
   </tbody>
   </table>
 
+
 - **返回值：**
 
   aclnnStatus：返回状态码，具体参见[aclnn返回码](../../../docs/zh/context/aclnn返回码.md)。
+
 
 ## aclnnInplaceErfinvGetWorkspaceSize
 
@@ -301,6 +305,7 @@ aclnnStatus aclnnInplaceErfinv(
     </tr>
   </tbody></table>
 
+
 ## aclnnInplaceErfinv
 
 - **参数说明：**
@@ -339,6 +344,7 @@ aclnnStatus aclnnInplaceErfinv(
     </tr>
   </tbody>
   </table>
+
 
 - **返回值：**
 
