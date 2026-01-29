@@ -113,6 +113,8 @@ public:
                 WaitFlag<HardEvent::V_S>(EVENT_ID0);
                 maxValue = localValueRs.GetValue(static_cast<uint32_t>(0));
                 maxIndex = localIndexRs.GetValue(static_cast<uint32_t>(0));
+                SetFlag<HardEvent::S_V>(EVENT_ID0);
+                WaitFlag<HardEvent::S_V>(EVENT_ID0);
                 isInLocalTensor = true;
             }
 
