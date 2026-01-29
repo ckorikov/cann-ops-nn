@@ -650,7 +650,7 @@ __aicore__ inline void BlockEpiloguePertile<QBMM_BLOCK_EPILOGUE_PERTILE_FUNC_LOC
             AscendC::MicroAPI::DataCopy(l0cOutReg, l0cOut + l0cOutOffset);
             // l0c_out * scale
             AscendC::MicroAPI::Muls(muledScaleReg, x1ScaleReg, x2Scale1, maskN);
-            if constexpr (AscendC::IsSameType<CType, int32_t>::value) { // l0c 是 int32
+            if constexpr (AscendC::IsSameType<CType, int32_t>::value) {
                 constexpr static AscendC::MicroAPI::CastTrait ctInt322Fp32 = {
                     AscendC::MicroAPI::RegLayout::UNKNOWN, AscendC::MicroAPI::SatMode::UNKNOWN,
                     AscendC::MicroAPI::MaskMergeMode::ZEROING, AscendC::RoundMode::CAST_RINT};
