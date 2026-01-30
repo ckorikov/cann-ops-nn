@@ -370,7 +370,7 @@ aclnnStatus aclnnFusedQuantMatmul(
 
 ## 约束说明
 - 确定性说明：
-  - <term>Atlas 训练系列产品</term>、<term>Atlas 推理系列产品</term>：aclnnFusedQuantMatmul默认确定性实现。
+  - <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>、<term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>：aclnnFusedQuantMatmul默认确定性实现。
 
 - 输入和输出支持以下数据类型组合：
   | x1                        | x2                        | x1Scale     | x2Scale         | x2OffsetOptional    | yScaleOptional   | biasOptional         | yOffsetOptional    | out                                    |
