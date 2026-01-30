@@ -1045,7 +1045,7 @@ void ScatterAddTiling::DumpTilingInfo()
     std::cout << "ubFactorRow:" << tilingData_.get_ubFactorRow() << std::endl;
     std::cout << "ubFactorCol:" << tilingData_.get_ubFactorCol() << std::endl;
     std::cout << "indicesCastMode: " << tilingData_.get_indicesCastMode() << std::endl;
-    std::cout << "tilingKey: " << tilingKey << std::endl;
+    std::cout << "tilingKey: " << tilingKey_ << std::endl;
 }
 
 ge::graphStatus ScatterAddTilingForAscendC(gert::TilingContext* context)
