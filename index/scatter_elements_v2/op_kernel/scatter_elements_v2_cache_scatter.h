@@ -61,14 +61,13 @@ private:
         }
     }
 
-    __aicore__ inline void ColsScatterOneByOne(uint64_t tasks, uint64_t bufferId=0, uint64_t startTask=0) {
-        uint64_t aligned = 32 / sizeof(T);
+    __aicore__ inline void ColsScatterOneByOne(uint64_t tasks) {
+        uint64_t aligned = BLOCK_SIZE / sizeof(T);
         uint64_t strides = ((tasks + aligned - 1) / aligned) * aligned;
-        uint64_t offset = bufferId * INDICES_LOCAL_LENGTH / 2;
         for (uint64_t i = 0; i < tasks; i++) {
-            int32_t indexValue = this->indicesLocalTensor[offset].GetValue(i);
+            int32_t indexValue = this->indicesLocalTensor.GetValue(i);
             indexValue = indexValue < 0 ? indexValue + this->xDim0 : indexValue;
-            T value = this->updatesLocalTensor[offset].GetValue(i);
+            T value = this->updatesLocalTensor.GetValue(i);
             int32_t dst = indexValue * strides + i;
             this->xLocalTensor.SetValue(dst, value);
         }
@@ -151,7 +150,7 @@ private:
     }
 
     __aicore__ inline void ScatterRowsInUb(uint64_t rowNums, uint64_t rowMteMode, uint64_t xStartRow) {
-        if (rowMteMode == 0 || rowMteMode == 2) {
+        if (rowMteMode == 0 || rowMteMode == MTE_UPDATES_MODE) {
             // indices updates one to one
             this->DoRowsScatterAggOneByOne(rowNums, this->updatesDim1, xStartRow);
         } else if (rowMteMode == 1) {
@@ -214,12 +213,11 @@ private:
         }
     }
 
-    __aicore__ inline void ColsScatterOneByOne(uint64_t tasks, uint64_t bufferId=0, uint64_t startTask=0) {
-        uint64_t aligned = 32 / sizeof(T);
+    __aicore__ inline void ColsScatterOneByOne(uint64_t tasks) {
+        uint64_t aligned = BLOCK_SIZE / sizeof(T);
         uint64_t strides = ((tasks + aligned - 1) / aligned) * aligned;
-        uint64_t offset = bufferId * INDICES_LOCAL_LENGTH / 2;
         for (uint64_t i = 0; i < tasks; i++) {
-            int32_t indexValue = this->indicesLocalTensor[offset].GetValue(i);
+            int32_t indexValue = this->indicesLocalTensor.GetValue(i);
             indexValue = indexValue < 0 ? indexValue + this->xDim0 : indexValue;
             int32_t dst = indexValue * strides + i;
             this->xLocalTensor.SetValue(dst, this->updatesValue);
@@ -298,7 +296,7 @@ private:
     }
 
     __aicore__ inline void ScatterRowsInUb(uint64_t rowNums, uint64_t rowMteMode, uint64_t xStartRow) {
-        if (rowMteMode == 0 || rowMteMode == 2) {
+        if (rowMteMode == 0 || rowMteMode == MTE_UPDATES_MODE) {
             // indices updates one to one
             this->DoRowsScatterValueAggOneByOne(rowNums, this->updatesDim1, xStartRow);
         } else if (rowMteMode == 1) {
@@ -346,7 +344,7 @@ public:
 
         TPipe* pipe = tPipe;
         TBuf<TPosition::VECCALC> allUbBuf;
-        pipe->InitBuffer(allUbBuf, 49000 * 4);
+        pipe->InitBuffer(allUbBuf, ALL_UB_SIZE);
         this->allUbLocal = allUbBuf.Get<uint8_t>();
     }
 

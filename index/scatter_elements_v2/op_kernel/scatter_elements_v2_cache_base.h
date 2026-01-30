@@ -22,6 +22,11 @@ namespace ScatterElementsV2NS {
 using namespace AscendC;
 constexpr uint64_t X_LOCAL_LENGTH = 40000;
 constexpr uint64_t INDICES_LOCAL_LENGTH = 2048;
+constexpr uint64_t UINT_32_MAX = 4294967295;
+constexpr uint64_t UINT_16_MAX = 65535;
+constexpr uint64_t BLOCK_SIZE = 32;
+constexpr uint64_t ALL_UB_SIZE = 196000;
+constexpr uint64_t MTE_UPDATES_MODE = 2; // updates dimvalue超过indices，但仍批量搬运
 
 template <typename T, typename U>
 class CacheXScatterAddBase {
@@ -103,7 +108,7 @@ protected:
         } else if (rowMteMode == 1) {
             DataCopyExtParams copyParams{1, static_cast<uint32_t>(this->indicesDim1 * sizeof(T)), 0, 0, 0};
             DataCopyPadExtParams<T> padParams{true, 0, 0, 0};
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             uint64_t indicesDim1Aligned = ((this->indicesDim1 + aligned - 1) / aligned) * aligned;
             for (uint64_t i = 0; i < nums; i++) {
                 DataCopyPad(this->updatesLocalTensor[i * indicesDim1Aligned], this->updatesGm[mteStart + i * this->updatesDim1], copyParams, padParams);
@@ -116,7 +121,7 @@ protected:
     }
 
     __aicore__ inline void CopyInXCols(uint64_t startTask, uint64_t tasks) {
-        if (this->xDim1 * sizeof(T) < 4294967295 && this->xDim0 < 65535) { // 可跳搬
+        if (this->xDim1 * sizeof(T) < UINT_32_MAX && this->xDim0 < UINT_16_MAX) { // 可跳搬
             DataCopyExtParams copyParams{static_cast<uint16_t>(this->xDim0), static_cast<uint32_t>(tasks * sizeof(T)),
                                         static_cast<uint32_t>(this->xDim1 * sizeof(T) - tasks * sizeof(T)), 0, 0};
             DataCopyPadExtParams<T> padParams{true, 0, 0, 0};
@@ -124,7 +129,7 @@ protected:
         } else {
             DataCopyExtParams copyParams{1, static_cast<uint32_t>(tasks * sizeof(T)), 0, 0, 0};
             DataCopyPadExtParams<T> padParams{true, 0, 0, 0};
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             uint64_t tasksAligned = ((tasks + aligned - 1) / aligned) * aligned;
             if (tasks == this->aggTasks) {
                 tasksAligned = tasks;
@@ -148,13 +153,13 @@ protected:
     }
 
     __aicore__ inline void CopyOutXCols(uint64_t startTask, uint64_t tasks) {
-        if (this->xDim1 * sizeof(T) < 4294967295 && this->xDim0 < 65535) { // 可跳搬
+        if (this->xDim1 * sizeof(T) < UINT_32_MAX && this->xDim0 < UINT_16_MAX) { // 可跳搬
             DataCopyExtParams copyParams{static_cast<uint16_t>(this->xDim0), static_cast<uint32_t>(tasks * sizeof(T)),
                                         0, static_cast<uint32_t>(this->xDim1 * sizeof(T) - tasks * sizeof(T)), 0};
             DataCopyPad(this->xGm[startTask], this->xLocalTensor, copyParams);
         } else {
             DataCopyExtParams copyParams{1, static_cast<uint32_t>(tasks * sizeof(T)), 0, 0, 0};
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             uint64_t tasksAligned = ((tasks + aligned - 1) / aligned) * aligned;
             if (tasks == this->aggTasks) {
                 tasksAligned = tasks;
@@ -176,16 +181,16 @@ protected:
         this->PIPE_MTE3_S();
     }
 
-    __aicore__ inline void CopyInIndices(uint64_t mteStart, uint64_t mteNums, uint64_t indicesBufferId=0) { // 入参单位都是元素
+    __aicore__ inline void CopyInIndices(uint64_t mteStart, uint64_t mteNums) { // 入参单位都是元素
         DataCopyExtParams copyParams{1, static_cast<uint32_t>(mteNums * sizeof(U)), 0, 0, 0};
         DataCopyPadExtParams<U> padParams{true, 0, 0, 0};
-        DataCopyPad(this->indicesLocalTensor[indicesBufferId * INDICES_LOCAL_LENGTH / 2], this->indicesGm[mteStart], copyParams, padParams);
+        DataCopyPad(this->indicesLocalTensor, this->indicesGm[mteStart], copyParams, padParams);
     }
 
-    __aicore__ inline void CopyInupdates(uint64_t mteStart, uint16_t mteNums, uint64_t updatesBufferId=0) { // 入参单位都是元素
+    __aicore__ inline void CopyInupdates(uint64_t mteStart, uint16_t mteNums) { // 入参单位都是元素
         DataCopyExtParams copyParams{1, static_cast<uint32_t>(mteNums * sizeof(T)), 0, 0, 0};
         DataCopyPadExtParams<T> padParams{true, 0, 0, 0};
-        DataCopyPad(this->updatesLocalTensor[updatesBufferId * INDICES_LOCAL_LENGTH / 2], this->updatesGm[mteStart], copyParams, padParams);
+        DataCopyPad(this->updatesLocalTensor, this->updatesGm[mteStart], copyParams, padParams);
     }
 
     __aicore__ inline void PIPE_V_S() {
@@ -220,7 +225,7 @@ protected:
 
     __aicore__ inline void GetColsXAggParams() {
         // 由xDim0，决定一次处理多少任务。任务数由索引决定。
-        uint64_t aligned = 32 / sizeof(T);
+        uint64_t aligned = BLOCK_SIZE / sizeof(T);
         this->aggTasks = ((X_LOCAL_LENGTH / this->xDim0) / aligned) * aligned; // task要向下对齐，因为要作为1块搬进来。向上对齐会超X_LOCAL_LENGTH
         this->aggTasks = (this->aggTasks > INDICES_LOCAL_LENGTH ? INDICES_LOCAL_LENGTH : this->aggTasks);
         this->aggTimes = this->coreTasks / this->aggTasks;
@@ -238,16 +243,16 @@ protected:
             // 都批量搬运
             mteNums = INDICES_LOCAL_LENGTH / this->indicesDim1;
         } else {
-            if (this->updatesDim1 > 32) {
+            if (this->updatesDim1 > BLOCK_SIZE) {
                 // updates循环搬运，每次搬indicesDim1长, 在ub上是对齐的indicesDim1Aligned
-                uint64_t aligned = 32 / sizeof(T);
+                uint64_t aligned = BLOCK_SIZE / sizeof(T);
                 uint64_t indicesDim1Aligned = ((this->indicesDim1 + aligned - 1) / aligned) * aligned;
                 mteNums = INDICES_LOCAL_LENGTH / indicesDim1Aligned;
                 rowMteMode = 1;
         } else {
             // updates批量搬运
             mteNums = INDICES_LOCAL_LENGTH / this->updatesDim1;
-            rowMteMode = 2;
+            rowMteMode = MTE_UPDATES_MODE;
         }
         }
     }

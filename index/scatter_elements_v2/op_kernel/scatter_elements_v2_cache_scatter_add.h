@@ -65,7 +65,7 @@ private:
     }
 
     __aicore__ inline void ColsScatterAddOneByOne(uint64_t tasks) {
-        uint64_t aligned = 32 / sizeof(T);
+        uint64_t aligned = BLOCK_SIZE / sizeof(T);
         uint64_t strides = ((tasks + aligned - 1) / aligned) * aligned;
         if constexpr (is_same<T, float>::value || is_same<T, int32_t>::value) {
             uint64_t mask[1];
@@ -138,7 +138,7 @@ private:
     __aicore__ inline void DoRowsScatterAddSliceOneByOne(uint64_t indicesNums, uint64_t taskId) {
         if constexpr (is_same<T, float>::value || is_same<T, int32_t>::value) {
             uint64_t mask[1];
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             for (uint64_t i = 0; i < indicesNums; i++) {
                 int32_t indexValue = this->indicesLocalTensor.GetValue(i);
                 indexValue = indexValue < 0 ? indexValue + this->xDim1 : indexValue;
@@ -184,11 +184,10 @@ private:
             this->ScatterAddRowsInUb(nums, rowMteMode, i * mteNums);
             this->PIPE_S_MTE2();
         }
-
     }
 
     __aicore__ inline void ScatterAddRowsInUb(uint64_t rowNums, uint64_t rowMteMode, uint64_t xStartRow) {
-        if (rowMteMode == 0 || rowMteMode == 2) {
+        if (rowMteMode == 0 || rowMteMode == MTE_UPDATES_MODE) {
             // indices updates one to one
             this->DoRowsScatterAddAggOneByOne(rowNums, this->updatesDim1, xStartRow);
         } else if (rowMteMode == 1) {
@@ -201,7 +200,7 @@ private:
     __aicore__ inline void DoRowsScatterAddAggOneByOne(uint64_t rowNums, uint64_t updatesBlockLengh, uint64_t xStartRow) {
         if constexpr (is_same<T, float>::value || is_same<T, int32_t>::value) {
             uint64_t mask[1];
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             for (uint64_t i = 0; i < rowNums; i++) {
                 for (uint64_t j = 0; j < this->indicesDim1; j++) {
                     int32_t indexValue = this->indicesLocalTensor.GetValue(i * this->indicesDim1 + j);
@@ -274,7 +273,7 @@ private:
     }
 
     __aicore__ inline void ColsScatterAddValueOneByOne(uint64_t tasks) {
-        uint64_t aligned = 32 / sizeof(T);
+        uint64_t aligned = BLOCK_SIZE / sizeof(T);
         uint64_t strides = ((tasks + aligned - 1) / aligned) * aligned;
         if constexpr (is_same<T, float>::value || is_same<T, int32_t>::value) {
             uint64_t mask[1];
@@ -343,7 +342,7 @@ private:
     __aicore__ inline void DoRowsScatterAddValueSliceOneByOne(uint64_t indicesNums, uint64_t taskId) {
         if constexpr (is_same<T, float>::value || is_same<T, int32_t>::value) {
             uint64_t mask[1];
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             for (uint64_t i = 0; i < indicesNums; i++) {
                 int32_t indexValue = this->indicesLocalTensor.GetValue(i);
                 indexValue = indexValue < 0 ? indexValue + this->xDim1 : indexValue;
@@ -385,11 +384,10 @@ private:
             this->ScatterAddValueRowsInUb(nowNums, rowMteMode, i * mteNums);
             this->PIPE_S_MTE2();
         }
-
     }
 
     __aicore__ inline void ScatterAddValueRowsInUb(uint64_t rowNums, uint64_t rowMteMode, uint64_t xStartRow) {
-        if (rowMteMode == 0 || rowMteMode == 2) {
+        if (rowMteMode == 0 || rowMteMode == MTE_UPDATES_MODE) {
             // indices updates one to one
             this->DoRowsScatterAddValueAggOneByOne(rowNums, this->updatesDim1, xStartRow);
         } else if (rowMteMode == 1) {
@@ -402,7 +400,7 @@ private:
     __aicore__ inline void DoRowsScatterAddValueAggOneByOne(uint64_t rowNums, uint64_t updatesBlockLengh, uint64_t xStartRow) {
         if constexpr (is_same<T, float>::value || is_same<T, int32_t>::value) {
             uint64_t mask[1];
-            uint64_t aligned = 32 / sizeof(T);
+            uint64_t aligned = BLOCK_SIZE / sizeof(T);
             for (uint64_t i = 0; i < rowNums; i++) {
                 for (uint64_t j = 0; j < this->indicesDim1; j++) {
                     int32_t indexValue = this->indicesLocalTensor.GetValue(i * this->indicesDim1 + j);
