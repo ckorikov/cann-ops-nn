@@ -1644,6 +1644,8 @@ void Conv3dBaseTiling::GetBlockDimRange()
     // doRange
     CalcCommFactor(shapeInfo_.dOut, opInfo_.aicoreNum, blockDimRanges.doRange);
     BlockDimFactorMix(shapeInfo_.dOut, blockDimRanges.doRange, blockDimRanges.aicNumRange);
+    // Filter the D-axis aicore partitioning range to avoid multiple tail-core scenarios in its candidate values
+    BlockDimRangesFilter(shapeInfo_.dOut, blockDimRanges.doRange);
     // groupRange
     if (attrInfo_.groups == 1) {
         GetBlockDimRangeforGroupRange(blockDimRanges.groupRange);
@@ -1729,6 +1731,19 @@ void Conv3dBaseTiling::BlockDimFactorMix(uint32_t orgDim, std::vector<uint32_t> 
     std::set<uint32_t>tmpRanges(inputRange.begin(), inputRange.end());
     tmpRanges.insert(tmpSelectMixRange.begin(), tmpSelectMixRange.end());
     inputRange.assign(tmpRanges.begin(), tmpRanges.end());
+}
+
+void BlockDimRangesFilter(uint32_t orgDim, std::vector<uint32_t> &inputRange) 
+{
+    vector<uint32_t> tmpSelectRange;
+    for (auto elem:inputRange) {
+        if ((orgDim % elem == 0) || (elem - (orgDim % elem) <= 1)) {
+            tmpSelectRange.emplace_back(elem);
+        }
+    }
+    if (!tmpSelectRange.empty()) {
+        inputRange.assign(tmpSelectRange.begin(),tmpSelectRange.end());
+    }
 }
 
 void Conv3dBaseTiling::GetBlockDimRangeforGroupRange(std::vector<uint32_t> &groupRange)

@@ -237,6 +237,7 @@ private:
                                    std::vector<uint32_t> &record);
     void CoreBlockDimDecision();
     void BlockDimFactorMix(uint32_t orgDim, std::vector<uint32_t> &inputRange, const std::vector<uint32_t> &mixRange);
+    void BlockDimRangesFilter(uint32_t orgDim, std::vector<uint32_t> &inputRange);
     void GetBlockDimRangeforGroupRange(std::vector<uint32_t> &groupRange);
 };
 
