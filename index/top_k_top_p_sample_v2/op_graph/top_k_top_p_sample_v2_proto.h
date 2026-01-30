@@ -19,10 +19,10 @@
 namespace ge {
 /**
 * @brief Perform topk-topp-sample sampling calculations based on input word frequency logits, top-k/top-p/min-p sampling parameters, and random sampling weight distribution q.
-*   When isNeedSampleResult is false, output the maximum word frequency logitsSelectIdx per batch and the word frequency distribution logitsTopKPSelect after topK-topP-minP sampling.
-*   When isNeedSampleResult is true, output the intermediate results logitsIdx and logitsSortMasked of topK-topP-minP sampling, where logitsSortMasked is the processed intermediate result of word frequency logits, and logitsIdx is its corresponding index in logits.\n
+*   When is_need_sample_result is False, output the maximum word frequency logitsSelectIdx per batch and the word frequency distribution logitsTopKPSelect after topK-topP-minP sampling.
+*   When is_need_sample_result is True, output the intermediate results logitsIdx and logitsSortMasked of topK-topP-minP sampling, where logitsSortMasked is the processed intermediate result of word frequency logits, and logitsIdx is its corresponding index in logits.\n
 * @par Inputs:
-* Four inputs, including:
+* Five inputs, including:
 * @li logits: A Required tensor in [batch, voc_size] on default. Acts as the input word frequencies to be sampled. The frequency index is fixed as the last dimension. Currently supports 2 dimensions. Supports non-contiguous tensors, and must be a non-null pointer.
 *   The supported types are:float16, bfloat16, float32, format supports ND.
 * @li top_k: A Required tensor in [batch, ] on default. Acts as the sampled k-value for each batch. The supported types are: int32, Supports non-contiguous tensors, and must be a non-null pointer.
@@ -38,11 +38,11 @@ namespace ge {
 *
 * @par Attributes:
 * @li eps: An optional attribute of type float. Prevent division by zero in softmax and weight sampling; default value 1e-8. 
-* @li is_need_logits: An optional attribute of type bool. Control the output condition of logits_top_kp_select, defaulting to False for empty return. When set to True, a Tensor sized of [batch, voc_size] contains only remaining logits at their origin position in the input logits, will be returned as the logits_top_kp_select.
+* @li is_need_logits: An optional attribute of type bool. Control the output condition of logits_top_kp_select, defaulting to False for empty return. When set to True, a tensor sized of [batch, voc_size] contains only remaining logits at their origin position in the input logits, will be returned as the logits_top_kp_select.
 * @li top_k_guess: An optional attribute of type int32. Indicates the size of candidate logits for each batch when attempting top-P partial traversal sampling. Defaulting to 32.
 * @li ks_max: An optional attribute of type int32. Maximum value for topK enablement, defaulting to 1024.
-* @li input_is_logits: An optional attribute of type bool. Indicates whether the input logits are not normalized, defaulting to true.
-* @li is_need_sample_result: An optional attribute of type bool. Indicates whether to output the intermediate results, defaulting to false.
+* @li input_is_logits: An optional attribute of type bool. Indicates whether the input logits are not normalized, defaulting to True. When input_is_logits is True, logits will be normalized; when input_is_logits is False, logits will not be normalized.
+* @li is_need_sample_result: An optional attribute of type bool. Indicates whether to output the intermediate results, defaulting to False. When is_need_sample_result is True, logits_idx and logits_sort_masked are valid output; when is_need_sample_result is False, logits_idx and logits_sort_masked are undefined initial data.
 *
 * @par Third-party framework compatibility
 * Compatible with the TensorFlow operator Range or PyTorch operator Range/Arange.
