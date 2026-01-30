@@ -39,7 +39,7 @@ public:
             .DataType(valueDataTypeIds)
             .Format(format)
             .UnknownShapeFormat(format)
-            .ValueDepend(OPTIONAL);
+42
         this->Output("y").ParamType(REQUIRED).DataType(valueDataTypeXY).Format(format).UnknownShapeFormat(format);
 
         OpAICoreConfig aicoreConfig;
