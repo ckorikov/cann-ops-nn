@@ -625,7 +625,7 @@ bool ScatterElementsV2Tiling::CacheOpSupport() const {
     auto inputShape = tilingContext->GetInputShape(INPUT_0)->GetStorageShape();
     auto indicesShape = tilingContext->GetInputShape(INPUT_1)->GetStorageShape();
     auto updatesShape = tilingContext->GetInputShape(INPUT_2)->GetStorageShape();
-    if (updatesShape.GetDimNum() == 1 && updatesShape.GetDim(0) == 1) {
+    if ((updatesShape.GetDimNum() == 1 && updatesShape.GetDim(0) == 1) || updatesShape.GetDimNum() == 0) {
         OP_LOGD("ScatterElementsV2", "updates is scalar Tensor.");
         updatesShape = indicesShape;
     }
