@@ -144,7 +144,7 @@ void SegmentSumSimdTiling::DoBlockTiling()
     tailCoreClearNum_ = totalOutputSize - (usedCoreNumForClear_ - 1) * normalCoreClearNum_;
 }
 
-void SegmentSumSimdTiling::DoSplitColUBTiling()
+void SegmentSumSimdTiling::DoSplitColUBTiling(int64_t availableUbsize)
 {
     // inner大于512B，UB初始inner为512B，如果行比较小不够分，则inner每次增加128B
     isSplitCol_ = true;
@@ -214,7 +214,7 @@ void SegmentSumSimdTiling::DoUBTiling()
         tailCoreNormalLoopInners_ = tailCoreInnerNum_;
         tailCoreTailLoopInners_ = tailCoreInnerNum_;
     } else {
-        DoSplitColUBTiling();
+        DoSplitColUBTiling(availableUbsize);
     }
 }
 
