@@ -1733,7 +1733,7 @@ void Conv3dBaseTiling::BlockDimFactorMix(uint32_t orgDim, std::vector<uint32_t> 
     inputRange.assign(tmpRanges.begin(), tmpRanges.end());
 }
 
-void BlockDimRangesFilter(uint32_t orgDim, std::vector<uint32_t> &inputRange) 
+void Conv3dBaseTiling::BlockDimRangesFilter(uint32_t orgDim, std::vector<uint32_t> &inputRange) 
 {
     vector<uint32_t> tmpSelectRange;
     for (auto elem:inputRange) {
