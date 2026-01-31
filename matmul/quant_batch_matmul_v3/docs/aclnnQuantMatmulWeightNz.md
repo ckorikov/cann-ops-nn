@@ -479,6 +479,7 @@ aclnnStatus aclnnQuantMatmulWeightNz(
   | FLOAT8_E4M3FN | FLOAT4_E2M1/FLOAT32 | FLOAT8_E8M0  | FLOAT8_E8M0      | null         | null/BFLOAT16               | null         | [0, 0, 32]/[1, 1, 32] | BFLOAT16          |
   | FLOAT8_E4M3FN | FLOAT4_E2M1/FLOAT32 | null         | BFLOAT16         | null         | null                        | INT64/UINT64 | [0, 0, 32]/[1, 1, 32] | BFLOAT16          |
   | INT8          | INT8                | null         | FLOAT32/BFLOAT16 | null         | null/INT32                  | null         | 0                     | INT32             |
+  | FLOAT8_E4M3FN | FLOAT8_E4M3FN | FLOAT8_E8M0  | FLOAT8_E8M0      | null         | null/FLOAT32               | null         | [1, 1, 32] | BFLOAT16FLOAT16/FLOAT32 |
 
   伪量化场景下dtype和shape要求如下：
     |x1 dtype       |x2 dtype     | x1Scale dtype  |x2Scale dtype |bias dtype   |x1 shape  | x2 shape| x1Scale shape | x2Scale shape     |bias shape | yScale shape| [groupSizeM，groupSizeN，groupSizeK]取值|量化类型|
@@ -491,14 +492,14 @@ aclnnStatus aclnnQuantMatmulWeightNz(
     - k, n大小要求64对齐。
     - x1是FLOAT8_E4M3FN，x2是FLOAT32时, x2表示一个FLOAT32存储8个FLOAT4_E2M1的紧密排布的数据格式。
 
-    全量化场景下dtype要求如下：
-    | x1   | x2   | x1Scale      | x2Scale          | x2Offset      | bias                        | out      |
-    | ---- | ---- | ------------ | ---------------- | ------------- | --------------------------- | -------- |
-    | INT8 | INT8 | null         | UINT64/INT64     | null          | null/INT32                  | FLOAT16/BFLOAT16  |
-    | INT8 | INT8 | null         | UINT64/INT64     | null/FLOAT32  | null/INT32                  | INT8     |
-    | INT8 | INT8 | null/FLOAT32 | FLOAT32/BFLOAT16 | null          | null/INT32/BFLOAT16/FLOAT32 | BFLOAT16 |
-    | INT8 | INT8 | FLOAT32      | FLOAT32          | null          | null/INT32/FLOAT16/FLOAT32  | FLOAT16  |
-    | FLOAT8_E4M3FN | FLOAT8_E4M3FN | FLOAT8_E8M0 | FLOAT8_E8M0       | null     | null/FLOAT32    | FLOAT32/FLOAT16/BFLOAT16|
+  全量化场景下dtype要求如下：
+  | x1   | x2   | x1Scale      | x2Scale          | x2Offset      | bias                        | out      |
+  | ---- | ---- | ------------ | ---------------- | ------------- | --------------------------- | -------- |
+  | INT8 | INT8 | null         | UINT64/INT64     | null          | null/INT32                  | FLOAT16/BFLOAT16  |
+  | INT8 | INT8 | null         | UINT64/INT64     | null/FLOAT32  | null/INT32                  | INT8     |
+  | INT8 | INT8 | null/FLOAT32 | FLOAT32/BFLOAT16 | null          | null/INT32/BFLOAT16/FLOAT32 | BFLOAT16 |
+  | INT8 | INT8 | FLOAT32      | FLOAT32          | null          | null/INT32/FLOAT16/FLOAT32  | FLOAT16  |
+  | FLOAT8_E4M3FN | FLOAT8_E4M3FN | FLOAT8_E8M0 | FLOAT8_E8M0       | null     | null/FLOAT32    | FLOAT32/FLOAT16/BFLOAT16|
   
 ## 调用示例
 
