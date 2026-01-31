@@ -219,8 +219,7 @@ static void TestOneParamCase(const QuantBatchMatmulV4TilingTestParam& param)
                                 "L0B_SIZE" : 65536,
                                 "L0C_SIZE" : 262144,
                                 "CORE_NUM" : 32,
-                                "socVersion" : "Ascend910_95",
-                                "NpuArch" : "3510"
+                                "socVersion" : "Ascend950"
                             }})";
     map<string, string> socInfos;
     map<string, string> aicoreSpec;
