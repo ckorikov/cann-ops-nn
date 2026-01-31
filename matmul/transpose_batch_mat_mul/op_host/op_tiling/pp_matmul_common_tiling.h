@@ -146,9 +146,9 @@ inline float CostFunc(const HardwareType &hwInfor, OpShapeType &shape, const Mat
         return 1;
     }
     uint64_t coreNeed = shape.batchSize * mLoop * nLoop;
-    uint64_t blockDim = std::min(coreNeed, hwInfor.coreNum);
-    uint64_t mOnce = blockDim < nLoop ? shape.m0 : blockDim / nLoop * shape.m0;
-    uint64_t nOnce = blockDim < nLoop ? hwInfor.coreNum * shape.n0 : shape.n;
+    uint64_t numBlocks = std::min(coreNeed, hwInfor.coreNum);
+    uint64_t mOnce = numBlocks < nLoop ? shape.m0 : numBlocks / nLoop * shape.m0;
+    uint64_t nOnce = numBlocks < nLoop ? hwInfor.coreNum * shape.n0 : shape.n;
     if (mOnce * shape.k * mmInfo.inDtype > hwInfor.l2Size) {
         aCoef = bwCoef;
     }
@@ -213,8 +213,8 @@ uint64_t Swizzl(PpTilingDataType &tilingData)
     float n = tilingData.opShape.n;
     float mincost = m * k + k * n;
 
-    for (uint32_t i = 1; i <= tilingData.blockDim; ++i) {
-        int c = static_cast<int32_t>((tilingData.blockDim + i - 1) / i);
+    for (uint32_t i = 1; i <= tilingData.numBlocks; ++i) {
+        int c = static_cast<int32_t>((tilingData.numBlocks + i - 1) / i);
         float cost;
         // B0 + A < A0 + B
         if (i * n0 + m < m0 * c + n) {
