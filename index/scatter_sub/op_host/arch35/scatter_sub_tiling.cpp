@@ -16,6 +16,10 @@
 #include "../../../scatter_add/op_host/arch35/scatter_add_tiling_base.h"
 
 namespace optiling {
+// -----------------ScatterAdd Util START------------------
+static ge::graphStatus TilingPrepare4ScatterSub(gert::TilingParseContext* context) {
+  return ge::GRAPH_SUCCESS;
+}
 
 // -----------------ScatterSub Util START------------------
 static ge::graphStatus Tiling4ScatterSub(gert::TilingContext* context) 
@@ -29,5 +33,5 @@ static ge::graphStatus Tiling4ScatterSub(gert::TilingContext* context)
 }
 
 // register tiling interface of the ScatterSubTiling op.
-IMPL_OP_OPTILING(ScatterSub).Tiling(Tiling4ScatterSub);
+IMPL_OP_OPTILING(ScatterSub).Tiling(Tiling4ScatterSub).TilingParse<ScatterSubCompileInfo>(TilingPrepare4ScatterSub);
 }  // namespace optiling
