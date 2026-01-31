@@ -1116,13 +1116,7 @@ static bool CheckPreTransposeEnable(const aclTensor *weight, int groups) {
         return false;
     }
     // 经验值，超出范围计算获得的收益小于引入transpose算子的损耗
-    if (cout > cin && cout > 1.6f * cin) {
-        return false;
-    }
-    if (cout < cin && cin > 1.6f * cout) {
-        return false;
-    }
-    return true;
+    return (cout > cin) ? (cout <= 1.6f * cin) : (cin <= 1.6f * cout);
 }
 
 static aclnnStatus N2HOptimize(const aclTensor *&input, aclTensor *&output,
