@@ -117,7 +117,7 @@ ge::graphStatus Sparse4to2QuantMatmulTiling::GetPlatformInfo()
     aicoreParams_.l1Size = compileInfo_.l1Size;
     aicoreParams_.l0aSize = compileInfo_.l0aSize;
     aicoreParams_.l0cSize = compileInfo_.l0cSize;
-    aicoreParams_.blockDim = 0;
+    aicoreParams_.numBlocks = 0;
     return ge::GRAPH_SUCCESS;
 }
 
@@ -1012,7 +1012,7 @@ ge::graphStatus Sparse4to2QuantMatmulTiling::PostTiling()
 {
     size_t tilingSize = sizeof(SparseQmm::Sparse4to2QuantMatmulTilingData);
     OP_LOGD(inputParams_.opName, "Final tiling data size: %zu.", sizeof(SparseQmm::Sparse4to2QuantMatmulTilingData));
-    auto blockDim = tilingData_.matmulTiling.usedCoreNum;
+    auto numBlocks = tilingData_.matmulTiling.usedCoreNum;
     errno_t ret = memcpy_s(
         context_->GetRawTilingData()->GetData(), context_->GetRawTilingData()->GetCapacity(),
         static_cast<void*>(&tilingData_), tilingSize);
@@ -1020,7 +1020,7 @@ ge::graphStatus Sparse4to2QuantMatmulTiling::PostTiling()
         OP_LOGE(context_->GetNodeName(), "Tilingdata memcpy_s failed, ret=%d", ret);
         return ge::GRAPH_FAILED;
     }
-    context_->SetBlockDim(blockDim);
+    context_->SetBlockDim(numBlocks);
     context_->GetRawTilingData()->SetDataSize(tilingSize);
     size_t* workspaces = context_->GetWorkspaceSizes(1); // set workspace
     OPS_CHECK_NULL_WITH_CONTEXT(context_, workspaces);

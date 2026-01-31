@@ -464,7 +464,7 @@ ge::graphStatus QuantBatchMatmulV4MsdTiling::GetPlatformInfo()
         compileInfo_ = *compileInfoPtr;
     }
 
-    aicoreParams_.blockDim = 0;
+    aicoreParams_.numBlocks = 0;
     aicoreParams_.ubSize = compileInfo_.ubSize;
     aicoreParams_.l1Size = compileInfo_.l1Size;
     aicoreParams_.l0cSize = compileInfo_.l0cSize;

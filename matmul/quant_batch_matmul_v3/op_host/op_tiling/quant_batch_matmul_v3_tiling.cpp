@@ -936,8 +936,8 @@ ge::graphStatus QuantBatchMatmulV3Tiling::PostTiling()
         OP_LOGE(context_->GetNodeName(), "memcpy_s failed, ret=%d", ret);
         return ge::GRAPH_FAILED;
     }
-    auto blockDim = tilingData_.matmulTiling.usedCoreNum;
-    context_->SetBlockDim(blockDim);
+    auto numBlocks = tilingData_.matmulTiling.usedCoreNum;
+    context_->SetBlockDim(numBlocks);
     context_->GetRawTilingData()->SetDataSize(tilingDataSize);
     if (NeedAtomiClean() && compileInfo_.supportL0c2Out) {
         context_->SetScheduleMode(1); // 独占全核，设置以后会让所有核空闲以后才启动，有多核同步指令需要做此设置避免影响整网其他算子
@@ -1033,12 +1033,12 @@ bool QuantBatchMatmulV3Tiling::SetBlockDimsAndSingleCore(AscendC::tiling::TCubeT
     auto nDim = ops::CeilDiv(inputParams_.nSize, static_cast<uint64_t>(singleCoreN));
     auto batchDim = ops::CeilDiv(inputParams_.batchC, static_cast<uint64_t>(tilingData_.params.singleCoreBatch));
     auto kDim = ops::CeilDiv(inputParams_.kSize, static_cast<uint64_t>(tilingData_.matmulTiling.singleCoreK));
-    auto blockDim = mDim * nDim * batchDim * kDim;
-    OP_TILING_CHECK(blockDim > static_cast<uint64_t>(std::numeric_limits<int32_t>::max()),
+    auto numBlocks = mDim * nDim * batchDim * kDim;
+    OP_TILING_CHECK(numBlocks > static_cast<uint64_t>(std::numeric_limits<int32_t>::max()),
                     CUBE_INNER_ERR_REPORT(inputParams_.opName,
-                                          "Cache tiling inner error: blockDim exceeds the expression range of the int."),
+                                          "Cache tiling inner error: numBlocks exceeds the expression range of the int."),
                     return false);
-    mt.usedCoreNum = std::min(blockDim, aicoreParams_.aicNum);
+    mt.usedCoreNum = std::min(numBlocks, aicoreParams_.aicNum);
     return true;
 }
 
@@ -1280,7 +1280,7 @@ void QuantBatchMatmulV3Tiling::SpiltSingleCore(int32_t &singleCoreM, int32_t &si
 }
 
 
-void QuantBatchMatmulV3Tiling::SpiltForWorkSpaceLimit(int32_t singleCoreM, int32_t singleCoreN, int32_t blockDim)
+void QuantBatchMatmulV3Tiling::SpiltForWorkSpaceLimit(int32_t singleCoreM, int32_t singleCoreN, int32_t numBlocks)
 {
     int32_t maxSingleCoreM = std::max(singleCoreM, tilingData_.matmulTiling.baseM);
     int32_t maxSingleCoreN = std::max(singleCoreN, tilingData_.matmulTiling.baseN);
@@ -1288,11 +1288,11 @@ void QuantBatchMatmulV3Tiling::SpiltForWorkSpaceLimit(int32_t singleCoreM, int32
         maxSingleCoreN = ops::CeilAlign(singleCoreN, tilingData_.matmulTiling.baseN);
     }
     inputParams_.bf16ExtreWorkSpaceSize = static_cast<uint64_t>(maxSingleCoreM) * static_cast<uint64_t>(maxSingleCoreN) *
-                                              sizeof(int32_t) * static_cast<uint64_t>(blockDim);
+                                              sizeof(int32_t) * static_cast<uint64_t>(numBlocks);
     if (inputParams_.bf16ExtreWorkSpaceSize <= WORKSPACE_LIMIT) {
         return;
     }
-    uint32_t singleCoreLimit = WORKSPACE_LIMIT / blockDim;
+    uint32_t singleCoreLimit = WORKSPACE_LIMIT / numBlocks;
     uint64_t singleCoreShapeLimit = static_cast<uint64_t>(singleCoreLimit) / sizeof(int32_t);
     // N after M, minimum is baseM/baseN
     uint64_t spiltFactor = ops::CeilDiv(static_cast<uint64_t>(maxSingleCoreM) * maxSingleCoreN, singleCoreShapeLimit);
@@ -1323,7 +1323,7 @@ void QuantBatchMatmulV3Tiling::SpiltForWorkSpaceLimit(int32_t singleCoreM, int32
         tilingData_.matmulTiling.stepN = tbeTiling_.n_bl1;
     }
     inputParams_.bf16ExtreWorkSpaceSize = static_cast<uint64_t>(newSingleM) * static_cast<uint64_t>(newSingleN) * 
-                                            sizeof(int32_t) * static_cast<uint64_t>(blockDim);
+                                            sizeof(int32_t) * static_cast<uint64_t>(numBlocks);
 }
 
 bool QuantBatchMatmulV3Tiling::GetUbDequantExtreSpace()

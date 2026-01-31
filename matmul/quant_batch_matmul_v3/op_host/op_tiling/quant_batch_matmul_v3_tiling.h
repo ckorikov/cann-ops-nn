@@ -77,7 +77,7 @@ protected:
     ge::graphStatus CalcPertokenOptUbTiling();
     ge::graphStatus CalcUbTiling(uint32_t baseN, uint32_t baseM);
     void SpiltSingleCore(int32_t &singleCoreM, int32_t &singleCoreN);
-    void SpiltForWorkSpaceLimit(int32_t singleCoreM, int32_t singleCoreN, int32_t blockDim);
+    void SpiltForWorkSpaceLimit(int32_t singleCoreM, int32_t singleCoreN, int32_t numBlocks);
     bool SetBlockDimsAndSingleCore(AscendC::tiling::TCubeTiling &mt);
     bool CalcUsedL1AndUBSize(int32_t aL1Size, int32_t bL1Size, bool &fallback);
     bool CheckShapeInBoundary(const gert::Shape &shape, uint32_t shapeIdx) const;

@@ -77,7 +77,7 @@ void PpMatmulDefaultTilingData::SetBaseOp(uint64_t coreNum, uint64_t l0cSize, ui
             coreLoop = opShape.batchSize * nLoop;
         }
     }
-    blockDim = std::min(coreLoop, coreNum);
+    numBlocks = std::min(coreLoop, coreNum);
 }
 
 void PpMatmulDefaultTilingData::End(const MatMulInfo &mmInfo, bool isAscend310P) {
@@ -152,7 +152,7 @@ void PpMatMulDefault::PrintTiling() {
     OP_LOGD(context_->GetNodeName(), "PpMatMul coreLoop: %ld.", ppMatmulDefaultTilingData_.coreLoop);
     OP_LOGD(context_->GetNodeName(), "PpMatMul swizzlCount: %ld.", ppMatmulDefaultTilingData_.swizzlCount);
     OP_LOGD(context_->GetNodeName(), "PpMatMul tilingKey: %d.", ppMatmulDefaultTilingData_.tilingKey);
-    OP_LOGD(context_->GetNodeName(), "PpMatMul blockDim: %ld.", ppMatmulDefaultTilingData_.blockDim);
+    OP_LOGD(context_->GetNodeName(), "PpMatMul numBlocks: %ld.", ppMatmulDefaultTilingData_.numBlocks);
     OP_LOGD(context_->GetNodeName(), "PpMatMul swizzlDirect: %ld.", ppMatmulDefaultTilingData_.swizzlDirect);
     OP_LOGD(context_->GetNodeName(), "PpMatMul splitk: %ld.", ppMatmulDefaultTilingData_.splitk);
     OP_LOGD(context_->GetNodeName(), "PpMatMul enShuffleK: %ld.", ppMatmulDefaultTilingData_.enShuffleK);

@@ -113,7 +113,7 @@ ge::graphStatus TransposeBatchMatMulEinsumTiling::PostTiling()
     tilingData.coreLoop = ppMatmulDefaultTilingData_.coreLoop;
     tilingData.swizzlCount = ppMatmulDefaultTilingData_.swizzlCount;
     tilingData.tilingKey = ppMatmulDefaultTilingData_.tilingKey;
-    tilingData.blockDim = ppMatmulDefaultTilingData_.blockDim;
+    tilingData.numBlocks = ppMatmulDefaultTilingData_.numBlocks;
     tilingData.swizzlDirect = ppMatmulDefaultTilingData_.swizzlDirect;
     tilingData.splitk = ppMatmulDefaultTilingData_.splitk;
     tilingData.enShuffleK = ppMatmulDefaultTilingData_.enShuffleK;
@@ -126,7 +126,7 @@ ge::graphStatus TransposeBatchMatMulEinsumTiling::PostTiling()
     }
     context_->GetRawTilingData()->SetDataSize(tilingDataSize);
     context_->SetTilingKey(ppMatmulDefaultTilingData_.tilingKey);
-    context_->SetBlockDim(ppMatmulDefaultTilingData_.blockDim);
+    context_->SetBlockDim(ppMatmulDefaultTilingData_.numBlocks);
     return ge::GRAPH_SUCCESS;
 }
 } // namespace transpose_batch_mat_mul

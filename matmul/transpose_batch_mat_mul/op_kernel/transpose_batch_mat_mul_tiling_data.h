@@ -51,7 +51,7 @@ struct alignas(8) PpMatmulTilingData
     uint32_t coreLoop;
     uint32_t swizzlCount;
     uint32_t tilingKey;
-    uint32_t blockDim;
+    uint32_t numBlocks;
     uint32_t swizzlDirect;
     uint32_t splitk;
     uint32_t enShuffleK;

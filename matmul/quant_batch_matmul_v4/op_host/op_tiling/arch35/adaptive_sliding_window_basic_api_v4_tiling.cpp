@@ -369,7 +369,7 @@ bool AdaptiveSlidingWindowBasicTilingV4::CheckBatchValidInPerblockMode(const ger
      aicoreParams_.l1Size = compileInfoPtr_->l1Size;
      aicoreParams_.l0aSize = compileInfoPtr_->l0aSize;
      aicoreParams_.l0cSize = compileInfoPtr_->l0cSize;
-     aicoreParams_.blockDim = 0;
+     aicoreParams_.numBlocks = 0;
      return true;
  }
 
