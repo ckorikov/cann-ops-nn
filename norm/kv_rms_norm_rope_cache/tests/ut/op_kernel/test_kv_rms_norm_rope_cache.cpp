@@ -71,7 +71,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5011)
     size_t kRopeSize = 64 * 1 * 1 * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 32;
+    uint32_t numBlocks = 32;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -92,7 +92,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5011)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -110,7 +110,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5011)
 
     ICPU_SET_TILING_KEY(5011);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -145,7 +145,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5010)
     size_t kRopeSize = 64 * 1 * 1 * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 32;
+    uint32_t numBlocks = 32;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -166,7 +166,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5010)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -184,7 +184,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5010)
     
     ICPU_SET_TILING_KEY(5010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
     
 
@@ -218,7 +218,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5001)
     size_t kRopeSize = 64 * 1 * 1 * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 32;
+    uint32_t numBlocks = 32;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -237,7 +237,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5001)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -255,7 +255,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5001)
     
     ICPU_SET_TILING_KEY(5001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -286,7 +286,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5000)
     size_t kRopeSize = 38 * 1 * 3809 * 64 * sizeof(half);
     size_t ckvSize = 38 * 1 * 3809 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 48;
+    uint32_t numBlocks = 48;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -305,7 +305,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5000)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 48;
+    tilingDatafromBin->numBlocks = 48;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 38;
@@ -323,7 +323,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5000)
     
     ICPU_SET_TILING_KEY(5000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -356,7 +356,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4011)
     size_t kRopeSize = 64 * 1 * 1  * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 32;
+    uint32_t numBlocks = 32;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -377,7 +377,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4011)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -395,7 +395,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4011)
     
     ICPU_SET_TILING_KEY(4011);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -430,7 +430,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4010)
     size_t kRopeSize = 64 * 1 * 1  * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 32;
+    uint32_t numBlocks = 32;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -451,7 +451,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4010)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -469,7 +469,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4010)
     
     ICPU_SET_TILING_KEY(4010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -502,7 +502,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4001)
     size_t kRopeSize = 64 * 1 * 1  * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 32;
+    uint32_t numBlocks = 32;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -521,7 +521,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4001)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -539,7 +539,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4001)
     
     ICPU_SET_TILING_KEY(4001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -570,7 +570,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4000)
     size_t kRopeSize = 38 * 1 * 3809  * 64 * sizeof(half);
     size_t ckvSize = 38 * 1 * 3809 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 48;
+    uint32_t numBlocks = 48;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -589,7 +589,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4000)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 32;
+    tilingDatafromBin->numBlocks = 32;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -607,7 +607,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4000)
     
     ICPU_SET_TILING_KEY(4000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -638,7 +638,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3001)
     size_t kRopeSize = 64 * 1 * 7 * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 7 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 45;
+    uint32_t numBlocks = 45;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -657,7 +657,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3001)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 45;
+    tilingDatafromBin->numBlocks = 45;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -675,7 +675,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3001)
     
     ICPU_SET_TILING_KEY(3001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -706,7 +706,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3000)
     size_t kRopeSize = 64 * 1 * 7 * 64 * sizeof(half);
     size_t ckvSize = 64 * 1 * 7 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 45;
+    uint32_t numBlocks = 45;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -725,7 +725,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3000)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 45;
+    tilingDatafromBin->numBlocks = 45;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 64;
@@ -743,7 +743,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3000)
     
     ICPU_SET_TILING_KEY(3000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -775,7 +775,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_1000_2000A)
     size_t kRopeSize = 27 * 1 * 1 * 64 * sizeof(half);
     size_t ckvSize = 27 * 1 * 1 * 512 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 27;
+    uint32_t numBlocks = 27;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -794,7 +794,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_1000_2000A)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 27;
+    tilingDatafromBin->numBlocks = 27;
     tilingDatafromBin->rowsPerBlock = 1;
     tilingDatafromBin->cacheLength = 4;
     tilingDatafromBin->batchSize = 27;
@@ -812,19 +812,19 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_1000_2000A)
 
     ICPU_SET_TILING_KEY(1000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(1001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(2000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(2001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, nullptr, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -855,7 +855,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_2000_1000B)
     size_t vSize = 17 * 4 * 153 * 128 * sizeof(half);
 
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 17;
+    uint32_t numBlocks = 17;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -874,7 +874,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_2000_1000B)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 17;
+    tilingDatafromBin->numBlocks = 17;
     tilingDatafromBin->rowsPerBlock = 1;
     tilingDatafromBin->cacheLength = 4;
     tilingDatafromBin->batchSize = 17;
@@ -892,27 +892,27 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_2000_1000B)
     
     ICPU_SET_TILING_KEY(2001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(2000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(1011);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(1010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(1001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(1000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);
@@ -942,7 +942,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5000_4000B)
     size_t vSize = 5 * 8 * 301 * 128 * sizeof(half);
 
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 17;
+    uint32_t numBlocks = 17;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -961,7 +961,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5000_4000B)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 40;
+    tilingDatafromBin->numBlocks = 40;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 316;
     tilingDatafromBin->batchSize = 5;
@@ -979,36 +979,36 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_5000_4000B)
     
     ICPU_SET_TILING_KEY(5011);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(5010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(5001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(5000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(4011);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(4010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(4001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     
     ICPU_SET_TILING_KEY(3010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     
     AscendC::GmFree(kv);
@@ -1038,7 +1038,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4000B)
     size_t vSize = 67 * 1 * 284 * 128 * sizeof(half);
 
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 48;
+    uint32_t numBlocks = 48;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -1057,7 +1057,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4000B)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 48;
+    tilingDatafromBin->numBlocks = 48;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 67;
@@ -1075,7 +1075,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_4000B)
     
     ICPU_SET_TILING_KEY(4000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     
     AscendC::GmFree(kv);
@@ -1105,7 +1105,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3000_3001B)
     size_t vSize = 16 * 1 * 364 * 128 * sizeof(half);
 
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 48;
+    uint32_t numBlocks = 48;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -1124,7 +1124,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3000_3001B)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 48;
+    tilingDatafromBin->numBlocks = 48;
     tilingDatafromBin->rowsPerBlock = 0;
     tilingDatafromBin->cacheLength = 379;
     tilingDatafromBin->batchSize = 16;
@@ -1142,11 +1142,11 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_3000_3001B)
     
     ICPU_SET_TILING_KEY(3001);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(3000);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, nullptr, nullptr,
         nullptr, nullptr, v, kCache, ckvCache, nullptr, nullptr, workspace, (uint8_t*)(tilingDatafromBin));
     
     AscendC::GmFree(kv);
@@ -1180,7 +1180,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_1000B)
     size_t kRopeSize = 144 * 1 * 1 * 192 * sizeof(half);
     size_t ckvSize = 144 * 1 * 1 * 128 * sizeof(half);
     size_t tiling_data_size = sizeof(KvRmsNormRopeCacheTilingData);
-    uint32_t blockDim = 36;
+    uint32_t numBlocks = 36;
 
     uint8_t* kv = (uint8_t*)AscendC::GmAlloc(kvSize);
     uint8_t* gamma = (uint8_t*)AscendC::GmAlloc(gammaSize);
@@ -1202,7 +1202,7 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_1000B)
 
     KvRmsNormRopeCacheTilingData* tilingDatafromBin = reinterpret_cast<KvRmsNormRopeCacheTilingData*>(tiling);
 
-    tilingDatafromBin->blockDim = 36;
+    tilingDatafromBin->numBlocks = 36;
     tilingDatafromBin->rowsPerBlock = 4;
     tilingDatafromBin->cacheLength = 1;
     tilingDatafromBin->batchSize = 144;
@@ -1220,11 +1220,11 @@ TEST_F(kv_rms_norm_rope_cache_test, test_case_1000B)
 
     ICPU_SET_TILING_KEY(1010);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
         nullptr, nullptr, v, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
     ICPU_SET_TILING_KEY(1011);
     ICPU_RUN_KF(
-        kv_rms_norm_rope_cache, blockDim, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
+        kv_rms_norm_rope_cache, numBlocks, kv, gamma, cos, sin, index, kCache, ckvCache, kRopeScale, ckvScale,
         nullptr, nullptr, v, kCache, ckvCache, kRope, ckv, workspace, (uint8_t*)(tilingDatafromBin));
 
     AscendC::GmFree(kv);

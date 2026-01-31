@@ -25,7 +25,7 @@
 #pragma pack(1)
 
 struct KvRmsNormRopeCacheTilingData {
-    int64_t blockDim = 16;
+    int64_t numBlocks = 16;
     int64_t rowsPerBlock = 4;
     int64_t cacheLength = 288;
     int64_t batchSize = 64;
@@ -75,7 +75,7 @@ inline void InitTilingData(uint8_t* tiling, KvRmsNormRopeCacheTilingData* const_
 #define GET_TILING_DATA(tilingData, tilingPointer)                                    \
     KvRmsNormRopeCacheTilingData tilingData;                                          \
     INIT_TILING_DATA(KvRmsNormRopeCacheTilingData, tilingDataPointer, tilingPointer); \
-    (tilingData).blockDim = tilingDataPointer->blockDim;                              \
+    (tilingData).numBlocks = tilingDataPointer->numBlocks;                              \
     (tilingData).rowsPerBlock = tilingDataPointer->rowsPerBlock;                      \
     (tilingData).cacheLength = tilingDataPointer->cacheLength;                        \
     (tilingData).batchSize = tilingDataPointer->batchSize;                            \
@@ -104,7 +104,7 @@ inline void InitTilingData(uint8_t* tiling, KvRmsNormRopeCacheTilingData* const_
 #pragma pack(1)
 
 struct KvRmsNormRopeCacheTilingData {
-    int64_t blockDim = 16;
+    int64_t numBlocks = 16;
     int64_t rowsPerBlock = 4;
     int64_t cacheLength = 288;
     int64_t batchSize = 64;
@@ -135,7 +135,7 @@ struct KvRmsNormRopeCacheTilingData {
 #define GET_TILING_DATA(tilingData, tilingPointer)                                    \
     KvRmsNormRopeCacheTilingData tilingData;                                          \
     INIT_TILING_DATA(KvRmsNormRopeCacheTilingData, tilingDataPointer, tilingPointer); \
-    (tilingData).blockDim = tilingDataPointer->blockDim;                              \
+    (tilingData).numBlocks = tilingDataPointer->numBlocks;                              \
     (tilingData).rowsPerBlock = tilingDataPointer->rowsPerBlock;                      \
     (tilingData).cacheLength = tilingDataPointer->cacheLength;                        \
     (tilingData).batchSize = tilingDataPointer->batchSize;                            \
