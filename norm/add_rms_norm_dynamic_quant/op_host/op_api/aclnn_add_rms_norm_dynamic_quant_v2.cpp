@@ -226,10 +226,12 @@ aclnnStatus ComputeAddRmsNormDynamicQuantV2(
     CHECK_RET(y1ComputeOut != nullptr && y2ComputeOut != nullptr && xComputeOut != nullptr, ACLNN_ERR_INNER_NULLPTR);
     if (yType == op::DataType::DT_INT4) {
         auto ret = AddRmsNormDynamicQuantV2Int42Int32PackedTensor(y1ComputeOut, out1Tensor, executor);
+        CHECK_RET(ret == ACLNN_SUCCESS, ret);
         auto viewCopyY1Result = l0op::ViewCopy(out1Tensor, y1Out, executor);
         CHECK_RET(viewCopyY1Result != nullptr, ACLNN_ERR_INNER_NULLPTR);
 
         ret = AddRmsNormDynamicQuantV2Int42Int32PackedTensor(y2ComputeOut, out2Tensor, executor);
+        CHECK_RET(ret == ACLNN_SUCCESS, ret);
         auto viewCopyY2Result = l0op::ViewCopy(out2Tensor, y2Out, executor);
         CHECK_RET(viewCopyY2Result != nullptr, ACLNN_ERR_INNER_NULLPTR);
     } else {
