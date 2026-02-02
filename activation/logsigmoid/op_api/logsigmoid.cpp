@@ -9,10 +9,10 @@
  */
 
 /*!
- * \file log_sigmoid.cpp
+ * \file logsigmoid.cpp
  * \brief
  */
-#include "log_sigmoid.h"
+#include "logsigmoid.h"
 #include "opdev/aicpu/aicpu_task.h"
 #include "opdev/make_op_executor.h"
 #include "opdev/op_def.h"

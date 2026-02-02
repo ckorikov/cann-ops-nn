@@ -9,7 +9,7 @@
  */
 
 /* !
- * \file log_sigmoid_dag.h
+ * \file logsigmoid_dag.h
  * \brief
  */
 

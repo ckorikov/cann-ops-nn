@@ -12,8 +12,8 @@
  * \file log_sigmoid_proto.h
  * \brief
  */
-#ifndef LOG_SIGMOID_PROTO_H_
-#define LOG_SIGMOID_PROTO_H_
+#ifndef LOGSIGMOID_PROTO_H_
+#define LOGSIGMOID_PROTO_H_
 
 #include "graph/operator_reg.h"
 
@@ -39,4 +39,4 @@ REG_OP(LogSigmoid)
     .OUTPUT(y, TensorType({DT_FLOAT16, DT_FLOAT, DT_BF16}))  /* "output:y" */
     .OP_END_FACTORY_REG(LogSigmoid)
 
-#endif // LOG_SIGMOID_PROTO_H_
+#endif // LOGSIGMOID_PROTO_H_

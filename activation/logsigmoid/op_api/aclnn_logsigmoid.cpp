@@ -9,16 +9,16 @@
  */
 
 /*!
- * \file aclnn_log_sigmoid.cpp
+ * \file aclnn_logsigmoid.cpp
  * \brief
  */
 
-#include "aclnn_log_sigmoid.h"
+#include "aclnn_logsigmoid.h"
 #include "opdev/op_dfx.h"
 #include "op_api/op_api_def.h"
 #include "aclnn_kernels/cast.h"
 #include "aclnn_kernels/contiguous.h"
-#include "log_sigmoid.h"
+#include "logsigmoid.h"
 #include "aclnn_kernels/reshape.h"
 #include "op_api/level2_base_caculation.h"
 using namespace op;

@@ -9,11 +9,11 @@
  */
 
 /*!
- * \file log_sigmoid_tiling_arch35.cpp
+ * \file logsigmoid_tiling_arch35.cpp
  * \brief
  */
 
-#include "log_sigmoid_tiling_arch35.h"
+#include "logsigmoid_tiling_arch35.h"
 #include "tiling/platform/platform_ascendc.h"
 #include "tiling_base/tiling_templates_registry.h"
 #include "log/log.h"
@@ -22,8 +22,8 @@
 #include "graph/utils/type_utils.h"
 #include "register/tilingdata_base.h"
 #include "register/op_impl_registry.h"
-#include "../op_kernel/arch35/log_sigmoid_dag.h"
-#include "../op_kernel/arch35/log_sigmoid_struct.h"
+#include "../op_kernel/arch35/logsigmoid_dag.h"
+#include "../op_kernel/arch35/logsigmoid_struct.h"
 #include "common/inc/tiling_base/tiling_util.h"
 #include "atvoss/elewise/elewise_tiling.h"
 #include <iostream>

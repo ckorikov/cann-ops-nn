@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file log_sigmoid_infershape.cpp
+ * \file logsigmoid_infershape.cpp
  * \brief
  */
 #include "log/log.h"
