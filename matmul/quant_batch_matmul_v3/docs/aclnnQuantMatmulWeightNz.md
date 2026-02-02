@@ -4,9 +4,9 @@
 
 | 产品                                                         |  是否支持 |
 | :----------------------------------------------------------- |:-------:|
-| <term>Ascend 950PR/Ascend 950DT</term>                       |    √    |
-| <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>       |    √    |
-| <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>       |    √    |
+| <term>Ascend 950PR/Ascend 950DT</term>                       |    ✓    |
+| <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>       |    ✓    |
+| <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>       |    ✓    |
 | <term>Atlas 200I/500 A2 推理产品</term>                       |    ×    |
 | <term>Atlas 推理系列产品 </term>                              |    ✓    |
 | <term>Atlas 训练系列产品</term>                               |    ×    |
@@ -348,7 +348,7 @@ aclnnStatus aclnnQuantMatmulWeightNz(
     - 不支持yScale
     - 不支持groupSize，groupSize传0。
     - out数据类型支持FLOAT16、INT8。
-  - <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>：
+- <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>：
     - x1支持的数据类型INT8。
     - x2支持的数据类型INT8，x2不支持非连续的tensor。
     - x1Scale数据类型支持FLOAT32，[数据格式](../../../docs/zh/context/数据格式.md)支持ND，shape是1维（t，），t = m，其中m与x1的m一致。
@@ -356,7 +356,7 @@ aclnnStatus aclnnQuantMatmulWeightNz(
     - bias数据类型支持INT32、BFLOAT16、FLOAT16、FLOAT32。
     - 不支持groupSize，groupSize传0。
     - out数据类型支持FLOAT16、INT8、BFLOAT16、INT32。
-  - <term>Ascend 950PR/Ascend 950DT</term>：
+- <term>Ascend 950PR/Ascend 950DT</term>：
     - x1支持的数据类型INT8、FLOAT8_E4M3FN。
     - x2支持的数据类型INT8、FLOAT4_E2M1、FLOAT32、FLOAT8_E4M3FN。x2支持最后两根轴转置情况下的非连续tensor，其他场景的[非连续的Tensor](../../../docs/zh/context/非连续的Tensor.md)不支持，当最后两根轴其中一根轴为1（即n=1或k=1）时，x2不支持私有格式, 不能调用该接口。
     - x1Scale数据类型支持FLOAT32、FLOAT8_E8M0，[数据格式](../../../docs/zh/context/数据格式.md)支持ND。
