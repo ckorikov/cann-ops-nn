@@ -222,8 +222,8 @@ aclnnStatus aclnnQuantBatchMatmulInplaceAdd(
       <td>如果传入参数是必选输入、输出或者必选属性，且是空指针。</td>
     </tr>
     <tr>
-      <td rowspan="3">ACLNN_ERR_PARAM_INVALID</td>
-      <td rowspan="3">161002</td>
+      <td rowspan="4">ACLNN_ERR_PARAM_INVALID</td>
+      <td rowspan="4">161002</td>
       <td>x1、x2、x1Scale、x2Scale、yRef、groupSize的数据类型和数据格式不在支持的范围内。</td>
     </tr>
     <tr>
@@ -231,6 +231,9 @@ aclnnStatus aclnnQuantBatchMatmulInplaceAdd(
     </tr>
     <tr>
       <td>x1、x2、x2Scale、yRef是空tensor。</td>
+    </tr>
+    <tr>
+        <td>传入的groupSize不满足校验条件，或传入的groupSize为0时，x1、x2与x1Scale，x2Scale的shape关系无法推断groupSize。</td>
     </tr>
   </tbody></table>
 
