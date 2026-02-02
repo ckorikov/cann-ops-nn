@@ -1285,6 +1285,8 @@ TEST_F(AddRmsNormTiling, pre_rms_norm_tiling_1)
     gert::StorageShape input_shape_x2 = {{16, 128, 768}, {16, 128, 768}};
     gert::StorageShape gamma_shape = {{1, 768}, {1, 768}};
     gert::StorageShape out_shape_y = {{16, 128, 768}, {16, 128, 768}};
+    gert::StorageShape out_shape_rstd = {{}, {}};
+    gert::StorageShape out_shape_x = {{}, {}};
 
     std::map<std::string, std::string> soc_version_infos = {{"Short_SoC_version", "Ascend910B"}};
     string compile_info_string = R"({
@@ -1338,7 +1340,7 @@ TEST_F(AddRmsNormTiling, pre_rms_norm_tiling_1)
                       .NodeIoNum(3, 1)
                       .IrInstanceNum({1, 1, 1})
                       .InputShapes({&input_shape_x1, &input_shape_x2, &gamma_shape})
-                      .OutputShapes({&out_shape_y})
+                      .OutputShapes({&out_shape_y, &out_shape_rstd, &out_shape_x})
                       .CompileInfo(&compile_info)
                       .PlatformInfo(reinterpret_cast<char*>(&platform_info))
                       .NodeInputTd(0, ge::DT_FLOAT16, ge::FORMAT_ND, ge::FORMAT_ND)
