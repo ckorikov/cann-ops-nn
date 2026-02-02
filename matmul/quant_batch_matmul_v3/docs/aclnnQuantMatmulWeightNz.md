@@ -8,7 +8,7 @@
 | <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>       |    ✓    |
 | <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>       |    ✓    |
 | <term>Atlas 200I/500 A2 推理产品</term>                       |    ×    |
-| <term>Atlas 推理系列产品 </term>                              |    ✓    |
+| <term>Atlas 推理系列产品</term>                               |    ✓    |
 | <term>Atlas 训练系列产品</term>                               |    ×    |
 
 ## 功能说明
@@ -61,6 +61,18 @@
        $$
  
        其中，gsM，gsN和gsK分别代表groupSizeM，groupSizeN和groupSizeK；x1Slice代表x1第m行长度为groupSizeK的向量，x2Slice代表x2第n列长度为groupSizeK的向量；K轴均从j*groupSizeK起始切片，j的取值范围[0, kLoops], kLoops = ceil(K / groupSizeK)，K为K轴长度，支持最后的切片长度不足groupSizeK。mx量化模式下包含bias。对于mx量化模式，[groupSizeM，groupSizeN，groupSizeK]取值组合仅支持[1，1，32]。
+    - <term>Atlas 推理系列产品</term>：
+        - 无x1Scale无bias：
+
+        $$
+        out = x1@x2 * x2Scale + x2Offset
+        $$
+
+        - bias INT32：
+
+        $$
+        out = (x1@x2 + bias) * x2Scale + x2Offset
+        $$
 
 ## 函数原型
 
@@ -1151,7 +1163,7 @@ aclnnStatus aclnnQuantMatmulWeightNz(
   }
   ```
 
-- <term>昇腾910_95 AI处理器</term>：
+- <term>Ascend 950PR/Ascend 950DT</term>：
   x2为NZ格式场景下的示例代码如下(transposeX2=true)。
   ```Cpp
   #include <iostream>
