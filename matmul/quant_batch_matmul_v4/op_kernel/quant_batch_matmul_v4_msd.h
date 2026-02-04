@@ -15,7 +15,7 @@
 
 #ifndef QUANT_BATCH_MATMUL_V4_MSD_H
 #define QUANT_BATCH_MATMUL_V4_MSD_H
-
+#include "../inc/kernel_utils.h"
 #include "kernel_operator.h"
 #include "kernel_operator_intf.h"
 #include "lib/matmul_intf.h"
@@ -60,12 +60,6 @@ constexpr uint64_t SYNC_AIV_TO_AIC = 3;
 constexpr uint64_t SYNC_AIC_TO_AIV = 5;
 constexpr uint32_t MM_BASE_BLOCK_OFFSET = 32768;
 constexpr uint32_t UB_BLOCK_SIZE = 32;
-__aicore__ inline int64_t CeilDiv(int64_t x, int64_t y) {
-    if (y == 0) {
-        return 0;
-    }
-    return (x + y -1) / y;
-}
 
 template <typename T>
 __aicore__ inline void DataCopyPad2DA8W4(const LocalTensor<T> dst, const GlobalTensor<T> src, uint32_t dim1, uint32_t dim0,
@@ -137,7 +131,7 @@ private:
     xGlobal_.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(x));
     yGlobal_.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(y));
     kSize_ = tilingData->kSize;
-    alignKSize_ = CeilDiv(kSize_, UB_BLOCK_SIZE) * UB_BLOCK_SIZE;
+    alignKSize_ = ops::CeilDiv(kSize_, UB_BLOCK_SIZE) * UB_BLOCK_SIZE;
     tilingData_ = tilingData;
     pipe_ = tPipe;
     pipe_->InitBuffer(vecInQueueX_, 1, alignKSize_ * sizeof(int8_t));
@@ -198,12 +192,12 @@ __aicore__ inline void QuantBatchMatmulV4MsdPre::VectorCompute() {
         DataCopyGmToUb(xTensor_, xGlobal_[offset]);
         SetFlag<HardEvent::MTE2_V>(EVENT_ID0);
         WaitFlag<HardEvent::MTE2_V>(EVENT_ID0);
-        Cast(xHighHalfTensor_, xTensor_, AscendC::RoundMode::CAST_NONE, alignKSize_);
+        Cast(xHighHalfTensor_, xTensor_, AscendC::RoundMode::CAST_NONE, kSize_);
         PipeBarrier<PIPE_V>();
-        Muls(xHighHalfTensor_, xHighHalfTensor_, OneEight, alignKSize_);
+        Muls(xHighHalfTensor_, xHighHalfTensor_, OneEight, kSize_);
         PipeBarrier<PIPE_V>();
         WaitFlag<HardEvent::MTE3_V>(EVENT_ID1);
-        Cast(xHighI4Tensor_, xHighHalfTensor_, AscendC::RoundMode::CAST_FLOOR, alignKSize_);
+        Cast(xHighI4Tensor_, xHighHalfTensor_, AscendC::RoundMode::CAST_FLOOR, kSize_);
         SetFlag<HardEvent::V_MTE3>(EVENT_ID0);
         WaitFlag<HardEvent::V_MTE3>(EVENT_ID0);
         DataCopyUbToGm(yGlobal_[offset], xHighI4Tensor_.ReinterpretCast<int8_t>());
@@ -218,12 +212,12 @@ __aicore__ inline void QuantBatchMatmulV4MsdPre::VectorCompute() {
             PipeBarrier<PIPE_V>();
         }
         SetFlag<HardEvent::V_MTE2>(EVENT_ID0);
-        Cast(xLowHalfTensor2_.ReinterpretCast<half>(), xLowHalfTensor_.ReinterpretCast<int8_t>(), AscendC::RoundMode::CAST_NONE, alignKSize_);
+        Cast(xLowHalfTensor2_.ReinterpretCast<half>(), xLowHalfTensor_.ReinterpretCast<int8_t>(), AscendC::RoundMode::CAST_NONE, kSize_);
         PipeBarrier<PIPE_V>();
-        Adds(xHighHalfTensor_, xLowHalfTensor2_, MINUS_EIGHT, alignKSize_);
+        Adds(xHighHalfTensor_, xLowHalfTensor2_, MINUS_EIGHT, kSize_);
         PipeBarrier<PIPE_V>();
         WaitFlag<HardEvent::MTE3_V>(EVENT_ID0);
-        Cast(xLowI4Tensor_, xHighHalfTensor_.ReinterpretCast<half>(), AscendC::RoundMode::CAST_NONE, alignKSize_);
+        Cast(xLowI4Tensor_, xHighHalfTensor_.ReinterpretCast<half>(), AscendC::RoundMode::CAST_NONE, kSize_);
         SetFlag<HardEvent::V_MTE3>(EVENT_ID1);
         WaitFlag<HardEvent::V_MTE3>(EVENT_ID1);
         DataCopyUbToGm(yGlobal_[offset + halfKSize], xLowI4Tensor_.ReinterpretCast<int8_t>());
@@ -348,7 +342,7 @@ __aicore__ inline void QuantBatchMatmulV4Msd<xType, wType, scaleType, yType, qua
         return;
     }
     pipe_->InitBuffer(yOffsetInQueue_, 1, baseN_ * sizeof(scaleType));
-    pipe_->InitBuffer(x1ScaleInQueue_, 1, CeilDiv(tilingData_->vBaseM * sizeof(scaleType), 32) * 32);
+    pipe_->InitBuffer(x1ScaleInQueue_, 1, ops::CeilDiv(tilingData_->vBaseM * sizeof(scaleType), static_cast<unsigned long>(32)) * 32);
     pipe_->InitBuffer(vecInQueue_, 1, tilingData_->ubCalSize * 2 * sizeof(half));
     pipe_->InitBuffer(vecOutQueue_, 1, tilingData_->ubCalSize * sizeof(yType));
     pipe_->InitBuffer(tmpBuff_, tilingData_->ubRestBytes);
@@ -368,8 +362,8 @@ template <typename xType, typename wType, typename scaleType, typename yType, Qu
 __aicore__ inline void QuantBatchMatmulV4Msd<xType, wType, scaleType, yType, quantType, weightNz >::Process()
 {
     mmObj_.SetOrgShape(mSize_ * 2 , nSize_, kSize_);
-    blockDimN_ = CeilDiv(nSize_, baseN_);
-    blockDimM_ = CeilDiv(mSize_ * 2, baseM_);
+    blockDimN_ = ops::CeilDiv(nSize_, baseN_);
+    blockDimM_ = ops::CeilDiv(mSize_ * 2, baseM_);
     uint32_t curCount = blockDimN_ * blockDimM_;
     uint32_t curBlock = coreIdx_;
 
@@ -408,7 +402,11 @@ __aicore__ inline void QuantBatchMatmulV4Msd<xType, wType, scaleType, yType, qua
         if constexpr (quantType == QuantType::K_C) {
             mmObj_.SetSingleShape(curSingleM, curSingleN, kSize_);
             mmObj_.SetTensorA(x1Global_[x1Offset]);
-            mmObj_.SetTensorB(x2Global_[x2Offset]);
+            auto weightSlice = x2Global_[x2Offset];
+            if (blockDimM_ == 1) {
+                weightSlice.SetL2CacheHint(CacheMode::CACHE_MODE_DISABLE);
+            }
+            mmObj_.SetTensorB(weightSlice);
             mmObj_.SetQuantVector(x2ScaleGlobal_[x2Offset]);
             mmObj_.Iterate();
             mmObj_.GetTensorC(mmOutGlobal_[workSpaceOffset], 0, true);
@@ -452,7 +450,7 @@ __aicore__ inline void QuantBatchMatmulV4Msd<xType, wType, scaleType, yType, qua
     CrossCoreWaitFlag(SYNC_AIC_TO_AIV);
     for (uint32_t offsetN = 0; offsetN < curCubeSingleN; offsetN += baseN_) {
         if (offsetN + baseN_ >= curCubeSingleN) curVecBaseN = curCubeSingleN - offsetN;
-        uint32_t alignBaseN = CeilDiv(curVecBaseN, uint32_t(16)) * 16;  //  16: num half in 32B ub block
+        uint32_t alignBaseN = ops::CeilDiv(curVecBaseN, uint32_t(16)) * 16;  //  16: num half in 32B ub block
         DataCopyYOffset(curVecBaseN, alignBaseN, yOffset + offsetN);
         uint32_t curVecBaseM = vecBaseM;
         uint64_t mmOutOffset = workSpaceOffset + offsetN * baseM_;
@@ -484,14 +482,14 @@ __aicore__ inline void QuantBatchMatmulV4Msd<xType, wType, scaleType, yType, qua
 {
     uint32_t computeSize = curVecBaseM * alignBaseN;
     LocalTensor<half> mmOutInUb = vecInQueue_.DeQue<half>();
-    uint32_t castSize= computeSize + CeilDiv(computeSize, HALF_ALIGN)*HALF_ALIGN;
+    uint32_t castSize= computeSize + ops::CeilDiv(computeSize, HALF_ALIGN)*HALF_ALIGN;
     Cast(buffer1_, mmOutInUb, RoundMode::CAST_NONE, castSize);  // 2: in pre process, x has been splited to [2m,n]
     PipeBarrier<PIPE_V>();
     vecInQueue_.FreeTensor(mmOutInUb);
     const float RIGHT_MOVE = 16.0f;         // right move int4 to int8
     Muls(buffer2_, buffer1_, RIGHT_MOVE, computeSize);
     PipeBarrier<PIPE_V>();
-    uint32_t addStartAddr = CeilDiv(computeSize, HALF_ALIGN)*HALF_ALIGN;
+    uint32_t addStartAddr = ops::CeilDiv(computeSize, HALF_ALIGN)*HALF_ALIGN;
     Add(buffer3_, buffer1_[addStartAddr], buffer2_, computeSize);
     PipeBarrier<PIPE_V>();
     uint32_t loop = alignBaseN / 64; // 256B为64个float，alignBaseN需约束为64倍数
@@ -538,7 +536,7 @@ __aicore__ inline void QuantBatchMatmulV4Msd<xType, wType, scaleType, yType, qua
         uint32_t curBaseM, uint32_t alignBaseN, uint32_t offsetM)
 {
     uint64_t x1ScaleOffset = mIdx * baseM_ / 2 + offsetM; //2: m方向两行合并为1行
-    uint32_t alignBaseM = CeilDiv(curBaseM, uint32_t(8)) * 8;  //  8: num int32_t in 32B ub block
+    uint32_t alignBaseM = ops::CeilDiv(curBaseM, uint32_t(8)) * 8;  //  8: num int32_t in 32B ub block
     // GM拷贝per token scale
     DataCopyPadExtParams<float> padParams;
     DataCopyExtParams x1ScaleParams{1, static_cast<uint32_t>(curBaseM * sizeof(float)), 0, 0, 0};
