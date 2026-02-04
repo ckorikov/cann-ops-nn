@@ -28,9 +28,7 @@ using dual_level_quant_batch_matmul::DualLevelQuantBatchMatmulTilingASW;
 
 // tiling模板查找的key
 constexpr int32_t ASW_CUBE_BOUND_TEMPLATE = 0;
-REGISTER_TILING_TEMPLATE_WITH_SOCVERSION(
-    DualLevelQuantBatchMatmul, DualLevelQuantBatchMatmulTilingASW,
-    static_cast<int>(platform_ascendc::SocVersion::ASCEND950), ASW_CUBE_BOUND_TEMPLATE);
+MM_REGISTER_TILING_TEMPLATE(DualLevelQuantBatchMatmul, DualLevelQuantBatchMatmulTilingASW, DAV_3510, ASW_CUBE_BOUND_TEMPLATE);
 
 static ge::graphStatus DualLevelQuantBatchMatmulTilingFunc(gert::TilingContext* context)
 {
