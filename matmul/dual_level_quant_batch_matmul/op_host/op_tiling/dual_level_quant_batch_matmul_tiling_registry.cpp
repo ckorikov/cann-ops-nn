@@ -13,6 +13,7 @@
  * \brief
  */
 #include "register/op_impl_registry.h"
+#include "matmul/mat_mul_v3/op_host/op_tiling/arch35/matmul_tiling_registry.h"
 #include "dual_level_quant_batch_matmul_adaptive_sliding_window_tiling.h"
 #include "dual_level_quant_batch_matmul_tiling_base.h"
 #include "op_cache_tiling.h"
@@ -28,9 +29,7 @@ using dual_level_quant_batch_matmul::DualLevelQuantBatchMatmulTilingASW;
 
 // tiling模板查找的key
 constexpr int32_t ASW_CUBE_BOUND_TEMPLATE = 0;
-REGISTER_TILING_TEMPLATE_WITH_SOCVERSION(
-    DualLevelQuantBatchMatmul, DualLevelQuantBatchMatmulTilingASW,
-    static_cast<int>(platform_ascendc::SocVersion::ASCEND950), ASW_CUBE_BOUND_TEMPLATE);
+MM_REGISTER_TILING_TEMPLATE(DualLevelQuantBatchMatmul, DualLevelQuantBatchMatmulTilingASW, DAV_3510, ASW_CUBE_BOUND_TEMPLATE);
 
 static ge::graphStatus DualLevelQuantBatchMatmulTilingFunc(gert::TilingContext* context)
 {
