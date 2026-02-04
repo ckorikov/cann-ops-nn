@@ -1727,10 +1727,15 @@ bool CheckAttrs(const gert::TilingContext *context, Conv3dBpInputV2RunInfo &runI
   return true;
 }
 
-bool CheckPadRange(Conv3dBpInputV2RunInfo &runInfoV2, const char* opName, OtherParams& otherParams) {
-    int32_t padHDimUp = std::min(PAD_DIM_UP, static_cast<int32_t>(otherParams.b_shape.d - 1));
-    int32_t padUDimUp = std::min(PAD_DIM_UP, static_cast<int32_t>(otherParams.b_shape.h - 1));
-    int32_t padLDimUp = std::min(PAD_DIM_UP, static_cast<int32_t>(otherParams.b_shape.w - 1));
+bool CheckPadRange(const gert::TilingContext *context, Conv3dBpInputV2RunInfo &runInfoV2, const char* opName, OtherParams& otherParams) {
+    int32_t padDimUp = PAD_DIM_UP;
+    if (IsArchAfter35(context)) {
+        padDimUp = kDimUp;
+    }
+
+    int32_t padHDimUp = std::min(padDimUp, static_cast<int32_t>(otherParams.b_shape.d - 1));
+    int32_t padUDimUp = std::min(padDimUp, static_cast<int32_t>(otherParams.b_shape.h - 1));
+    int32_t padLDimUp = std::min(padDimUp, static_cast<int32_t>(otherParams.b_shape.w - 1));
     OP_CHECK_IF(CheckRange(runInfoV2.pad_h, PAD_DIM_LOW, padHDimUp) == false,
                 OP_LOGE(opName, "pad head: %d invalid, it should be in [%d, %d]", runInfoV2.pad_h, PAD_DIM_LOW, padHDimUp),
                 return false);
@@ -1870,7 +1875,7 @@ bool SetRunInfoToV2(gert::TilingContext* context, Conv3dBpInputV2RunInfo& runInf
     }
 
     if (!CheckCalPads(context, runInfoV2, opType, otherParams) || !CheckParams(runInfoV2, context, otherParams) ||
-        !CheckAttrs(context, runInfoV2, context->GetNodeName(), otherParams) || !CheckPadRange(runInfoV2, context->GetNodeName(), otherParams)) {
+        !CheckAttrs(context, runInfoV2, context->GetNodeName(), otherParams) || !CheckPadRange(context, runInfoV2, context->GetNodeName(), otherParams)) {
         OP_LOGE(context, "params is invalid");
         return false;
     }
