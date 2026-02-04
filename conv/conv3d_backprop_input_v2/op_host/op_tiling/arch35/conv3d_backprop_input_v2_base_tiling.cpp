@@ -880,7 +880,8 @@ void Conv3DBackpropInputV2TilingArch35::SetTilingValue(
 
     dxt.al0Pbuffer = tilingParams.al0Pbuffer; // 默认开
     dxt.bl0Pbuffer = tilingParams.bl0Pbuffer; // 默认开
-    dxt.cl0Pbuffer = tilingParams.cl0Pbuffer;
+    // todo 强制关db
+    dxt.cl0Pbuffer = 1;
     dxt.al1Pbuffer = tilingParams.al1Pbuffer;
     dxt.bl1Pbuffer = tilingParams.bl1Pbuffer;
 
