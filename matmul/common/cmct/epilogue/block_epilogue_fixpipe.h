@@ -24,7 +24,7 @@ namespace Gemm {
 namespace Block {
 
 template <typename L0TileShape_, typename DataTypeOut_, typename DataTypeIn_,
-    typename FusionOp_ = DefaultFusion<DataTypeOut_, DataTypeIn_>>
+    typename FusionOp_ = DefaultFusion<DataTypeOut_, DataTypeIn_>, class DispatchPolicy_>
 class BlockEpilogueFixpipe {
 public:
     __aicore__ inline BlockEpilogueFixpipe()
@@ -41,6 +41,7 @@ public:
     using DataTypeOut = DataTypeOut_;
     using DataTypeIn = DataTypeIn_;
     using FusionOp = FusionOp_;
+    using DispatchPolicy = DispatchPolicy_;
 
     static constexpr int64_t l0M = GetIntegralConstant<MNK_M, L0TileShape_>();
     static constexpr int64_t l0N = GetIntegralConstant<MNK_N, L0TileShape_>();
@@ -92,6 +93,9 @@ public:
             0,
             static_cast<int64_t>((N - blockShapeN) * sizeof(DataTypeOut)),
             0};
+        if constexpr (DispatchPlicy::enableRelu) {
+            AscendC::Relu(ubLocalTmp_, ubLocalTmp_, blockShapeN);
+        }
         DataCopyPad<DataTypeOut>(outputGlobal_[offset], ubLocalTmp_, copyParams);
     }
 
