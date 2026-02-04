@@ -69,7 +69,6 @@ const int64_t H_DIM_NCDHW_INDEX = 3;
 const int64_t W_DIM_NCDHW_INDEX = 4;
 const FVector<int64_t> INPUT_N2H_SHAPE_DIMS = {3, 2, 0, 4, 1};
 const FVector<int64_t> WEIGHT_TRANSPOSE_SHAPE_DIMS = {0, 2, 3, 4, 1};
-<<<<<<< HEAD
 constexpr int64_t C_TRANSPOSE_N2H_RULE_MAX = 128;
 constexpr int64_t STRIDE_TRANSPOSE_N2H_RULE_MAX = 63;
 constexpr int64_t N_TRANSPOSE_N2H_RULE_MIN = 1500;
@@ -82,8 +81,6 @@ constexpr float MAX_CIN_MULTIPLIER = 1.5f;
 constexpr float MAX_WI_MULTIPLIER_FOR_LOW = 2.0f;
 constexpr float MIN_WI_MULTIPLIER_FOR_HIGH = 3.5f;
 
-=======
->>>>>>> ec79e4b9 (init)
 
 struct Conv3DTransPoseV2Prarams {
   const aclTensor *input;
@@ -1020,57 +1017,35 @@ static aclnnStatus ConvTranspose2dWithFlag(const aclTensor *input, const aclTens
     return ACLNN_SUCCESS;
 }
 
-<<<<<<< HEAD
 static bool CheckN2HTransposeAttrAvailable(aclIntArray *stride5, aclIntArray *dilation5, aclIntArray *pad5) {
-=======
-static bool CheckN2HAttrAvailable(aclIntArray *stride5, aclIntArray *dilation5, aclIntArray *pad5) {
->>>>>>> ec79e4b9 (init)
     if (stride5->Size() == conv3dDimNum) {
         auto strideData = stride5->GetData();
         auto strideD = strideData[D_DIM_NCDHW_INDEX];
         auto strideH = strideData[H_DIM_NCDHW_INDEX];
         auto strideW = strideData[W_DIM_NCDHW_INDEX];
-<<<<<<< HEAD
         if (strideD != 1 || strideH != 1 || strideW < 1 || strideW > STRIDE_TRANSPOSE_N2H_RULE_MAX) {
             OP_LOGD("[N2H] strideD and strideH must be 1, and the valid range for strideW is [1, 63], but strideD=%lld, strideH=%lld, strideW=%lld.",
                     strideD, strideH, strideW);
-=======
-        if (strideD != 1 || strideH != 1 || strideW < 1 || strideW > 63) {
-            OP_LOGE(ACLNN_ERR_INNER_INFERSHAPE_ERROR, "stride error, strideD:%d, strideH:%d, strideW:%d.", strideD, strideH, strideW);
->>>>>>> ec79e4b9 (init)
             return false;
         }
     }
     auto padData = pad5->GetData();
-<<<<<<< HEAD
     for (uint64_t i = 0; i < pad5->Size(); i++) {
         if (padData[i] != 0) {
             OP_LOGD("[N2H] padding must be 0, but pad[%lld]=%lld.", i, padData[i]);
-=======
-    for (int64_t i = 0; i < pad5->Size(); i++) {
-        if (padData[i] != 0) {
-            OP_LOGE(ACLNN_ERR_INNER_INFERSHAPE_ERROR, "pad error, pad[%d]:%d.", i, padData[i]);
->>>>>>> ec79e4b9 (init)
             return false;
         }
     }
     auto dilationData = dilation5->GetData();
-<<<<<<< HEAD
     for (uint64_t i = 0; i < dilation5->Size(); i++) {
         if (dilationData[i] != 1) {
             OP_LOGD("[N2H] dilation must be 1, but dilation[%lld]=%lld.", i, dilationData[i]);
-=======
-    for (int64_t i = 0; i < dilation5->Size(); i++) {
-        if (dilationData[i] != 1) {
-            OP_LOGE(ACLNN_ERR_INNER_INFERSHAPE_ERROR, "dilation error, dilation[%d]:%d.", i, dilationData[i]);
->>>>>>> ec79e4b9 (init)
             return false;
         }
     }
     return true;
 }
 
-<<<<<<< HEAD
 static bool CheckN2HTransposeAttrCriteria(int64_t wi, int64_t cin) {
     if (wi >= N2H_W_IN_SIXTY && ((wi > cin && wi < MAX_WI_MULTIPLIER_FOR_LOW * cin) || (wi < cin && cin < MAX_CIN_MULTIPLIER * wi))) {
         return false;
@@ -1084,23 +1059,6 @@ static bool CheckN2HTransposeAttrCriteria(int64_t wi, int64_t cin) {
 static bool CheckN2HTransposeNativeAttrAvailable(const aclTensor *input, const aclTensor *weight) {
     auto inputShape = input->GetStorageShape();
     auto batch = inputShape[N_DIM_NCDHW_INDEX];
-=======
-static bool CheckN2HEnable(const aclTensor *input, const aclTensor *weight,
-                           aclIntArray *stride5, aclIntArray *dilation5, aclIntArray *pad5, int groups) {
-    OP_LOGD("Check N2H attribute.");
-    if (groups != 1) {
-        return false;
-    }
-    if (!CheckN2HAttrAvailable(stride5, dilation5, pad5)) {
-        return false;
-    }
-    auto inputShape = input->GetStorageShape();
-    auto batch = inputShape[N_DIM_NCDHW_INDEX];
-    // batch足够大才有效
-    if (batch < 1500 || batch > 4096) {
-        return false;
-    }
->>>>>>> ec79e4b9 (init)
     auto hi = inputShape[H_DIM_NCDHW_INDEX];
     auto wi = inputShape[W_DIM_NCDHW_INDEX];
     auto di = inputShape[D_DIM_NCDHW_INDEX];
@@ -1108,7 +1066,6 @@ static bool CheckN2HEnable(const aclTensor *input, const aclTensor *weight,
     auto hk = weightShape[H_DIM_NCDHW_INDEX];
     auto wk = weightShape[W_DIM_NCDHW_INDEX];
     auto dk = weightShape[D_DIM_NCDHW_INDEX];
-<<<<<<< HEAD
     auto cout = weightShape[N_DIM_NCDHW_INDEX];
     auto cin = weightShape[C_DIM_NCDHW_INDEX];
     // batch足够大才有效
@@ -1141,24 +1098,6 @@ static bool CheckN2HEnable(const aclTensor *input, const aclTensor *weight,
     }
     // check N, D, H, W, C and access criteria
     return CheckN2HTransposeNativeAttrAvailable(input, weight);
-=======
-    // 实际转换需要为一维卷积形式
-    if (di != 1 || dk != 1 || hi != 1 || hk != 1 || wi < 1 || wi > 64 || wk < 1 || wk > 10) {
-        return false;
-    }
-    auto cout = weightShape[N_DIM_NCDHW_INDEX];
-    auto cin = weightShape[C_DIM_NCDHW_INDEX];
-    if (cout < 1 || cout > 128 || cin < 1 || cin > 128) {
-        return false;
-    }
-    if (wi >= 60 && ((wi > cin && wi < 2 * cin) || (wi < cin && cin < 1.5f * wi))) {
-        return false;
-    }
-    if (wi >= 40 && wi < 60 && wi > cin && (wi < 2 * cin || wi >= 3.5f * cin)) {
-        return false;
-    }
-    return true;
->>>>>>> ec79e4b9 (init)
 }
 
 static bool CheckPreTransposeEnable(const aclTensor *weight, int groups) {
@@ -1208,17 +1147,8 @@ static aclnnStatus N2HOptimize(const aclTensor *&input, aclTensor *&output,
     const_cast<aclTensor*>(input)->SetViewFormat(Format::FORMAT_NDHWC);
     // change output shape and format
     auto oriShape = output->GetStorageShape();
-<<<<<<< HEAD
     Shape outShape({oriShape[H_DIM_NCDHW_INDEX], oriShape[D_DIM_NCDHW_INDEX], oriShape[N_DIM_NCDHW_INDEX],
                     oriShape[W_DIM_NCDHW_INDEX], oriShape[C_DIM_NCDHW_INDEX]});
-=======
-    auto outShape = output->GetStorageShape();
-    outShape[N_DIM_NCDHW_INDEX] = oriShape[H_DIM_NCDHW_INDEX];
-    outShape[C_DIM_NCDHW_INDEX] = oriShape[D_DIM_NCDHW_INDEX];
-    outShape[D_DIM_NCDHW_INDEX] = oriShape[N_DIM_NCDHW_INDEX];
-    outShape[H_DIM_NCDHW_INDEX] = oriShape[W_DIM_NCDHW_INDEX];
-    outShape[W_DIM_NCDHW_INDEX] = oriShape[C_DIM_NCDHW_INDEX];
->>>>>>> ec79e4b9 (init)
     output->SetStorageShape(outShape);
     output->SetOriginalShape(outShape);
     output->SetViewShape(outShape);
