@@ -942,7 +942,7 @@ __aicore__ inline void GroupNormGradBase<T, U>::ComputeSum1Sum2(
 template <typename T, typename U>
 __aicore__ inline void GroupNormGradBase<T, U>::InitStage2Mode2Buffer()
 {
-    pipe->InitBuffer(inQueDgammaChannel_, DOUBLE_BUFFER, this->nFactorStage2Mode2 * this->cFactorStage2Mode2 * sizeof(float));
+    pipe->InitBuffer(inQueDgammaChannel_, TRIPLE_BUFFER, this->nFactorStage2Mode2 * this->cFactorStage2Mode2 * sizeof(float));
     pipe->InitBuffer(outQueDgamma_, DOUBLE_BUFFER, this->cFactorStage2Mode2 * sizeof(U));
     pipe->InitBuffer(sumDgammaAllCacheBuffer, this->cacheBufferCount * this->cFactorStage2Mode2 * sizeof(float));
 }
