@@ -810,13 +810,14 @@ bool Conv3dTilingEngine::CheckParamsDtype()
 bool Conv3dTilingEngine::CheckValidFormatCombo(Conv3dApiTiling::ConvFormat expectFmap,
                                                Conv3dApiTiling::ConvFormat expectWeight,
                                                Conv3dApiTiling::ConvFormat expectOut,
-                                               const std::string &errMsg)
+                                               const char *errMsg)
 {
     if (descInfo_.fMapFormat != expectFmap ||
         descInfo_.weightFormat != expectWeight ||
         descInfo_.outFormat != expectOut) {
         OP_LOGE(logTag_.c_str(),
                 "%s Current formats: [fmap=%s, weight=%s, output=%s]",
+                errMsg,
                 Conv3dApiTiling::g_formatToStr.at(descInfo_.fMapFormat).c_str(),
                 Conv3dApiTiling::g_formatToStr.at(descInfo_.weightFormat).c_str(),
                 Conv3dApiTiling::g_formatToStr.at(descInfo_.outFormat).c_str());
