@@ -149,10 +149,15 @@ ge::graphStatus EmbeddingBagRegBaseTiling::GetShapeAttrsInfo()
     OP_CHECK_NULL_WITH_CONTEXT(context_, inclueLastOfstPtr);
     inclueLastOfst_ = *inclueLastOfstPtr;
 
-    auto paddingIdxPtr = attrs->GetAttrPointer<bool>(ATTR_INCLUDE_LAST_OFFSET);
+    auto paddingIdxPtr = attrs->GetAttrPointer<int64_t>(ATTR_PADD_INDEX);
     OP_CHECK_NULL_WITH_CONTEXT(context_, paddingIdxPtr);
+    std::cout<<"Modify paddingIdx_--------"<<std::endl;
     paddingIdx_ = *paddingIdxPtr;
-
+    if (paddingIdx_ < 0) {
+        paddingIdx_ = paddingIdx_ + numBags_;
+    }
+    std::cout<<"Modify paddingIdx_ end--------"<<std::endl;
+    std::cout<<paddingIdx_<<std::endl;
     if (embeddingDim_ * weightTypeSize_ <= MAX_SIMT_EMBDDING_BYTES) {
         usedCoreNum_ = totalCoreNum_;
         isSimt_ = 1;
