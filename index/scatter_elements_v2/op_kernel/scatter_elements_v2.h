@@ -16,7 +16,7 @@
 #define SCATTER_ELEMENTS_V2_H
 #include "kernel_operator.h"
 
-#define IS_CAST_FLOAT (((is_same<T, half>::value) || (is_same<T, bfloat16_t>::value)) && MODE == 2)
+#define IS_CAST_FLOAT (((is_same<T, half>::value) || (is_same<T, bfloat16_t>::value)) && MODE >= 2)
 #define IS_CAST_INT (is_same<U, int64_t>::value)
 using namespace AscendC;
 
@@ -160,11 +160,44 @@ public:
     __aicore__ inline void ScatterSetValue(int k, int kIndex)
     {
         if constexpr (MODE == 1) {
+            // reduce = none: direct replacement
             inputLocal.SetValue(kIndex, updatesLocal.GetValue(k));
-        } else if constexpr (IS_CAST_FLOAT) {
-            inputTemp.SetValue(kIndex, inputTemp.GetValue(kIndex) + updatesTemp.GetValue(k));
-        } else {
-            inputLocal.SetValue(kIndex, inputLocal.GetValue(kIndex) + updatesLocal.GetValue(k));
+        } else if constexpr (MODE == 2) {
+            // reduce = add: accumulate
+            if constexpr (IS_CAST_FLOAT) {
+                inputTemp.SetValue(kIndex, inputTemp.GetValue(kIndex) + updatesTemp.GetValue(k));
+            } else {
+                inputLocal.SetValue(kIndex, inputLocal.GetValue(kIndex) + updatesLocal.GetValue(k));
+            }
+        } else if constexpr (MODE == 3) {
+            // reduce = prod: multiply
+            if constexpr (IS_CAST_FLOAT) {
+                inputTemp.SetValue(kIndex, inputTemp.GetValue(kIndex) * updatesTemp.GetValue(k));
+            } else {
+                inputLocal.SetValue(kIndex, inputLocal.GetValue(kIndex) * updatesLocal.GetValue(k));
+            }
+        } else if constexpr (MODE == 4) {
+            // reduce = amax: maximum
+            if constexpr (IS_CAST_FLOAT) {
+                float curVal = inputTemp.GetValue(kIndex);
+                float updVal = updatesTemp.GetValue(k);
+                inputTemp.SetValue(kIndex, curVal > updVal ? curVal : updVal);
+            } else {
+                T curVal = inputLocal.GetValue(kIndex);
+                T updVal = updatesLocal.GetValue(k);
+                inputLocal.SetValue(kIndex, curVal > updVal ? curVal : updVal);
+            }
+        } else if constexpr (MODE == 5) {
+            // reduce = amin: minimum
+            if constexpr (IS_CAST_FLOAT) {
+                float curVal = inputTemp.GetValue(kIndex);
+                float updVal = updatesTemp.GetValue(k);
+                inputTemp.SetValue(kIndex, curVal < updVal ? curVal : updVal);
+            } else {
+                T curVal = inputLocal.GetValue(kIndex);
+                T updVal = updatesLocal.GetValue(k);
+                inputLocal.SetValue(kIndex, curVal < updVal ? curVal : updVal);
+            }
         }
     }
 

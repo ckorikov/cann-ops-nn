@@ -37,7 +37,9 @@ const int SIZE_OF_BF16 = 2;
 
 const int NONE = 1;
 const int ADD = 2;
-const int MUL = 3;
+const int PROD = 3;
+const int AMAX = 4;
+const int AMIN = 5;
 const int BUFFER_NUM = 1;
 const int HALF_UB = 2;
 
@@ -53,6 +55,16 @@ const int VAR_GROUPS = 64;
 const size_t TWO_DIM = 2;
 const size_t NO_TRANSPOSE_DIM_MAX = 256;
 const size_t NO_TRANSPOSE_TASKS_MIN = 768;
+
+int ParseReduceMode(const char *reduce)
+{
+    if (strcmp(reduce, "none") == 0) { return 0; }
+    if (strcmp(reduce, "add") == 0 || strcmp(reduce, "sum") == 0) { return 1; }
+    if (strcmp(reduce, "mul") == 0 || strcmp(reduce, "prod") == 0) { return 2; }
+    if (strcmp(reduce, "amax") == 0 || strcmp(reduce, "max") == 0) { return 3; }
+    if (strcmp(reduce, "amin") == 0 || strcmp(reduce, "min") == 0) { return 4; }
+    return -1;
+}
 } // namespace
 
 namespace optiling {
@@ -105,6 +117,7 @@ public:
 private:
   void SetKernelTiling();
   void TilingDataPrint() const;
+  void ComputeCoreTiling(uint32_t coreNum);
   gert::TilingContext* context = nullptr;
   TilingDataStructScatterElementsV2310P tilingData;
 };
@@ -145,6 +158,28 @@ void ScatterElementsV2Tiling310P::SetKernelTiling() {
   context->GetRawTilingData()->SetDataSize(kernelTiling.GetDataSize());
 }
 
+void ScatterElementsV2Tiling310P::ComputeCoreTiling(uint32_t coreNum) {
+    tilingData.usedCoreNum = coreNum;
+    if (tilingData.varN >= VAR_LIMIT) {
+        tilingData.tilingKey = 0;
+        coreSplit(tilingData.usedCoreNum, tilingData.M,
+               tilingData.frontCoreNum, tilingData.tailCoreNum,
+               tilingData.frontCoreData, tilingData.tailCoreData);
+        tilingData.usedCoreNum = tilingData.frontCoreNum + tilingData.tailCoreNum;
+    } else {
+        tilingData.tilingKey = 1;
+        tilingData.usedCoreNum -= 1;
+        uint64_t MAligned = tilingData.M / VAR_GROUPS * VAR_GROUPS;
+        tilingData.MLeft = tilingData.M - MAligned;
+        if (MAligned != 0) {
+            coreSplit(tilingData.usedCoreNum, MAligned / VAR_GROUPS,
+               tilingData.frontCoreNum, tilingData.tailCoreNum,
+               tilingData.frontCoreData, tilingData.tailCoreData);
+        }
+        tilingData.usedCoreNum = tilingData.frontCoreNum + tilingData.tailCoreNum + 1;
+    }
+}
+
 ge::graphStatus ScatterElementsV2Tiling310P::Init() {
     const gert::StorageShape* varShape = context->GetInputShape(0);
     const gert::StorageShape* indicesShape = context->GetInputShape(1);
@@ -153,14 +188,12 @@ ge::graphStatus ScatterElementsV2Tiling310P::Init() {
 
     int axis = *(attrs->GetAttrPointer<int>(0));
     const char* reduce = attrs->GetAttrPointer<char>(1);
-    if (strcmp(reduce, "none") == 0) {
-        tilingData.computeMode = 0;
-    } else if (strcmp(reduce, "add") == 0) {
-        tilingData.computeMode = 1;
-    } else {
-        OP_LOGE(context->GetNodeName(), "reduction only support none, add, or mul.");
+    int reduceMode = ParseReduceMode(reduce);
+    if (reduceMode < 0) {
+        OP_LOGE(context->GetNodeName(), "reduction only support none/add/prod/amax/amin. Got: %s", reduce);
         return ge::GRAPH_FAILED;
     }
+    tilingData.computeMode = reduceMode;
 
     size_t varDims = static_cast<size_t>(varShape->GetStorageShape().GetDimNum());
     axis = axis >= 0 ? axis : axis + varDims; // do not support 0dim tensor.
@@ -178,31 +211,7 @@ ge::graphStatus ScatterElementsV2Tiling310P::Init() {
     tilingData.indicesN = indicesShape->GetStorageShape().GetDim(varDims - 1);
     tilingData.updatesN = updatesShape->GetStorageShape().GetDim(varDims - 1);
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
-    uint32_t coreNum = ascendcPlatform.GetCoreNumAiv();
-    tilingData.usedCoreNum = coreNum;
-    if (tilingData.varN >= VAR_LIMIT) {
-        // 列大
-        tilingData.tilingKey = 0;
-        coreSplit(tilingData.usedCoreNum, tilingData.M,
-               tilingData.frontCoreNum, tilingData.tailCoreNum,
-               tilingData.frontCoreData, tilingData.tailCoreData);
-        tilingData.usedCoreNum = tilingData.frontCoreNum + tilingData.tailCoreNum;
-    } else {
-        // 列小
-        // var每次搬64行，索引每次搬多少行根据空间定。
-        tilingData.tilingKey = 1;
-        tilingData.usedCoreNum -= 1;
-        uint64_t MAligned = tilingData.M / VAR_GROUPS * VAR_GROUPS;
-        tilingData.MLeft = tilingData.M - MAligned;
-
-        if (MAligned != 0) {
-            coreSplit(tilingData.usedCoreNum, MAligned / VAR_GROUPS,
-               tilingData.frontCoreNum, tilingData.tailCoreNum,
-               tilingData.frontCoreData, tilingData.tailCoreData);
-        }
-        tilingData.usedCoreNum = tilingData.frontCoreNum + tilingData.tailCoreNum;
-        tilingData.usedCoreNum += 1;
-    }
+    ComputeCoreTiling(ascendcPlatform.GetCoreNumAiv());
 
     size_t *currentWorkSpace = context->GetWorkspaceSizes(1);
     currentWorkSpace[0] = WORK_SPACE_SIZE;
@@ -335,14 +344,16 @@ ge::graphStatus ScatterElementsV2Tiling::Init()
     auto inputDimNum = inputShape.GetDimNum();
     if (strcmp(reduce, "none") == 0) {
         tilingKey += OPERATOR_TYPE * NONE;
-    } else if (strcmp(reduce, "add") == 0) {
+    } else if (strcmp(reduce, "add") == 0 || strcmp(reduce, "sum") == 0) {
         tilingKey += OPERATOR_TYPE * ADD;
-    } else if (strcmp(reduce, "mul") == 0) {
-        tilingKey += OPERATOR_TYPE * MUL;
-        OP_LOGE(tilingContext, "scatter_elements_v2 not support mul.");
-        return ge::GRAPH_FAILED;
+    } else if (strcmp(reduce, "mul") == 0 || strcmp(reduce, "prod") == 0) {
+        tilingKey += OPERATOR_TYPE * PROD;
+    } else if (strcmp(reduce, "amax") == 0 || strcmp(reduce, "max") == 0) {
+        tilingKey += OPERATOR_TYPE * AMAX;
+    } else if (strcmp(reduce, "amin") == 0 || strcmp(reduce, "min") == 0) {
+        tilingKey += OPERATOR_TYPE * AMIN;
     } else {
-        OP_LOGE(tilingContext, "scatter_elements_v2 only support none, add.");
+        OP_LOGE(tilingContext, "scatter_elements_v2 only support none/add/prod/amax/amin. Got: %s", reduce);
         return ge::GRAPH_FAILED;
     }
 
@@ -654,10 +665,6 @@ bool ScatterElementsV2Tiling::CacheOpSupport() const {
         OP_LOGD("ScatterElementsV2", "Low memory only support var dims >= 2.");
         return false;
     }
-    if (strcmp(reduce, "mul") == 0) {
-        OP_LOGD("ScatterElementsV2", "Low memory not reduce=mul.");
-        return false;
-    }
     if (realDim != 0 && realDim != inputDimNum - 1) {
         OP_LOGD("ScatterElementsV2", "Low memory only support axis in first dim or last dim.");
         return false;
@@ -703,11 +710,8 @@ ge::graphStatus ScatterElementsV2Tiling::RunCacheOpTiling() {
     auto attrs = tilingContext->GetAttrs();
     const int* dim = (attrs->GetAttrPointer<int>(0));
     const char* reduce = attrs->GetAttrPointer<char>(1);
-    if (strcmp(reduce, "none") == 0) {
-        mode = 0;
-    } else {
-        mode = 1;
-    }
+    int reduceMode = ParseReduceMode(reduce);
+    mode = (reduceMode >= 0) ? reduceMode : 0;
 
     auto inputShape = tilingContext->GetInputShape(INPUT_0)->GetStorageShape();
     auto indicesShape = tilingContext->GetInputShape(INPUT_1)->GetStorageShape();
