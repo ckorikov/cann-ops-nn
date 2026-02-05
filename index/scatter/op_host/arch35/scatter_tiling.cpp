@@ -17,8 +17,6 @@
 #include "register/tilingdata_base.h"
 #include "scatter_tiling_arch35.h"
 
-
-
 namespace optiling {
 
 ge::graphStatus Tiling4Scatter(gert::TilingContext* context) {

@@ -18,8 +18,6 @@ from atk.tasks.api_execute.aclnn_base_api import AclnnBaseApi
 from atk.configs.results_config import TaskResult
 from atk.tasks.dataset.base_dataset import OpsDataset
 
-
-
 @register("ascend_scatter_update")
 class FunctionIndexAddApi(BaseApi):
     def __init__(self, task_result: TaskResult):
