@@ -163,7 +163,6 @@ struct SigmoidCEWithLogitsV2WeightOnly {
     using OpCopyYCast = Bind<Vec::Cast<T, U, 0>, OpCopyY>;
     using OpCopyWeightCast = Bind<Vec::Cast<T, U, 0>, OpCopyWeight>;
     // X冗余传入作为占位符
-    // using OpLoss = Bind<Vec::CalcBCEWithLogitsV2<T, true, false>, OpCopyXCast, OpCopyYCast, OpCopyWeightCast, OpCopyXCast>;
     using OpLoss = Bind<CalcBCEWithLogitsV2<T, true, false>, OpCopyXCast, OpCopyYCast, OpCopyWeightCast, OpCopyXCast>;
 
     using OpRes = Bind<Vec::Cast<R, T, CAST_MODE_RINT>, OpLoss>;
