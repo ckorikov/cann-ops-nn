@@ -323,7 +323,7 @@ static inline bool CheckDtypeValid(const aclTensor *input,  const aclTensorList 
     return true;
 }
 
-static bool CheckDimsSize(const aclTensorList *params, const aclTensorList *hx, bool has_biases, int64_t numLayers, bool bidirectional, aclTensorList *iOut, aclTensorList *jOut, aclTensorList *fOut,  aclTensorList *oOut, 
+static bool CheckDimsSize(const aclTensorList *params, const aclTensorList *hx, bool has_biases, int64_t numLayers, bool train, bool bidirectional, aclTensorList *iOut, aclTensorList *jOut, aclTensorList *fOut,  aclTensorList *oOut, 
     aclTensorList *hOut, aclTensorList *cOut, aclTensorList *tanhCOut) {
     uint64_t dScale = bidirectional == true ? 2 : 1;
     uint64_t bScale = has_biases == true ? 2 : 1;
@@ -338,33 +338,35 @@ static bool CheckDimsSize(const aclTensorList *params, const aclTensorList *hx, 
         OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the hx lists should be 2 or 0, but %lu was obtained.", hx->Size());
         return false;
     }
-    if (iOut != nullptr && iOut->Size() != output_nums && iOut->Size() != 0) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_i lists should be %lu, but %lu was obtained.", output_nums, iOut->Size());
-        return false;
-    }
-    if (jOut != nullptr && jOut->Size() != output_nums && jOut->Size() != 0) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_j lists should be %lu, but %lu was obtained.", output_nums, jOut->Size());
-        return false;
-    }
-    if (fOut != nullptr && fOut->Size() != output_nums && fOut->Size() != 0) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_f lists should be %lu, but %lu was obtained.", output_nums, fOut->Size());
-        return false;
-    }
-    if (oOut != nullptr && oOut->Size() != output_nums && oOut->Size() != 0) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_o lists should be %lu, but %lu was obtained.", output_nums, oOut->Size());
-        return false;
-    }
-    if ( hOut->Size() != output_nums) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_h lists should be %lu, but %lu was obtained.", output_nums, hOut->Size());
-        return false;
-    }
-    if ( cOut->Size() != output_nums) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_c lists should be %lu, but %lu was obtained.", output_nums, cOut->Size());
-        return false;
-    }
-    if (tanhCOut != nullptr && tanhCOut->Size() != output_nums && tanhCOut->Size() != 0) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_tanhc lists should be %lu, but %lu was obtained.", output_nums, tanhCOut->Size());
-        return false;
+    if (train) {
+        if (iOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_i lists should be %lu, but %lu was obtained.", output_nums, iOut->Size());
+            return false;
+        }
+        if (jOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_j lists should be %lu, but %lu was obtained.", output_nums, jOut->Size());
+            return false;
+        }
+        if (fOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_f lists should be %lu, but %lu was obtained.", output_nums, fOut->Size());
+            return false;
+        }
+        if (oOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_o lists should be %lu, but %lu was obtained.", output_nums, oOut->Size());
+            return false;
+        }
+        if (hOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_h lists should be %lu, but %lu was obtained.", output_nums, hOut->Size());
+            return false;
+        }
+        if (cOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_c lists should be %lu, but %lu was obtained.", output_nums, cOut->Size());
+            return false;
+        }
+        if (tanhCOut->Size() != output_nums) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The number of tensors required for the output_tanhc lists should be %lu, but %lu was obtained.", output_nums, tanhCOut->Size());
+            return false;
+        }
     }
     return true;
 }
@@ -400,43 +402,34 @@ static bool CheckDims(const aclTensor *input,  const aclTensorList *params, cons
 
     OP_CHECK_WRONG_DIMENSION(cy, OUTPUT_DIMS, return false);
 
-    if (iOut != nullptr) {
+    if (train) {
+        
         for (uint64_t i = 0; i < iOut->Size(); i++) {
             OP_CHECK_WRONG_DIMENSION((*iOut)[i], OUTPUT_DIMS, return false);
         }
-    }
 
-    if (jOut != nullptr) {
         for (uint64_t i = 0; i < jOut->Size(); i++) {
             OP_CHECK_WRONG_DIMENSION((*jOut)[i], OUTPUT_DIMS, return false);
         }
-    }
 
-    if (fOut != nullptr) {
         for (uint64_t i = 0; i < fOut->Size(); i++) {
             OP_CHECK_WRONG_DIMENSION((*fOut)[i], OUTPUT_DIMS, return false);
         }
-    }
 
-    if (oOut != nullptr) {
         for (uint64_t i = 0; i < oOut->Size(); i++) {
             OP_CHECK_WRONG_DIMENSION((*oOut)[i], OUTPUT_DIMS, return false);
         }
-    }
 
-    if (tanhCOut != nullptr) {
-        for (uint64_t i = 0; i < tanhCOut->Size(); i++) {
-            OP_CHECK_WRONG_DIMENSION((*tanhCOut)[i], OUTPUT_DIMS, return false);
-        }
-    }
-    if (hOut != nullptr) {
         for (uint64_t i = 0; i < hOut->Size(); i++) {
             OP_CHECK_WRONG_DIMENSION((*hOut)[i], OUTPUT_DIMS, return false);
         }
-    }
-    if (cOut != nullptr) {
+        
         for (uint64_t i = 0; i < cOut->Size(); i++) {
             OP_CHECK_WRONG_DIMENSION((*cOut)[i], OUTPUT_DIMS, return false);
+        }
+
+        for (uint64_t i = 0; i < tanhCOut->Size(); i++) {
+            OP_CHECK_WRONG_DIMENSION((*tanhCOut)[i], OUTPUT_DIMS, return false);
         }
     }
 
@@ -519,7 +512,7 @@ static aclnnStatus CheckParams(
 
     // 3. 检查输入的tensor list长度是否满足
     CHECK_RET(
-        CheckDimsSize(params, hx, has_biases, numLayers, bidirectional, iOut, jOut, fOut, oOut, hOut, cOut, tanhCOut),
+        CheckDimsSize(params, hx, has_biases, numLayers, train, bidirectional, iOut, jOut, fOut, oOut, hOut, cOut, tanhCOut),
         ACLNN_ERR_PARAM_INVALID);
 
     // 4. 检查输入的dim 是否满足
@@ -1198,7 +1191,7 @@ aclnnStatus aclnnLSTMGetWorkspaceSize(
     aclOpExecutor **executor){
     OP_CHECK_COMM_INPUT(workspaceSize, executor);
     L2_DFX_PHASE_1(aclnnLSTM, DFX_IN(input, params, hx, batchSizes, has_biases, numLayers, droupout, train, bidirectional, batch_first), 
-    DFX_OUT(output, iOut, jOut, fOut, oOut, hOut, cOut, tanhCOut));
+    DFX_OUT(output, hy, cy, iOut, jOut, fOut, oOut, hOut, cOut, tanhCOut));
 
     // 判断是否进入data模式
     if (batchSizes) {
