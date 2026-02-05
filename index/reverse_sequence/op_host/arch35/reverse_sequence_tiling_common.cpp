@@ -35,12 +35,12 @@ static constexpr int64_t TWO_DIM = 2;
 static constexpr int64_t THREE_DIM = 3;
 static constexpr int64_t TYPE_SB = 0;
 static constexpr int64_t TYPE_BS = 1;
-static constexpr int64_t TYPE2 = 2;
+static constexpr int64_t TYPE_BSA = 2;
 static constexpr int64_t TYPE_ABS = 3;
 static constexpr int64_t TYPE_SBA = 4;
 static constexpr int64_t TYPE_ASB = 5;
 static constexpr int64_t TYPE_SAB = 6;
-static constexpr int64_t TYPE_BSA = 7;
+static constexpr int64_t TYPE_BAS = 7;
 static constexpr int64_t TYPE_OTHER = 8;
 
 static const std::set<ge::DataType> X_DTYPES = {ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_BF16, ge::DT_INT8, ge::DT_UINT8,
@@ -87,7 +87,7 @@ static void ComputeCombineType(const gert::Shape& xShape, int64_t rank, ReverseI
     } else if (rank == THREE_DIM) {
         if (inputData.batchAxis == inputData.seqAxis - 1) {
            if (inputData.batchAxis == 0) {
-                inputData.comBineType = TYPE2; // BSA
+                inputData.comBineType = TYPE_BSA; // BSA
             } else {
                 inputData.comBineType = TYPE_ABS; // ABS
             }
@@ -100,7 +100,7 @@ static void ComputeCombineType(const gert::Shape& xShape, int64_t rank, ReverseI
         } else if (inputData.seqAxis > inputData.batchAxis) {
             inputData.comBineType = TYPE_SAB; // SAB
         } else {
-            inputData.comBineType = TYPE_BSA; // BSA
+            inputData.comBineType = TYPE_BAS; // BAS
         }
     } else {
         inputData.comBineType = TYPE_OTHER;

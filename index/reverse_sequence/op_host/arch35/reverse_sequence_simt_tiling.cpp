@@ -19,8 +19,8 @@
 #include "tiling/tiling_api.h"
 #include "platform/platform_info.h"
 #include "error_util.h"
-#include "../op_kernel/arch35/reverse_sequence_struct.h"
-#include "../op_kernel/arch35/reverse_sequence_tiling_key.h"
+#include "../../op_kernel/arch35/reverse_sequence_struct.h"
+#include "../../op_kernel/arch35/reverse_sequence_tiling_key.h"
 
 using namespace AscendC;
 using namespace ge;
