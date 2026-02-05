@@ -258,12 +258,10 @@ aclnnStatus aclnnSmoothL1LossGetWorkspaceSize(const aclTensor *self, const aclTe
     return ACLNN_SUCCESS;
   }
   auto selfContiguous = l0op::Contiguous(self, uniqueExecutor.get());
-  OP_CHECK(selfContiguous != nullptr,
-           OP_LOGE(ACLNN_ERR_INNER_NULLPTR, "The Contiguous return nullptr."), return nullptr);
+  CHECK_RET(selfContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
 
   auto targetContiguous = l0op::Contiguous(target, uniqueExecutor.get());
-  OP_CHECK(targetContiguous != nullptr,
-           OP_LOGE(ACLNN_ERR_INNER_NULLPTR, "The Contiguous return nullptr."), return nullptr);
+  CHECK_RET(targetContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
   ret = CheckShapeBroadcast(&selfContiguous, &targetContiguous, uniqueExecutor.get());
   CHECK_RET(ret == ACLNN_SUCCESS, ret);
   auto promoteType = op::PromoteType(self->GetDataType(), target->GetDataType());
