@@ -108,7 +108,7 @@ aclnnStatus aclnnInplaceQuantScatter(
     </tr>
     <tr>
       <td>quantZeroPoints</td>
-      <td>输入</td>
+      <td>可选输入</td>
       <td>量化偏移张量。</td>
       <td>元素个数需要等于updates在quantAxis轴的大小。</td>
       <td>BFLOAT16、INT32</td>
