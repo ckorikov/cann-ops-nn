@@ -14,8 +14,11 @@
  */
 #include "binary_cross_entropy_tiling.h"
 #include "binary_cross_entropy_tiling_arch35.h"
-#include "register/op_impl_registry.h"
+#include "register/op_def_registry.h"
+#include "register/tilingdata_base.h"
 #include "op_util.h"
+#include "tiling_base/tiling_base.h"
+#include "tiling/tiling_api.h"
 
 namespace optiling {
 bool IsInAxis(std::vector<int64_t>& input, int64_t value) {
