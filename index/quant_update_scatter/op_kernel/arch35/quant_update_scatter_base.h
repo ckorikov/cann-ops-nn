@@ -16,7 +16,7 @@
 #define QUANT_UPDATE_SCATTER_BASE_H_
 
 #include "kernel_tiling/kernel_tiling.h"
-#include "kernel_operator.h"
+#include "basic_api/kernel_vec_intf.h"
 #include "quant_update_scatter_tpl_def.h"
 
 namespace QuantUpdateScatter

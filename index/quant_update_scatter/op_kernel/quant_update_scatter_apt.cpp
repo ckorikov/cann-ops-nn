@@ -12,7 +12,7 @@
  * \file quant_update_scatter_apt.cpp
  * \brief quant_update_scatter_apt kernel entry file
  */
-#include "kernel_operator.h"
+#include "basic_api/kernel_vec_intf.h"
 #include "arch35/quant_update_scatter_base.h"
 #include "arch35/quant_update_scatter_regbase.h"
 #include "arch35/quant_update_scatter_large_batch_regbase.h"

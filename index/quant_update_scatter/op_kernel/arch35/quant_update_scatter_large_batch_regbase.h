@@ -15,9 +15,6 @@
 #ifndef QUANT_UPDATE_SCATTER_LARGE_BATCH_REGBASE_BASE_H_
 #define QUANT_UPDATE_SCATTER_LARGE_BATCH_REGBASE_BASE_H_
 
-#include "kernel_tiling/kernel_tiling.h"
-#include "kernel_operator.h"
-
 namespace QuantUpdateScatter {
 using namespace AscendC;
 
