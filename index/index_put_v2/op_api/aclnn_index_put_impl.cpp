@@ -725,8 +725,6 @@ static std::pair<const aclTensor*, const aclTensor*> ProcessIndicesArch3510(cons
     }
     int64_t row = linearIndex->GetViewShape().GetDim(0);
     if (row == 1) {
-        //std::cout << "Entering ProcessIndicesArch3510 and row is 1";
-        OP_LOGD("Entering ProcessIndicesArch3510 and row is 1");
         FVector<int32_t> posIdxVec = {0};
         auto posIdx = executor->ConvertToTensor(posIdxVec.data(), posIdxVec.size(), linearIndex->GetDataType());
         return std::make_pair(linearIndex, posIdx);
@@ -735,15 +733,6 @@ static std::pair<const aclTensor*, const aclTensor*> ProcessIndicesArch3510(cons
     const aclTensor* sortIdxOut = std::get<0>(sortResult);
     const aclTensor* posIdx = std::get<1>(sortResult);
     auto dimNum = posIdx->GetViewShape().GetDimNum();
-    // std::cout << "------------------------------" << std::endl;
-    OP_LOGD("-----------------------------------------");
-    for(size_t idx = 0; idx < dimNum; idx++)
-    {
-      auto dim = posIdx->GetViewShape().GetDim(i);
-      OP_LOGD("dim[%ld] is %ld", idx, dim);
-    }
-    OP_LOGD("-----------------------------------------");
-    // std::cout << "------------------------------" << std::endl;
     if (sortIdxOut == nullptr || posIdx == nullptr) {
         return {nullptr, nullptr};
     }
