@@ -12,17 +12,20 @@
  * \file binary_cross_entropy_tiling_arch35.cpp
  * \brief binary_cross_entropy_tiling source file
  */
+
 #include "atvoss/broadcast/broadcast_tiling.h"
 #include "atvoss/elewise/elewise_tiling.h"
 #include "atvoss/reduce/reduce_util.h"
 #include "binary_cross_entropy_tiling_arch35.h"
-#include "tiling/platform/platform_ascendc.h"
-#include "register/op_impl_registry.h"
+#include "log/log.h"
 #include "op_util.h"
+#include "platform/platform_info.h"
+#include "register/op_def_registry.h"
+#include "tiling_base/tiling_base.h"
+#include "tiling/platform/platform_ascendc.h"
+#include "tiling/tiling_api.h"
 #include "util/math_util.h"
 #include "util/platform_util.h"
-#include "platform/platform_info.h"
-#include "log/log.h"
 
 using namespace Ops::Base;
 
@@ -38,6 +41,15 @@ static const size_t OUTPUT_INDEX = 0;
 static const size_t REDUCTION_INDEX = 0;
 static const map<std::string, uint32_t> STR_2_INT = {{"none", 0}, {"sum", 1}, {"mean", 2}};
 static const map<ge::DataType, uint32_t> DTYEP_2_INT_KEY{{ge::DT_FLOAT16, 10}, {ge::DT_FLOAT, 20}, {ge::DT_BF16, 30}};
+
+bool IsInAxis(std::vector<int64_t>& input, int64_t value) {
+  for (size_t i = 0; i < input.size(); i++) {
+    if (input[i] == value) {
+      return true;
+    }
+  }
+  return false;
+}
 
 ge::graphStatus BinaryCrossEntropyTiling::CalcInputDtype()
 {
@@ -296,4 +308,19 @@ ge::graphStatus BinaryCrossEntropyTiling::RunTiling(const BinaryCrossEntropyComp
     }
     return SetTilingData();
 }
+
+ge::graphStatus Tiling4BinaryCrossEntropy(gert::TilingContext* context) {
+  auto compileInfo = static_cast<const BinaryCrossEntropyCompileInfo*>(context->GetCompileInfo());
+  OP_CHECK_NULL_WITH_CONTEXT(context, compileInfo);
+  return RunTiling(compileInfo);
+}
+
+ge::graphStatus TilingPrepare4BinaryCrossEntropy(gert::TilingParseContext* context) {
+  return ge::GRAPH_SUCCESS;
+}
+
+// register tiling interface of the BinaryCrossEntropy op.
+IMPL_OP_OPTILING(BinaryCrossEntropy)
+    .Tiling(Tiling4BinaryCrossEntropy)
+    .TilingParse<BinaryCrossEntropyCompileInfo>(TilingPrepare4BinaryCrossEntropy);
 }  // namespace optiling

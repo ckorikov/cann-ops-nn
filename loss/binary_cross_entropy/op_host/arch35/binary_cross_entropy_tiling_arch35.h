@@ -18,7 +18,7 @@
 #include "register/tilingdata_base.h"
 #include "atvoss/elewise/elewise_tiling.h"
 #include "atvoss/reduce/reduce_tiling.h"
-#include "binary_cross_entropy_tiling.h"
+#include "tiling/tiling_api.h"
 #include "loss/binary_cross_entropy/op_kernel/arch35/binary_cross_entropy_dag.h"
 #include "loss/binary_cross_entropy/op_kernel/arch35/binary_cross_entropy_tiling_key.h"
 #include "loss/binary_cross_entropy/op_kernel/arch35/binary_cross_entropy_struct.h"
@@ -26,6 +26,12 @@
 using namespace Ops::Base;
 
 namespace optiling {
+struct BinaryCrossEntropyCompileInfo {
+  ge::DataType dtype;
+  uint64_t coreNum = 0;
+  uint64_t ubSize = 0;
+  Ops::Base::ReduceOpCompileInfo opInfo;
+};
 
 struct BinaryCrossEntropyTilingKey
 {
