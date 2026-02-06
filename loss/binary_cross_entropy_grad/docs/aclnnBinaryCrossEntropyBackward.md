@@ -70,15 +70,15 @@ aclnnStatus aclnnBinaryCrossEntropyBackward(
 
 - **参数说明：**
 
-  <table style="undefined;table-layout: fixed; width: 1430px"><colgroup>
-  <col style="width: 171px">
-  <col style="width: 115px">
-  <col style="width: 200px">
-  <col style="width: 280px">
-  <col style="width: 177px">
-  <col style="width: 104px">
-  <col style="width: 238px">
-  <col style="width: 145px">
+  <table style="undefined;table-layout: fixed; width: 1537px"><colgroup>
+  <col style="width: 161px">
+  <col style="width: 121px">
+  <col style="width: 287px">
+  <col style="width: 260px">
+  <col style="width: 252px">
+  <col style="width: 166px">
+  <col style="width: 149px">
+  <col style="width: 141px">
   </colgroup>
   <thead>
     <tr>
@@ -118,7 +118,7 @@ aclnnStatus aclnnBinaryCrossEntropyBackward(
       <td>样本的标签值。数据类型需要与其它参数一起转换到promotion类型。</td>
       <td>shape可以broadcast到self的shape。</td>
       <td>FLOAT、FLOAT16、BFLOAT16</td>
-      <td>数据格式需要与self保持一致。</td>
+      <td>需要与self保持一致。</td>
       <td>0-8</td>
       <td>√</td>
     </tr> 
@@ -128,7 +128,7 @@ aclnnStatus aclnnBinaryCrossEntropyBackward(
       <td>结果的权重。</td>
       <td><ul><li>shape可以broadcast到self的shape。</li><li>当weightOptional为空时，需要以self的shape创建一个全1的Tensor。</li></ul></td>
       <td>FLOAT、FLOAT16、BFLOAT16</td>
-      <td>数据格式需要与self保持一致。</td>
+      <td>需要与self保持一致。</td>
       <td>0-8</td>
       <td>√</td>
     </tr> 
