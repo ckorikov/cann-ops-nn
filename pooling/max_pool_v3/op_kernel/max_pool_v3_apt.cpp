@@ -19,6 +19,7 @@
 #include "arch35/max_pool_v3_nhwc_big_kernel.h"
 #include "arch35/max_pool_v3_nhwc_small_kernel.h"
 #include "arch35/max_pool_v3_nhwc_small_kernel_pad.h"
+#include "arch35/max_pool_v3_simt.h"
 
 #define BIG_KERNEL_FORMAT_NCHW 311110
 #define SMALL_KERNEL_NO_PADDING_FORMAT_NCHW 300001
@@ -26,6 +27,10 @@
 #define BIG_KERNEL_FORMAT_NHWC 411110
 #define SMALL_KERNEL_NO_PADDING_FORMAT_NHWC 400001
 #define SMALL_KERNEL_PADDING_FORMAT_NHWC 400002
+#define MAX_POOL_V3_TILING_KEY_SIMT_NHWC_INT32 511110
+#define MAX_POOL_V3_TILING_KEY_SIMT_NCHW_INT32 611110
+#define MAX_POOL_V3_TILING_KEY_SIMT_NHWC_INT64 711110
+#define MAX_POOL_V3_TILING_KEY_SIMT_NCHW_INT64 811110
 
 extern "C" __global__ __aicore__ void max_pool_v3(GM_ADDR x, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
 {
@@ -37,6 +42,11 @@ extern "C" __global__ __aicore__ void max_pool_v3(GM_ADDR x, GM_ADDR y, GM_ADDR 
     TILING_KEY_IS(BIG_KERNEL_FORMAT_NHWC);
     TILING_KEY_IS(SMALL_KERNEL_NO_PADDING_FORMAT_NHWC);
     TILING_KEY_IS(SMALL_KERNEL_PADDING_FORMAT_NHWC);
+    TILING_KEY_IS(MAX_POOL_V3_TILING_KEY_SIMT_NHWC_INT32);
+    TILING_KEY_IS(MAX_POOL_V3_TILING_KEY_SIMT_NCHW_INT32);
+    TILING_KEY_IS(MAX_POOL_V3_TILING_KEY_SIMT_NHWC_INT64);
+    TILING_KEY_IS(MAX_POOL_V3_TILING_KEY_SIMT_NCHW_INT64);
+
     #if TILING_KEY_X == BIG_KERNEL_FORMAT_NCHW
         GET_TILING_DATA_WITH_STRUCT(MaxPoolV3BigKernelTilingData, tilingData, tiling);
         MaxPoolV3::MaxPoolV3BigKernel<DTYPE_X> op(&pipeBase, &tilingData);
@@ -78,4 +88,33 @@ extern "C" __global__ __aicore__ void max_pool_v3(GM_ADDR x, GM_ADDR y, GM_ADDR 
         op.Init(x, y);
         op.Process();
     #endif
+
+    #if TILING_KEY_X == MAX_POOL_V3_TILING_KEY_SIMT_NHWC_INT32
+        GET_TILING_DATA_WITH_STRUCT(MaxPoolV3SIMTTilingData, tilingData, tiling);
+        MaxPoolV3::MaxPoolV3Simt<DTYPE_X, MaxPoolV3::NHWC_FORMAT, int32_t, uint32_t> op(&pipeBase, &tilingData);
+        op.Init(x, y);
+        op.Process();
+    #endif
+
+    #if TILING_KEY_X == MAX_POOL_V3_TILING_KEY_SIMT_NCHW_INT32
+        GET_TILING_DATA_WITH_STRUCT(MaxPoolV3SIMTTilingData, tilingData, tiling);
+        MaxPoolV3::MaxPoolV3Simt<DTYPE_X, MaxPoolV3::NCHW_FORMAT, int32_t, uint32_t> op(&pipeBase, &tilingData);
+        op.Init(x, y);
+        op.Process();
+    #endif
+
+    #if TILING_KEY_X == MAX_POOL_V3_TILING_KEY_SIMT_NHWC_INT64
+        GET_TILING_DATA_WITH_STRUCT(MaxPoolV3SIMTTilingData, tilingData, tiling);
+        MaxPoolV3::MaxPoolV3Simt<DTYPE_X, MaxPoolV3::NHWC_FORMAT, int64_t, uint64_t> op(&pipeBase, &tilingData);
+        op.Init(x, y);
+        op.Process();
+    #endif
+
+    #if TILING_KEY_X == MAX_POOL_V3_TILING_KEY_SIMT_NCHW_INT64
+         GET_TILING_DATA_WITH_STRUCT(MaxPoolV3SIMTTilingData, tilingData, tiling);
+        MaxPoolV3::MaxPoolV3Simt<DTYPE_X, MaxPoolV3::NCHW_FORMAT, int64_t, uint64_t> op(&pipeBase, &tilingData);
+        op.Init(x, y);
+        op.Process();
+    #endif
+    
 }
