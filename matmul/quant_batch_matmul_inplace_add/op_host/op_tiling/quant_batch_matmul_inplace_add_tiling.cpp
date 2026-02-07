@@ -276,10 +276,6 @@ ge::graphStatus QuantBatchMatmulInplaceAddTiling::GetShapeAttrsInfo()
 
 uint64_t QuantBatchMatmulInplaceAddTiling::GetTilingKey() const
 {
-    std::cout << inputParams_.transA << std::endl;
-    std::cout << inputParams_.transB << std::endl;
-    std::cout << GetBiasMode() << std::endl;
-    std::cout << GetKernelType() << std::endl;
     return GET_TPL_TILING_KEY(
         static_cast<uint64_t>(inputParams_.transA), static_cast<uint64_t>(inputParams_.transB), GetBiasMode(),
         GetKernelType());
