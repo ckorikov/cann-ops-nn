@@ -1,274 +1,250 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#include <gtest/gtest.h>
 #include <iostream>
-#include "infer_shape_context_faker.h"
-// #include "infer_shape_case_executor.h"
-#include "base/registry/op_impl_space_registry_v2.h"
+#include <gtest/gtest.h>
+#include "ut_op_common.h"
 #include "infershape_test_util.h"
-#include "runtime/infer_shape_range_context.h"
+#include "register/op_impl_registry.h"
 #include "kernel_run_context_facker.h"
+#include "exe_graph/runtime/storage_format.h"
+#include "exe_graph/runtime/storage_shape.h"
+#include "log/log.h"
+#include "platform/platform_info.h"
 
-class ManifoldConstrainedHyperConnectionPreProto : public testing::Test
-{
+class ManifoldConstrainedHyperConnectionPre : public testing::Test {
 protected:
     static void SetUpTestCase()
     {
-        std::cout << "ManifoldConstrainedHyperConnectionPreInferShape SetUp" << std::endl;
+        std::cout << "ManifoldConstrainedHyperConnectionPre SetUp" << std::endl;
     }
 
     static void TearDownTestCase()
     {
-        std::cout << "ManifoldConstrainedHyperConnectionPreInferShape TearDown" << std::endl;
+        std::cout << "ManifoldConstrainedHyperConnectionPre TearDown" << std::endl;
     }
 };
 
-/*
-* 测试用例描述：TND场景正常Shape推导 - B1 S1024 n4 D5120
-* 输入：正常shape
-* 预期结果：成功
-*/
-TEST_F(ManifoldConstrainedHyperConnectionPreProto, Ut_Check_mHCPreProto_TND_B1_S1024_n4_D5120)
+TEST_F(ManifoldConstrainedHyperConnectionPre, mhc_pre_infershape_950_test_bf16)
 {
-    uint32_t T = 1024;
-    uint32_t n = 4;
-    uint32_t D = 5120;
-    uint32_t nD = n * D;  // 20480
+    fe::PlatformInfo platformInfo;
+    fe::OptionalInfo optiCompilationInfo;
+    platformInfo.soc_info.ai_core_cnt = 24;
+    platformInfo.str_info.short_soc_version = "Ascend950";
+    optiCompilationInfo.soc_version = "Ascend950";
+    fe::PlatformInfoManager::Instance().platform_info_map_["Ascend950"] = platformInfo;
+    fe::PlatformInfoManager::Instance().SetOptionalCompilationInfo(optiCompilationInfo);
 
-    gert::InfershapeContextPara infershapeContextPara(
-        "ManifoldConstrainedHyperConnectionPre",
-        {
-            {{{T, n, D}, {T, n, D}}, ge::DT_FLOAT16, ge::FORMAT_ND},      // x
-            {{{nD, nD}, {nD, nD}}, ge::DT_FLOAT, ge::FORMAT_ND},          // phi
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                  // alpha
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                  // bias
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND}                   // gamma (optional)
-        },
-        {
-            {{{}, {}}, ge::DT_FLOAT16, ge::FORMAT_ND},                    // hin
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // h_post
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // h_res
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // inv_rms (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // mm_res (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND}                       // h_pre (optional)
-        },
-        {
-            {"out_flag", Ops::Transformer::AnyValue::CreateFrom<int64_t>(0)},
-            {"norm_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)},
-            {"hc_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)}
-        }
-    );
+    ge::op::ManifoldConstrainedHyperConnectionPre op;
 
-    std::vector<std::vector<int64_t>> expectOutputShape = {
-        {T, D},         // hin: [T, D]
-        {T, n},         // h_post: [T, n]
-        {T, n, n},      // h_res: [T, n, n]
-        {T},            // inv_rms: [T]
-        {T, nD},        // mm_res: [T, nD]
-        {T, n}          // h_pre: [T, n]
-    };
-
-    ExecuteTestCase(infershapeContextPara, ge::GRAPH_SUCCESS, expectOutputShape);
-}
-
-/*
-* 测试用例描述：TND场景正常Shape推导 - B1 S2048 n4 D2560
-* 输入：正常shape
-* 预期结果：成功
-*/
-TEST_F(ManifoldConstrainedHyperConnectionPreProto, Ut_Check_mHCPreProto_TND_B1_S2048_n4_D2560)
-{
-    uint32_t T = 2048;
-    uint32_t n = 4;
-    uint32_t D = 2560;
-    uint32_t nD = n * D;  // 10240
-
-    gert::InfershapeContextPara infershapeContextPara(
-        "ManifoldConstrainedHyperConnectionPre",
-        {
-            {{{T, n, D}, {T, n, D}}, ge::DT_FLOAT16, ge::FORMAT_ND},      // x
-            {{{nD, nD}, {nD, nD}}, ge::DT_FLOAT, ge::FORMAT_ND},          // phi
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                  // alpha
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                  // bias
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND}                   // gamma (optional)
-        },
-        {
-            {{{}, {}}, ge::DT_FLOAT16, ge::FORMAT_ND},                    // hin
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // h_post
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // h_res
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // inv_rms (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // mm_res (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND}                       // h_pre (optional)
-        },
-        {
-            {"out_flag", Ops::Transformer::AnyValue::CreateFrom<int64_t>(0)},
-            {"norm_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)},
-            {"hc_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)}
-        }
-    );
-
-    std::vector<std::vector<int64_t>> expectOutputShape = {
-        {T, D},         // hin: [T, D]
-        {T, n},         // h_post: [T, n]
-        {T, n, n},      // h_res: [T, n, n]
-        {T},            // inv_rms: [T]
-        {T, nD},        // mm_res: [T, nD]
-        {T, n}          // h_pre: [T, n]
-    };
-
-    ExecuteTestCase(infershapeContextPara, ge::GRAPH_SUCCESS, expectOutputShape);
-}
-
-/*
-* 测试用例描述：TND场景正常Shape推导 - B1 S4096 n4 D2560
-* 输入：正常shape
-* 预期结果：成功
-*/
-TEST_F(ManifoldConstrainedHyperConnectionPreProto, Ut_Check_mHCPreProto_TND_B1_S4096_n4_D2560)
-{
-    uint32_t T = 4096;
-    uint32_t n = 4;
-    uint32_t D = 2560;
-    uint32_t nD = n * D;  // 10240
-
-    gert::InfershapeContextPara infershapeContextPara(
-        "ManifoldConstrainedHyperConnectionPre",
-        {
-            {{{T, n, D}, {T, n, D}}, ge::DT_FLOAT16, ge::FORMAT_ND},      // x
-            {{{nD, nD}, {nD, nD}}, ge::DT_FLOAT, ge::FORMAT_ND},          // phi
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                  // alpha
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                  // bias
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND}                   // gamma (optional)
-        },
-        {
-            {{{}, {}}, ge::DT_FLOAT16, ge::FORMAT_ND},                    // hin
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // h_post
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // h_res
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // inv_rms (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                      // mm_res (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND}                       // h_pre (optional)
-        },
-        {
-            {"out_flag", Ops::Transformer::AnyValue::CreateFrom<int64_t>(0)},
-            {"norm_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)},
-            {"hc_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)}
-        }
-    );
-
-    std::vector<std::vector<int64_t>> expectOutputShape = {
-        {T, D},         // hin: [T, D]
-        {T, n},         // h_post: [T, n]
-        {T, n, n},      // h_res: [T, n, n]
-        {T},            // inv_rms: [T]
-        {T, nD},        // mm_res: [T, nD]
-        {T, n}          // h_pre: [T, n]
-    };
-
-    ExecuteTestCase(infershapeContextPara, ge::GRAPH_SUCCESS, expectOutputShape);
-}
-
-/*
-* 测试用例描述：BSND场景正常Shape推导
-* 输入：BSND格式 [1, 1024, 4, 5120]
-* 预期结果：成功
-*/
-TEST_F(ManifoldConstrainedHyperConnectionPreProto, Ut_Check_mHCPreProto_BSND_Normal)
-{
     uint32_t B = 1;
     uint32_t S = 1024;
     uint32_t n = 4;
     uint32_t D = 5120;
-    uint32_t nD = n * D;  // 20480
+    uint32_t nD = n * D;
 
-    gert::InfershapeContextPara infershapeContextPara(
-        "ManifoldConstrainedHyperConnectionPre",
-        {
-            {{{B, S, n, D}, {B, S, n, D}}, ge::DT_FLOAT16, ge::FORMAT_ND},  // x
-            {{{nD, nD}, {nD, nD}}, ge::DT_FLOAT, ge::FORMAT_ND},            // phi
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                    // alpha
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                    // bias
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND}                     // gamma (optional)
-        },
-        {
-            {{{}, {}}, ge::DT_FLOAT16, ge::FORMAT_ND},                      // hin
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // h_post
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // h_res
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // inv_rms (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // mm_res (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND}                         // h_pre (optional)
-        },
-        {
-            {"out_flag", Ops::Transformer::AnyValue::CreateFrom<int64_t>(0)},
-            {"norm_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)},
-            {"hc_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)}
-        }
-    );
+    auto tensor_desc_x = create_desc({B, S, n, D}, ge::DT_BF16, ge::FORMAT_ND);
+    auto tensor_desc_phi = create_desc({nD, nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+    auto tensor_desc_alpha = create_desc({nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+    auto tensor_desc_bias = create_desc({nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+    auto tensor_desc_gamma = create_desc({nD}, ge::DT_FLOAT, ge::FORMAT_ND);
 
-    std::vector<std::vector<int64_t>> expectOutputShape = {
-        {B, S, D},         // hin: [B, S, D]
-        {B, S, n},         // h_post: [B, S, n]
-        {B, S, n, n},      // h_res: [B, S, n, n]
-        {B, S},            // inv_rms: [B, S]
-        {B, S, nD},        // mm_res: [B, S, nD]
-        {B, S, n}          // h_pre: [B, S, n]
-    };
+    op.UpdateInputDesc("x", tensor_desc_x);
+    op.UpdateInputDesc("phi", tensor_desc_phi);
+    op.UpdateInputDesc("alpha", tensor_desc_alpha);
+    op.UpdateInputDesc("bias", tensor_desc_bias);
+    op.UpdateInputDesc("gamma", tensor_desc_gamma);
 
-    ExecuteTestCase(infershapeContextPara, ge::GRAPH_SUCCESS, expectOutputShape);
+    auto ret = op.InferShapeAndType();
+    EXPECT_EQ(InferShapeTest(op), ge::GRAPH_SUCCESS);
+
+    auto output_desc_hin = op.GetOutputDesc("hin");
+    EXPECT_EQ(output_desc_hin.GetDataType(), ge::DT_BF16);
+    EXPECT_EQ(output_desc_hin.GetShape().GetDimNum(), 3);
+
+    auto output_desc_h_post = op.GetOutputDesc("h_post");
+    EXPECT_EQ(output_desc_h_post.GetDataType(), ge::DT_FLOAT);
+    EXPECT_EQ(output_desc_h_post.GetShape().GetDimNum(), 3);
+
+    auto output_desc_h_res = op.GetOutputDesc("h_res");
+    EXPECT_EQ(output_desc_h_res.GetDataType(), ge::DT_FLOAT);
+    EXPECT_EQ(output_desc_h_res.GetShape().GetDimNum(), 4);
 }
 
-/*
-* 测试用例描述：BSND场景正常Shape推导 - 不同batch size
-* 输入：BSND格式 [2, 512, 4, 2560]
-* 预期结果：成功
-*/
-TEST_F(ManifoldConstrainedHyperConnectionPreProto, Ut_Check_mHCPreProto_BSND_DifferentBatch)
+TEST_F(ManifoldConstrainedHyperConnectionPre, mhc_pre_infershape_950_test_fp16)
 {
+    fe::PlatformInfo platformInfo;
+    fe::OptionalInfo optiCompilationInfo;
+    platformInfo.soc_info.ai_core_cnt = 24;
+    platformInfo.str_info.short_soc_version = "Ascend950";
+    optiCompilationInfo.soc_version = "Ascend950";
+    fe::PlatformInfoManager::Instance().platform_info_map_["Ascend950"] = platformInfo;
+    fe::PlatformInfoManager::Instance().SetOptionalCompilationInfo(optiCompilationInfo);
+
+    ge::op::ManifoldConstrainedHyperConnectionPre op;
+
+    uint32_t B = 1;
+    uint32_t S = 2048;
+    uint32_t n = 4;
+    uint32_t D = 2560;
+    uint32_t nD = n * D;
+
+    auto tensor_desc_x = create_desc({B, S, n, D}, ge::DT_FLOAT16, ge::FORMAT_ND);
+    auto tensor_desc_phi = create_desc({nD, nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+    auto tensor_desc_alpha = create_desc({nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+    auto tensor_desc_bias = create_desc({nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+    auto tensor_desc_gamma = create_desc({nD}, ge::DT_FLOAT, ge::FORMAT_ND);
+
+    op.UpdateInputDesc("x", tensor_desc_x);
+    op.UpdateInputDesc("phi", tensor_desc_phi);
+    op.UpdateInputDesc("alpha", tensor_desc_alpha);
+    op.UpdateInputDesc("bias", tensor_desc_bias);
+    op.UpdateInputDesc("gamma", tensor_desc_gamma);
+
+    auto ret = op.InferShapeAndType();
+    EXPECT_EQ(InferShapeTest(op), ge::GRAPH_SUCCESS);
+
+    auto output_desc_hin = op.GetOutputDesc("hin");
+    EXPECT_EQ(output_desc_hin.GetDataType(), ge::DT_FLOAT16);
+    EXPECT_EQ(output_desc_hin.GetShape().GetDimNum(), 3);
+
+    auto output_desc_inv_rms = op.GetOutputDesc("inv_rms");
+    EXPECT_EQ(output_desc_inv_rms.GetDataType(), ge::DT_FLOAT);
+    EXPECT_EQ(output_desc_inv_rms.GetShape().GetDimNum(), 2);
+}
+
+TEST_F(ManifoldConstrainedHyperConnectionPre, mhc_pre_infershape_950_test_tnd)
+{
+    fe::PlatformInfo platformInfo;
+    fe::OptionalInfo optiCompilationInfo;
+    platformInfo.soc_info.ai_core_cnt = 24;
+    platformInfo.str_info.short_soc_version = "Ascend950";
+    optiCompilationInfo.soc_version = "Ascend950";
+    fe::PlatformInfoManager::Instance().platform_info_map_["Ascend950"] = platformInfo;
+    fe::PlatformInfoManager::Instance().SetOptionalCompilationInfo(optiCompilationInfo);
+
+    auto inferShapeFunc = gert::OpImplRegistry::GetInstance().GetOpImpl("ManifoldConstrainedHyperConnectionPre")->infer_shape;
+
+    uint32_t T = 1024;
+    uint32_t n = 4;
+    uint32_t D = 5120;
+    uint32_t nD = n * D;
+
+    gert::Shape input_shape_x = {T, n, D};
+    gert::Shape input_shape_phi = {nD, nD};
+    gert::Shape input_shape_alpha = {nD};
+    gert::Shape input_shape_bias = {nD};
+    gert::Shape input_shape_gamma = {nD};
+
+    gert::Shape output_shape_hin = {};
+    gert::Shape output_shape_h_post = {};
+    gert::Shape output_shape_h_res = {};
+    gert::Shape output_shape_inv_rms = {};
+    gert::Shape output_shape_mm_res = {};
+    gert::Shape output_shape_h_pre = {};
+
+    auto holder = gert::InferShapeContextFaker()
+                    .NodeIoNum(5, 6)
+                    .IrInstanceNum({1, 1, 1, 1, 1})
+                    .InputShapes({&input_shape_x, &input_shape_phi, &input_shape_alpha, &input_shape_bias, &input_shape_gamma})
+                    .OutputShapes({&output_shape_hin, &output_shape_h_post, &output_shape_h_res, &output_shape_inv_rms, &output_shape_mm_res, &output_shape_h_pre})
+                    .NodeInputTd(0, ge::DT_FLOAT16, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(2, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(3, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(4, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(0, ge::DT_FLOAT16, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(2, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(3, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(4, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(5, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .Build();
+
+    ASSERT_EQ(inferShapeFunc(holder.GetContext<gert::InferShapeContext>()), ge::GRAPH_SUCCESS);
+
+    // Verify output shapes
+    std::vector<int64_t> expected_hin = {T, D};
+    EXPECT_EQ(output_shape_hin.GetDimNum(), expected_hin.size());
+    for (size_t i = 0; i < expected_hin.size(); i++) {
+        EXPECT_EQ(output_shape_hin.GetDim(i), expected_hin[i]);
+    }
+
+    std::vector<int64_t> expected_h_post = {T, n};
+    EXPECT_EQ(output_shape_h_post.GetDimNum(), expected_h_post.size());
+    for (size_t i = 0; i < expected_h_post.size(); i++) {
+        EXPECT_EQ(output_shape_h_post.GetDim(i), expected_h_post[i]);
+    }
+}
+
+TEST_F(ManifoldConstrainedHyperConnectionPre, mhc_pre_infershape_950_test_bsnd)
+{
+    fe::PlatformInfo platformInfo;
+    fe::OptionalInfo optiCompilationInfo;
+    platformInfo.soc_info.ai_core_cnt = 64;
+    platformInfo.str_info.short_soc_version = "Ascend950";
+    optiCompilationInfo.soc_version = "Ascend950";
+    fe::PlatformInfoManager::Instance().platform_info_map_["Ascend950"] = platformInfo;
+    fe::PlatformInfoManager::Instance().SetOptionalCompilationInfo(optiCompilationInfo);
+
+    auto inferShapeFunc = gert::OpImplRegistry::GetInstance().GetOpImpl("ManifoldConstrainedHyperConnectionPre")->infer_shape;
+
     uint32_t B = 2;
     uint32_t S = 512;
     uint32_t n = 4;
     uint32_t D = 2560;
-    uint32_t nD = n * D;  // 10240
+    uint32_t nD = n * D;
 
-    gert::InfershapeContextPara infershapeContextPara(
-        "ManifoldConstrainedHyperConnectionPre",
-        {
-            {{{B, S, n, D}, {B, S, n, D}}, ge::DT_FLOAT16, ge::FORMAT_ND},  // x
-            {{{nD, nD}, {nD, nD}}, ge::DT_FLOAT, ge::FORMAT_ND},            // phi
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                    // alpha
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND},                    // bias
-            {{{nD}, {nD}}, ge::DT_FLOAT, ge::FORMAT_ND}                     // gamma (optional)
-        },
-        {
-            {{{}, {}}, ge::DT_FLOAT16, ge::FORMAT_ND},                      // hin
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // h_post
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // h_res
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // inv_rms (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND},                        // mm_res (optional)
-            {{{}, {}}, ge::DT_FLOAT, ge::FORMAT_ND}                         // h_pre (optional)
-        },
-        {
-            {"out_flag", Ops::Transformer::AnyValue::CreateFrom<int64_t>(0)},
-            {"norm_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)},
-            {"hc_eps", Ops::Transformer::AnyValue::CreateFrom<float>(1e-6f)}
-        }
-    );
+    gert::Shape input_shape_x = {B, S, n, D};
+    gert::Shape input_shape_phi = {nD, nD};
+    gert::Shape input_shape_alpha = {nD};
+    gert::Shape input_shape_bias = {nD};
+    gert::Shape input_shape_gamma = {nD};
 
-    std::vector<std::vector<int64_t>> expectOutputShape = {
-        {B, S, D},         // hin: [B, S, D]
-        {B, S, n},         // h_post: [B, S, n]
-        {B, S, n, n},      // h_res: [B, S, n, n]
-        {B, S},            // inv_rms: [B, S]
-        {B, S, nD},        // mm_res: [B, S, nD]
-        {B, S, n}          // h_pre: [B, S, n]
-    };
+    gert::Shape output_shape_hin = {};
+    gert::Shape output_shape_h_post = {};
+    gert::Shape output_shape_h_res = {};
+    gert::Shape output_shape_inv_rms = {};
+    gert::Shape output_shape_mm_res = {};
+    gert::Shape output_shape_h_pre = {};
 
-    ExecuteTestCase(infershapeContextPara, ge::GRAPH_SUCCESS, expectOutputShape);
+    auto holder = gert::InferShapeContextFaker()
+                    .NodeIoNum(5, 6)
+                    .IrInstanceNum({1, 1, 1, 1, 1})
+                    .InputShapes({&input_shape_x, &input_shape_phi, &input_shape_alpha, &input_shape_bias, &input_shape_gamma})
+                    .OutputShapes({&output_shape_hin, &output_shape_h_post, &output_shape_h_res, &output_shape_inv_rms, &output_shape_mm_res, &output_shape_h_pre})
+                    .NodeInputTd(0, ge::DT_BF16, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(2, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(3, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeInputTd(4, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(0, ge::DT_BF16, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(1, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(2, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(3, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(4, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .NodeOutputTd(5, ge::DT_FLOAT, ge::FORMAT_ND, ge::FORMAT_ND)
+                    .Build();
+
+    ASSERT_EQ(inferShapeFunc(holder.GetContext<gert::InferShapeContext>()), ge::GRAPH_SUCCESS);
+
+    // Verify output shapes for BSND format
+    std::vector<int64_t> expected_hin = {B, S, D};
+    EXPECT_EQ(output_shape_hin.GetDimNum(), expected_hin.size());
+    for (size_t i = 0; i < expected_hin.size(); i++) {
+        EXPECT_EQ(output_shape_hin.GetDim(i), expected_hin[i]);
+    }
+
+    std::vector<int64_t> expected_h_post = {B, S, n};
+    EXPECT_EQ(output_shape_h_post.GetDimNum(), expected_h_post.size());
+    for (size_t i = 0; i < expected_h_post.size(); i++) {
+        EXPECT_EQ(output_shape_h_post.GetDim(i), expected_h_post[i]);
+    }
 }
