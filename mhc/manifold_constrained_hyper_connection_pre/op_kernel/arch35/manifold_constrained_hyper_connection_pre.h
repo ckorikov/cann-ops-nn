@@ -622,17 +622,17 @@ __aicore__ inline void ManifoldConstrainedHyperConnectionPreKernel<T, P>::AIV1Pr
     uint32_t rShape[] = {uint32_t(lenT), uint32_t(1)};
     matmulRes_ = xInQueue_.DeQue<P>(); // TODO
     Broadcast<P, 2, 1>(broadCastTmpUb_, invRmsUb_[singleCoreOffset], hMixShape, rShape);
-    pipe_barrier(PIPE_V);
+    PipeBarrier<PIPE_V>();;
     matmulRes_ = matmulRes_ * broadCastTmpUb_;
-    pipe_barrier(PIPE_V);
+    PipeBarrier<PIPE_V>();;
     Broadcast<P, 2, 0>(broadCastTmpUb_, alphaInUb_, hMixShape, alphaBiaShape);
-    pipe_barrier(PIPE_V);
+    PipeBarrier<PIPE_V>();;
     matmulRes_ = matmulRes_ * broadCastTmpUb_;
-    pipe_barrier(PIPE_V);
+    PipeBarrier<PIPE_V>();;
     Broadcast<P, 2, 0>(broadCastTmpUb_, biasInUb_, hMixShape, alphaBiaShape);
-    pipe_barrier(PIPE_V);
+    PipeBarrier<PIPE_V>();;
     matmulRes_ = matmulRes_ + broadCastTmpUb_;
-    pipe_barrier(PIPE_V);
+    PipeBarrier<PIPE_V>();;
 
     SetFlag<HardEvent::MTE2_V>(EVENT_ID1);
     WaitFlag<HardEvent::MTE2_V>(EVENT_ID1);
