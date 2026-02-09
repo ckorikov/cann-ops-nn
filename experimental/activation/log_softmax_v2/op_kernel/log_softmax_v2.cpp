@@ -145,13 +145,13 @@ __global__ __aicore__ void log_softmax_v2(GM_ADDR input, GM_ADDR out, GM_ADDR wo
     REGISTER_TILING_DEFAULT(LogSoftmaxV2TilingData);
     GET_TILING_DATA_WITH_STRUCT(LogSoftmaxV2TilingData, tilingData, tiling);
 
-    if constexpr (std::is_same_v<DTYPE_X, float>) {
+    if constexpr (std::is_same_v<DTYPE_INPUT, float>) {
         ProcessLogSoftmaxInternal<float>(input, out, tilingData);
     }
-    else if constexpr (std::is_same_v<DTYPE_X, half>) {
+    else if constexpr (std::is_same_v<DTYPE_INPUT, half>) {
         ProcessLogSoftmaxInternal<half>(input, out, tilingData);
     }
-    else if constexpr (std::is_same_v<DTYPE_X, bfloat16_t>) {
+    else if constexpr (std::is_same_v<DTYPE_INPUT, bfloat16_t>) {
         ProcessLogSoftmaxInternal<bfloat16_t>(input, out, tilingData);
     }
 }
