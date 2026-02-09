@@ -12,6 +12,7 @@
 #define OP_API_INC_MHC_PRE_H
 
 #include "aclnn/aclnn_base.h"
+#include "aclnn_util.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,7 +39,7 @@ extern "C" {
  * @param [out] executor: 返回op执行器，包含了算子计算流程。
  * @return aclnnStatus: 返回状态码
  */
-aclnnStatus aclnnManifoldConstrainedHyperConnectionPreGetWorkspaceSize(
+ACLNN_API aclnnStatus aclnnManifoldConstrainedHyperConnectionPreGetWorkspaceSize(
     const aclTensor *x, const aclTensor *phi, const aclTensor *alpha, const aclTensor *bias, const aclTensor *gamma,
     int64_t out_flag, double norm_eps, double hc_eps,
     const aclTensor *out_hin, const aclTensor *out_h_post, const aclTensor *out_h_res,
@@ -54,7 +55,7 @@ aclnnStatus aclnnManifoldConstrainedHyperConnectionPreGetWorkspaceSize(
  * @param [in] stream: acl stream流。
  * @return aclnnStatus: 返回状态码
  */
-aclnnStatus aclnnManifoldConstrainedHyperConnectionPre(void *workspace, uint64_t workspaceSize, aclOpExecutor *executor,
+ACLNN_API aclnnStatus aclnnManifoldConstrainedHyperConnectionPre(void *workspace, uint64_t workspaceSize, aclOpExecutor *executor,
                                                         aclrtStream stream);
 
 #ifdef __cplusplus

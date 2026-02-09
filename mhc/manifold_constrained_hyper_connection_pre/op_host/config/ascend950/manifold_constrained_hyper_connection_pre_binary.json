@@ -18,7 +18,7 @@
               {
                   "name": "phi",
                   "index": 1,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -29,7 +29,7 @@
               {
                   "name": "alpha",
                   "index": 2,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -40,7 +40,7 @@
               {
                   "name": "bias",
                   "index": 3,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -51,7 +51,7 @@
               {
                   "name": "gamma",
                   "index": 4,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -75,7 +75,7 @@
               {
                   "name": "h_post",
                   "index": 1,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -86,7 +86,7 @@
               {
                   "name": "h_res",
                   "index": 2,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -97,7 +97,7 @@
               {
                   "name": "inv_rms",
                   "index": 3,
-                  "dtype": "bfloat16",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -108,7 +108,7 @@
               {
                   "name": "mm_res",
                   "index": 4,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -119,7 +119,7 @@
               {
                   "name": "h_pre",
                   "index": 5,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -136,12 +136,12 @@
               },
               {
                   "name": "norm_eps",
-                  "dtype": "float",
+                  "dtype": "float32",
                   "value": 0.0
               },
               {
                   "name": "hc_eps",
-                  "dtype": "float",
+                  "dtype": "float32",
                   "value": 0.0
               }
           ]
@@ -163,7 +163,7 @@
               {
                   "name": "phi",
                   "index": 1,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -174,7 +174,7 @@
               {
                   "name": "alpha",
                   "index": 2,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -185,7 +185,7 @@
               {
                   "name": "bias",
                   "index": 3,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -196,7 +196,7 @@
               {
                   "name": "gamma",
                   "index": 4,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -220,7 +220,7 @@
               {
                   "name": "h_post",
                   "index": 1,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -231,7 +231,7 @@
               {
                   "name": "h_res",
                   "index": 2,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "required",
                   "shape": [
@@ -242,7 +242,7 @@
               {
                   "name": "inv_rms",
                   "index": 3,
-                  "dtype": "bfloat16",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -253,7 +253,7 @@
               {
                   "name": "mm_res",
                   "index": 4,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -264,7 +264,7 @@
               {
                   "name": "h_pre",
                   "index": 5,
-                  "dtype": "float",
+                  "dtype": "float32",
                   "format": "ND",
                   "paramType": "optional",
                   "shape": [
@@ -281,12 +281,12 @@
               },
               {
                   "name": "norm_eps",
-                  "dtype": "float",
+                  "dtype": "float32",
                   "value": 0.0
               },
               {
                   "name": "hc_eps",
-                  "dtype": "float",
+                  "dtype": "float32",
                   "value": 0.0
               }
           ]
