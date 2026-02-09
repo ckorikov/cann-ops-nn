@@ -49,7 +49,7 @@ struct ManifoldConstrainedHyperConnectionParamsBase {
     const aclTensor *out_mm_res = nullptr;
     const aclTensor *out_h_pre = nullptr;
     
-    // 用于存储转换后的连续tensor（在CovertDataContiguous中使用）
+    // 用于存储转换后的连续tensor（在ConvertDataContiguous中使用）
     const aclTensor *x_contiguous = nullptr;
     const aclTensor *phi_contiguous = nullptr;
     const aclTensor *alpha_contiguous = nullptr;
@@ -385,7 +385,7 @@ aclnnStatus CheckParams(const ManifoldConstrainedHyperConnectionParamsBase &para
     return ACLNN_SUCCESS;
 }
 
-aclnnStatus CovertDataContiguous(ManifoldConstrainedHyperConnectionParamsBase &params, aclOpExecutor *executor)
+aclnnStatus ConvertDataContiguous(ManifoldConstrainedHyperConnectionParamsBase &params, aclOpExecutor *executor)
 {
     // 将输入tensor转换为连续格式
     params.x_contiguous = l0op::Contiguous(params.x, executor);
@@ -413,7 +413,7 @@ static aclnnStatus mHCPreCommonProcess(ManifoldConstrainedHyperConnectionParamsB
     auto ret = CheckParams(params);
     CHECK_RET(ret == ACLNN_SUCCESS, ret);
 
-    ret = CovertDataContiguous(params, executor);
+    ret = ConvertDataContiguous(params, executor);
     CHECK_RET(ret == ACLNN_SUCCESS, ret);
 
     // 使用转换后的连续tensor
