@@ -76,7 +76,7 @@ def test_mhc_pre_case():
     bias = torch.cat([bias_pre, bias_post, bias_res.reshape(-1)], dim=0).npu()
     gamma = torch.randn(n, D, dtype=torch.float32).npu()
 
-    out_doc = torch.ops.custom.npu_manifold_constrained_hyper_connection_pre(x, phi, alpha, bias, gamma=gamma, out_flag = 1)
+    out_doc = torch_npu.npu_manifold_constrained_hyper_connection_pre(x, phi, alpha, bias, gamma=gamma, out_flag = 1)
     out_golden = manifold_constrained_hyper_connection_pre_golden_TND(x, phi, alpha, bias, gamma=gamma)
 
     names = ["h_in", "h_post", "h_comb_before", "inv_rms", "h_mix", "h_pre"]
