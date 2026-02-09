@@ -19,13 +19,11 @@
  * \brief
  */
 
-#include "inc/platform.h"
-#include "runtime2_util.h"
-#include "op_tiling_util.h"
-#include "util/math_util.h"
-#include "op_util.h"
-#include "op_log.h"
-#include "tiling/tiling_templates_registry.h"
+#include "register/op_def_registry.h"
+#include "tiling/tiling_api.h"
+#include "platform/platform_info.h"
+#include "error_util.h"
+#include "log/log.h"
 #include "index_fill_tiling_common.h"
 
 namespace optiling {
