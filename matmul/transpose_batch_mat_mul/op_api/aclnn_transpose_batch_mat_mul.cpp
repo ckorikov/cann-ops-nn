@@ -303,10 +303,69 @@ aclnnStatus aclnnTransposeBatchMatMulGetWorkspaceSize(const aclTensor* x1, const
     return ACLNN_SUCCESS;
 }
 
+aclnnStatus aclnnTransposeBatchMatMulWeightNzGetWorkspaceSize(const aclTensor* x1, const aclTensor* x2, const aclTensor* bias,
+                                                      const aclTensor* scale, const aclIntArray* permX1,
+                                                      const aclIntArray* permX2, const aclIntArray* permY,
+                                                      int8_t cubeMathType, const int32_t batchSplitFactor,
+                                                      aclTensor* out, uint64_t* workspaceSize,
+                                                      aclOpExecutor** executor)
+{
+    L2_DFX_PHASE_1(aclnnTransposeBatchMatMulWeightNz,
+        DFX_IN(x1, x2, bias, scale, permX1, permX2, permY, cubeMathType, batchSplitFactor), DFX_OUT(out));
+
+    // 固定写法, 创建OpExecutor
+    auto unique_executor = CREATE_EXECUTOR();
+    CHECK_RET(unique_executor.get() != nullptr, ACLNN_ERR_INNER_CREATE_EXECUTOR);
+
+    // 入参检查
+    auto ret = CheckParams(x1, x2, scale, out, permX1, permX2, permY, cubeMathType, batchSplitFactor);
+    CHECK_RET(ret == ACLNN_SUCCESS, ret);
+
+    // 空tensor 处理
+    if (x1->IsEmpty() || x2->IsEmpty()) {
+        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "aclnnTransposeBatchMatMulWeightNz do not support empty tensor!");
+        return ACLNN_ERR_PARAM_INVALID;
+    }
+
+    if (bias != nullptr) {
+        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "The bias is not support in TBMM.");
+        return ACLNN_ERR_PARAM_INVALID;
+    }
+
+    // 构建matmul计算图
+    const aclTensor* tbmmOut = nullptr;
+    tbmmOut = BuildTransposeBatchMatMulGraph(x1, x2, scale, permX1, permX2, permY,
+                                             cubeMathType, batchSplitFactor, unique_executor.get());
+    CHECK_RET(tbmmOut != nullptr, ACLNN_ERR_PARAM_INVALID);
+
+    if (tbmmOut->IsEmpty()) {
+        *workspaceSize = 0;
+        unique_executor.ReleaseTo(executor);
+        return ACLNN_SUCCESS;
+    }
+
+    tbmmOut = l0op::Cast(tbmmOut, out->GetDataType(), unique_executor.get());
+    CHECK_RET(tbmmOut != nullptr, ACLNN_ERR_PARAM_INVALID);
+    auto viewCopyResult = l0op::ViewCopy(tbmmOut, out, unique_executor.get());
+    CHECK_RET(viewCopyResult != nullptr, ACLNN_ERR_PARAM_INVALID);
+
+    *workspaceSize = unique_executor->GetWorkspaceSize();
+    unique_executor.ReleaseTo(executor);
+    return ACLNN_SUCCESS;
+}
+
 aclnnStatus aclnnTransposeBatchMatMul(void* workspace, uint64_t workspaceSize, aclOpExecutor* executor,
                                       const aclrtStream stream)
 {
     L2_DFX_PHASE_2(aclnnTransposeBatchMatMul);
+
+    return CommonOpExecutorRun(workspace, workspaceSize, executor, stream);
+}
+
+aclnnStatus aclnnTransposeBatchMatMulWeightNz(void* workspace, uint64_t workspaceSize, aclOpExecutor* executor,
+                                      const aclrtStream stream)
+{
+    L2_DFX_PHASE_2(aclnnTransposeBatchMatMulWeightNz);
 
     return CommonOpExecutorRun(workspace, workspaceSize, executor, stream);
 }
