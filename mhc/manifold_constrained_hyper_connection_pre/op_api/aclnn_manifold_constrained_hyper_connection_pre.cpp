@@ -33,7 +33,7 @@ extern "C" {
 
 namespace {
 
-struct MainfoldConstrainedHyperConnectionParamsBase {
+struct ManifoldConstrainedHyperConnectionParamsBase {
     const aclTensor *x = nullptr;
     const aclTensor *phi = nullptr;
     const aclTensor *alpha = nullptr;
@@ -57,16 +57,16 @@ struct MainfoldConstrainedHyperConnectionParamsBase {
     const aclTensor *gamma_contiguous = nullptr;
 };
 
-class MainfoldConstrainedHyperConnectionBuilder {
+class ManifoldConstrainedHyperConnectionBuilder {
 public:
-    static MainfoldConstrainedHyperConnectionBuilder Create()
+    static ManifoldConstrainedHyperConnectionBuilder Create()
     {
-        MainfoldConstrainedHyperConnectionBuilder obj;
+        ManifoldConstrainedHyperConnectionBuilder obj;
 
         return obj;
     } 
 
-    MainfoldConstrainedHyperConnectionBuilder &SetInput(const aclTensor *x, const aclTensor *phi, const aclTensor *alpha, const aclTensor *bias, const aclTensor *gamma)
+    ManifoldConstrainedHyperConnectionBuilder &SetInput(const aclTensor *x, const aclTensor *phi, const aclTensor *alpha, const aclTensor *bias, const aclTensor *gamma)
     {
         obj_.x = x;
         obj_.phi = phi;
@@ -76,7 +76,7 @@ public:
         return *this;
     }
 
-    MainfoldConstrainedHyperConnectionBuilder &SetAttr(int64_t out_flag, double norm_eps, double hc_eps)
+    ManifoldConstrainedHyperConnectionBuilder &SetAttr(int64_t out_flag, double norm_eps, double hc_eps)
     {
         obj_.out_flag = out_flag;
         obj_.norm_eps = norm_eps;
@@ -84,7 +84,7 @@ public:
         return *this;
     }
 
-    MainfoldConstrainedHyperConnectionBuilder &SetOutput(const aclTensor *out_hin, const aclTensor *out_h_post, const aclTensor *out_h_res)
+    ManifoldConstrainedHyperConnectionBuilder &SetOutput(const aclTensor *out_hin, const aclTensor *out_h_post, const aclTensor *out_h_res)
     {
         obj_.out_hin = out_hin;
         obj_.out_h_post = out_h_post;
@@ -92,7 +92,7 @@ public:
         return *this;
     }
 
-    MainfoldConstrainedHyperConnectionBuilder &SetOptionalOutput(const aclTensor *out_inv_rms, const aclTensor *out_mm_res,
+    ManifoldConstrainedHyperConnectionBuilder &SetOptionalOutput(const aclTensor *out_inv_rms, const aclTensor *out_mm_res,
         const aclTensor *out_h_pre)
     {
         obj_.out_inv_rms = out_inv_rms;
@@ -102,15 +102,15 @@ public:
         return *this;
     }
 
-    MainfoldConstrainedHyperConnectionParamsBase Build() const
+    ManifoldConstrainedHyperConnectionParamsBase Build() const
     {
         return obj_;
     }
 private:
-    MainfoldConstrainedHyperConnectionParamsBase obj_;
+    ManifoldConstrainedHyperConnectionParamsBase obj_;
 };
 
-bool CheckNotNull(const MainfoldConstrainedHyperConnectionParamsBase &params)
+bool CheckNotNull(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     if (params.x == nullptr) {
         OP_LOGE(ACLNN_ERR_PARAM_NULLPTR, "x tensor is nullptr");
@@ -143,7 +143,7 @@ bool CheckNotNull(const MainfoldConstrainedHyperConnectionParamsBase &params)
     return true;
 }
 
-bool CheckEmptyTensor(const MainfoldConstrainedHyperConnectionParamsBase &params)
+bool CheckEmptyTensor(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     if (params.x->IsEmpty()) {
         OP_LOGE(ACLNN_ERR_PARAM_INVALID, "x tensor is empty");
@@ -164,7 +164,7 @@ bool CheckEmptyTensor(const MainfoldConstrainedHyperConnectionParamsBase &params
     return true;
 }
 
-bool CheckInputOutDims(const MainfoldConstrainedHyperConnectionParamsBase &params)
+bool CheckInputOutDims(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     constexpr size_t DIM_NUM_1 = 1UL;
     constexpr size_t DIM_NUM_2 = 2UL;
@@ -211,7 +211,7 @@ bool CheckInputOutDims(const MainfoldConstrainedHyperConnectionParamsBase &param
     return true;
 }
 
-bool CheckInputOutShape(const MainfoldConstrainedHyperConnectionParamsBase &params)
+bool CheckInputOutShape(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     auto xShape = params.x->GetViewShape();
     auto phiShape = params.phi->GetViewShape();
@@ -280,7 +280,7 @@ bool CheckInputOutShape(const MainfoldConstrainedHyperConnectionParamsBase &para
     return true;
 }
 
-bool CheckDtypeValid_mhc(const MainfoldConstrainedHyperConnectionParamsBase &params)
+bool CheckDtypeValid_mhc(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     // x支持BF16或FP16
     const std::initializer_list<DataType> X_SUPPORT_DTYPE_LIST = {DataType::DT_BF16, DataType::DT_FLOAT16};
@@ -331,7 +331,7 @@ static bool IsPrivateFormat(ge::Format format)
     return false;
 }
 
-bool CheckFormat(const MainfoldConstrainedHyperConnectionParamsBase &params)
+bool CheckFormat(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     // 检查所有输入tensor的format必须是ND格式
     if (IsPrivateFormat(params.x->GetViewFormat())) {
@@ -364,7 +364,7 @@ bool CheckFormat(const MainfoldConstrainedHyperConnectionParamsBase &params)
     return true;
 }
 
-aclnnStatus CheckParams(const MainfoldConstrainedHyperConnectionParamsBase &params)
+aclnnStatus CheckParams(const ManifoldConstrainedHyperConnectionParamsBase &params)
 {
     // 1. 检查参数是否为空指针、空tensor
     CHECK_RET(CheckNotNull(params), ACLNN_ERR_PARAM_NULLPTR);
@@ -385,7 +385,7 @@ aclnnStatus CheckParams(const MainfoldConstrainedHyperConnectionParamsBase &para
     return ACLNN_SUCCESS;
 }
 
-aclnnStatus CovertDataContiguous(MainfoldConstrainedHyperConnectionParamsBase &params, aclOpExecutor *executor)
+aclnnStatus CovertDataContiguous(ManifoldConstrainedHyperConnectionParamsBase &params, aclOpExecutor *executor)
 {
     // 将输入tensor转换为连续格式
     params.x_contiguous = l0op::Contiguous(params.x, executor);
@@ -408,7 +408,7 @@ aclnnStatus CovertDataContiguous(MainfoldConstrainedHyperConnectionParamsBase &p
     return ACLNN_SUCCESS;
 }
 
-static aclnnStatus mHCPreCommonProcess(MainfoldConstrainedHyperConnectionParamsBase &params, aclOpExecutor *executor)
+static aclnnStatus mHCPreCommonProcess(ManifoldConstrainedHyperConnectionParamsBase &params, aclOpExecutor *executor)
 {
     auto ret = CheckParams(params);
     CHECK_RET(ret == ACLNN_SUCCESS, ret);
@@ -460,8 +460,8 @@ aclnnStatus aclnnManifoldConstrainedHyperConnectionPreGetWorkspaceSize(
         DFX_OUT(out_hin, out_h_post, out_h_res, out_inv_rms, out_mm_res, out_h_pre));
     auto uniqueExecutor = CREATE_EXECUTOR();
 
-    MainfoldConstrainedHyperConnectionParamsBase params =
-        MainfoldConstrainedHyperConnectionBuilder::Create()
+    ManifoldConstrainedHyperConnectionParamsBase params =
+        ManifoldConstrainedHyperConnectionBuilder::Create()
         .SetInput(x, phi, alpha, bias, gamma)
         .SetAttr(out_flag, norm_eps, hc_eps)
         .SetOutput(out_hin, out_h_post, out_h_res)
