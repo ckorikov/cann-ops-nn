@@ -267,6 +267,26 @@ aclnnStatus aclnnLSTM(
       <td>3</td>
       <td>√</td>
     </tr>
+    <tr>
+      <td>hy</td>
+      <td>输出</td>
+      <td>表示进行LSTM运算中每层最后一个时间步的隐藏层（公式（7）的输出）。</td>
+      <td><ul><li>shape支持三维（D * num_layers, batch_size, hidden_size）</li></ul></td>
+      <td>FLOAT16、FLOAT32</td>
+      <td>ND</td>
+      <td>3</td>
+      <td>√</td>
+    </tr>
+    <tr>
+      <td>cy</td>
+      <td>输出</td>
+      <td>表示进行LSTM运算中每层最后一个时间步的Cell状态（公式（5）的输出）。</td>
+      <td><ul><li>shape支持三维（D * num_layers, batch_size, hidden_size）</li></ul></td>
+      <td>FLOAT16、FLOAT32</td>
+      <td>ND</td>
+      <td>3</td>
+      <td>√</td>
+    </tr>
       <tr>
       <td>iOut</td>
       <td>输出</td>
