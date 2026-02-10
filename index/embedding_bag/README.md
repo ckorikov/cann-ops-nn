@@ -50,8 +50,8 @@
 
   <table style="undefined;table-layout: fixed; width: 1250px"><colgroup>
     <col style="width: 50px">
-    <col style="width: 80px">
-    <col style="width: 250px">
+    <col style="width: 160px">
+    <col style="width: 350px">
     <col style="width: 200px">
     <col style="width: 80px">
   </colgroup>
