@@ -22,6 +22,8 @@
 #ifndef INDEX_FILL_STRUCT_H
 #define INDEX_FILL_STRUCT_H
 
+#include <string>
+
 namespace IndexFillNS {
 class IndexFillTilingData {
 public:
