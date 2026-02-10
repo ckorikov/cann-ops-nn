@@ -163,9 +163,17 @@ __aicore__ __attribute__((always_inline)) inline ThreadType GetTargetPrime(
 
 template <typename T, typename DataType, typename ThreadType, int32_t THREAD_NUM>
 __simt_vf__ LAUNCH_BOUND(THREAD_NUM) __aicore__ void CalGradCompute(
-    __gm__ T* gradOutGm, __gm__ T* logProbsGm, __gm__ DataType* targetsGm, __gm__ DataType* inputLengthsGm,
-    __gm__ DataType* targetLengthsGm, __gm__ T* negLogLikelihoodGm, __gm__ T* logAlphaGm, __gm__ T* gradGm,
-    __gm__ float* logBetaGm, __gm__ float* tempGradGm, ThreadType maxInputLength, ThreadType batchSize,
+    __gm__ volatile T* gradOutGm, 
+    __gm__ volatile T* logProbsGm, 
+    __gm__ volatile DataType* targetsGm, 
+    __gm__ volatile DataType* inputLengthsGm,
+    __gm__ volatile DataType* targetLengthsGm, 
+    __gm__ volatile T* negLogLikelihoodGm, 
+    __gm__ volatile T* logAlphaGm, 
+    __gm__ volatile T* gradGm,
+    __gm__ volatile float* logBetaGm, 
+    __gm__ volatile float* tempGradGm, 
+    ThreadType maxInputLength, ThreadType batchSize,
     ThreadType symbolSet, ThreadType zeroInfinity)
 {
     ThreadType threadIdx = AscendC::Simt::GetThreadIdx<0>();
@@ -382,12 +390,12 @@ __aicore__ inline void CTCLossV2Grad<T, DataType, ThreadType>::Process()
             tilingData_->alphaLength, tilingData_->targetsDimNum, tilingData_->sDimRange);
         SyncAll();
         Simt::VF_CALL<CalGradCompute<T, DataType, ThreadType, THREAD_NUM_1024>>(
-            Simt::Dim3(tilingData_->calGradThreadNum, 1), (__gm__ T*)(gradOutGm.GetPhyAddr()),
-            (__gm__ T*)(logProbsGm.GetPhyAddr()), (__gm__ DataType*)(targetsGm.GetPhyAddr()),
-            (__gm__ DataType*)(inputLengthsGm.GetPhyAddr()), (__gm__ DataType*)(targetLengthsGm.GetPhyAddr()),
-            (__gm__ T*)(negLogLikelihoodGm.GetPhyAddr()), (__gm__ T*)(logAlphaGm.GetPhyAddr()),
-            (__gm__ T*)(gradGm.GetPhyAddr()), (__gm__ float*)(logBetaGm.GetPhyAddr()),
-            (__gm__ float*)(tempGradGm.GetPhyAddr()), tilingData_->maxInputLength, tilingData_->batchSize,
+            Simt::Dim3(tilingData_->calGradThreadNum, 1), (__gm__ volatile T*)(gradOutGm.GetPhyAddr()),
+            (__gm__ volatile T*)(logProbsGm.GetPhyAddr()), (__gm__ volatile DataType*)(targetsGm.GetPhyAddr()),
+            (__gm__ volatile DataType*)(inputLengthsGm.GetPhyAddr()), (__gm__ volatile DataType*)(targetLengthsGm.GetPhyAddr()),
+            (__gm__ volatile T*)(negLogLikelihoodGm.GetPhyAddr()), (__gm__ volatile T*)(logAlphaGm.GetPhyAddr()),
+            (__gm__ volatile T*)(gradGm.GetPhyAddr()), (__gm__ volatile float*)(logBetaGm.GetPhyAddr()),
+            (__gm__ volatile float*)(tempGradGm.GetPhyAddr()), tilingData_->maxInputLength, tilingData_->batchSize,
             tilingData_->symbolSet, tilingData_->zeroInfinity);
     }
 
@@ -414,12 +422,12 @@ __aicore__ inline void CTCLossV2Grad<T, DataType, ThreadType>::Process()
             tilingData_->alphaLength, tilingData_->targetsDimNum, tilingData_->sDimRange);
         SyncAll();
         Simt::VF_CALL<CalGradCompute<T, DataType, ThreadType, THREAD_NUM_512>>(
-            Simt::Dim3(tilingData_->calGradThreadNum, 1), (__gm__ T*)(gradOutGm.GetPhyAddr()),
-            (__gm__ T*)(logProbsGm.GetPhyAddr()), (__gm__ DataType*)(targetsGm.GetPhyAddr()),
-            (__gm__ DataType*)(inputLengthsGm.GetPhyAddr()), (__gm__ DataType*)(targetLengthsGm.GetPhyAddr()),
-            (__gm__ T*)(negLogLikelihoodGm.GetPhyAddr()), (__gm__ T*)(logAlphaGm.GetPhyAddr()),
-            (__gm__ T*)(gradGm.GetPhyAddr()), (__gm__ float*)(logBetaGm.GetPhyAddr()),
-            (__gm__ float*)(tempGradGm.GetPhyAddr()), tilingData_->maxInputLength, tilingData_->batchSize,
+            Simt::Dim3(tilingData_->calGradThreadNum, 1), (__gm__ volatile T*)(gradOutGm.GetPhyAddr()),
+            (__gm__ volatile T*)(logProbsGm.GetPhyAddr()), (__gm__ volatile DataType*)(targetsGm.GetPhyAddr()),
+            (__gm__ volatile DataType*)(inputLengthsGm.GetPhyAddr()), (__gm__ volatile DataType*)(targetLengthsGm.GetPhyAddr()),
+            (__gm__ volatile T*)(negLogLikelihoodGm.GetPhyAddr()), (__gm__ volatile T*)(logAlphaGm.GetPhyAddr()),
+            (__gm__ volatile T*)(gradGm.GetPhyAddr()), (__gm__ volatile float*)(logBetaGm.GetPhyAddr()),
+            (__gm__ volatile float*)(tempGradGm.GetPhyAddr()), tilingData_->maxInputLength, tilingData_->batchSize,
             tilingData_->symbolSet, tilingData_->zeroInfinity);
     }
 }
