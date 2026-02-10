@@ -48,7 +48,7 @@ namespace {
     constexpr int32_t STRIDE_LOWER = 1;
     constexpr int32_t STRIDE_UPPER = INT32_MAX - 1;
     constexpr int32_t PAD_LOWWER = 0;
-    constexpr int32_t PAD_UPPER = INT32_MAX - 1;
+    constexpr int32_t PAD_UPPER = 255;
     constexpr int32_t SHAPE_LOWER = 1;
     constexpr int32_t SHAPE_UPPER = INT32_MAX - 1;
 }
@@ -438,6 +438,12 @@ bool SetConvBackpropFilterAttrs(const gert::TilingContext *context, Conv3dBpFilt
         OP_LOGD(op_name, "no padding attr, skip calc and check");
         return true;
     }
+
+    auto curArch = GetCurrentPlatformInfo().GetCurNpuArch();
+    if (curArch == NpuArch::DAV_3510) {
+        PAD_UPPER = INT32_MAX - 1;
+    }
+
     const char *padding = attrs->GetAttrPointer<char>(PADDING_INDEX);
     ReCalPaddings(runInfoV2, padding);
     OP_CHECK_IF(!CheckRange(runInfoV2.pad_f, PAD_LOWWER, SHAPE_UPPER), OP_LOGE(op_name,
