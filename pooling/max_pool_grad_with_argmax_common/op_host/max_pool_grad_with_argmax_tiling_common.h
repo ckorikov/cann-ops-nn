@@ -110,8 +110,6 @@ public :
     MaxPoolGradWithArgmaxInputInfoCommon inputData;
     MaxPoolGradWithArgmaxHardwareInfo hardwareData;
 };
-<<<<<<< HEAD
-=======
  
  static bool CheckGradShape(const MaxPoolGradWithArgmaxInputInfoCommon& inputData,const std::string padModeStr)
  {
@@ -140,6 +138,5 @@ public :
      int64_t planeSize = inputData.hX * inputData.wX * inputData.cX;
      return planeSize > static_cast<int64_t>(INT32_MAX);
  }
->>>>>>> pr_1526
 }  // namespace optiling
 #endif
