@@ -14,6 +14,7 @@
  */
 
 #include "arch35/dynamic_mx_quant_with_dual_axis_base.h"
+#include "arch35/dynamic_mx_quant_with_dual_axis_tilingdata.h"
 
 #define FLOAT_OVERFLOW_MODE_CTRL 60
 
