@@ -38,7 +38,7 @@ public:
     __aicore__ inline IndexFillSimtImpl(TPipe *pipe, const IndexFillSimtTilingData* __restrict tilingData): pipe_(pipe), tilingData_(tilingData), blockIdx_(GetBlockIdx()), blockNum_(GetBlockNum()) {
     }
 
-    __aicore__ inline void Init(GM_ADDR x, GM_ADDR y);
+    __aicore__ inline void Init(GM_ADDR x, GM_ADDR y, GM_ADDR indices, GM_ADDR value);
     __aicore__ inline void Process();
 
 private:
@@ -63,10 +63,10 @@ private:
 template <typename T, typename INDEX_TYPE>
 __aicore__ inline void IndexFillSimtImpl<T, INDEX_TYPE>::Init(GM_ADDR x, GM_ADDR y, GM_ADDR indices, GM_ADDR value)
 {
-    if (blockIdx_ < tilingData->front_core_num) {
+    if (blockIdx_ < tilingData_->front_core_num) {
         offset_ = blockIdx_ * (tilingData_->loops_per_front_core) * tilingData_->block_size;
     } else {
-        offset_ = (tilingData->front_core_num * tilingData_->loops_per_front_core * tilingData_->block_size) + ((blockIdx_ - tilingData->front_core_num) * tilingData_->loops_per_tail_core * tilingData_->block_size);
+        offset_ = (tilingData_->front_core_num * tilingData_->loops_per_front_core * tilingData_->block_size) + ((blockIdx_ - tilingData_->front_core_num) * tilingData_->loops_per_tail_core * tilingData_->block_size);
     }
 
     xGm_.SetGlobalBuffer((__gm__ T*)(x) + offset_);
