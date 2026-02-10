@@ -43,7 +43,7 @@ public:
 
 private:
     __aicore__ inline void CopyTensor();
-    __aicore__ inline void CopyIn(int64_t offset, int64_t dataLen)
+    __aicore__ inline void CopyIn(int64_t offset, int64_t dataLen);
     __aicore__ inline void CopyOut(int64_t offset, int64_t dataLen);
 
 private:
