@@ -30,12 +30,12 @@ constexpr uint32_t THREAD_NUM = 512;
 constexpr int64_t DB_BUFFER = 2;
 
 template <typename T, typename INDEX_TYPE>
-__simt_vf__ __aicore__ LAUNCH_BOUND(THREAD_NUM) inline void IndexFillSimtCompute(__gm__ T* y, __gm__ INDEX_TYPE* indices, T value, __ubuf__ IndexFill::IndexFillSimtTilingData* tilingData);
+__simt_vf__ __aicore__ LAUNCH_BOUND(THREAD_NUM) inline void IndexFillSimtCompute(__gm__ T* y, __gm__ INDEX_TYPE* indices, T value, __ubuf__ IndexFillSimtTilingData* tilingData);
 
 template <typename T, typename INDEX_TYPE>
 class IndexFillSimtImpl {
 public:
-    __aicore__ inline IndexFillSimtImpl(TPipe *pipe, const IndexFill::IndexFillSimtTilingData* __restrict tilingData): pipe_(pipe), tilingData_(tilingData), blockIdx_(GetBlockIdx()), blockNum_(GetBlockNum()) {
+    __aicore__ inline IndexFillSimtImpl(TPipe *pipe, const IndexFillSimtTilingData* __restrict tilingData): pipe_(pipe), tilingData_(tilingData), blockIdx_(GetBlockIdx()), blockNum_(GetBlockNum()) {
     }
 
     __aicore__ inline void Init(GM_ADDR x, GM_ADDR y);
@@ -53,7 +53,7 @@ private:
     AscendC::GlobalTensor<T> yGm_;
     AscendC::GlobalTensor<T> valueGm_;
     AscendC::GlobalTensor<INDEX_TYPE> indices_;
-    const IndexFill::IndexFillSimtTilingData* tilingData_;
+    const IndexFillSimtTilingData* tilingData_;
     uint32_t blockIdx_ = 0;
     int64_t offset_ = 0;
     uint32_t blockNum_ = 0;
@@ -140,11 +140,11 @@ __aicore__ inline void IndexFillSimtImpl<T, INDEX_TYPE>::Process()
     // 执行index_fill核心逻辑
     AscendC::Simt::VF_CALL<IndexFillSimtCompute<T>>(AscendC::Simt::Dim3{THREAD_NUM}, (__gm__ T*)y_.GetPhyAddr(),
         (__gm__ INDEX_TYPE*)indices_.GetPhyAddr(), fillValue,
-        (__ubuf__ IndexFill::IndexFillSimtTilingData*)(tilingData_.GetPhyAddr()));
+        (__ubuf__ IndexFillSimtTilingData*)(tilingData_.GetPhyAddr()));
 }
 
 template <typename T, typename INDEX_TYPE>
-__simt_vf__ __aicore__ LAUNCH_BOUND(THREAD_NUM) inline void IndexFillSimtCompute(__gm__ T* y, __gm__ INDEX_TYPE* indices, T value, __ubuf__ IndexFill::IndexFillSimtTilingData* tilingData)
+__simt_vf__ __aicore__ LAUNCH_BOUND(THREAD_NUM) inline void IndexFillSimtCompute(__gm__ T* y, __gm__ INDEX_TYPE* indices, T value, __ubuf__ IndexFillSimtTilingData* tilingData)
 {
     int32_t threadIdx = Simt::GetBlockIdx() * Simt::GetThreadNum() + Simt::GetThreadIdx();
     int32_t threadNum = Simt::GetBlockNum() * Simt::GetThreadNum();
