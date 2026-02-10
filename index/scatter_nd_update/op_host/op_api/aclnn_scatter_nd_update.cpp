@@ -55,7 +55,7 @@ static bool CheckNotNull(aclTensor *varRef, const aclTensor *indices, const aclT
 }
 
 static const std::initializer_list<DataType>& GetDtypeSupportList() {
-  if (GetCurrentPlatformInfo().GetSocVersion() >= SocVersion::ASCEND910_95) {
+  if (Ops::NN::AclnnUtil::IsRegbase()) {
     return ASCEND950_DTYPE_DTYPE_SUPPORT_LIST;
   }
   if (GetCurrentPlatformInfo().GetSocVersion() >= SocVersion::ASCEND910B &&
