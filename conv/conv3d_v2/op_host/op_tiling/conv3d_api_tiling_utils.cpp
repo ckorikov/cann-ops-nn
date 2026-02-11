@@ -27,7 +27,7 @@ int64_t LCM(int64_t numL, int64_t numR) {
         numL = numR;
         numR = tmp;
     }
-
+    sfsf
     return product / numR;
 }
 
