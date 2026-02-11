@@ -37,11 +37,14 @@ public:
     ge::graphStatus DoLibApiTiling() override;
     // 5、计算TilingKey
     uint64_t GetTilingKey() const override;
+    // 6、计算Workspace 大小
+    ge::graphStatus GetWorkspaceSize() override;
     // 7、保存Tiling数据
     ge::graphStatus PostTiling() override;
 
 protected:
     bool IsCapable() override;
+    // uint64_t GetKernelType() const override;
     uint64_t GetBatchCoreCnt() const override;
     void Reset() override;
     bool AnalyseSlidingWinInfo() override;
@@ -50,9 +53,12 @@ protected:
     void CalculateNBufferNum4Perblock();
     void CalculateNBufferNum4Cube();
     void CalculateNBufferNum4MX();
-    
+
     DequantBmm::QuantBatchMatmulV3BasicAPITilingData tilingDataSelf_;
     DequantBmm::QuantBatchMatmulV3BasicAPITilingData &tilingData_;
+
+    // 双int4输入标志：x1和x2都必须为int4
+    bool isDualInt4_ = false;
 };
 }
 #endif  // ADAPTIVE_SLIDING_WINDOW_BASIC_API_TILING_H
