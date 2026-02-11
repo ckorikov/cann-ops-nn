@@ -18,6 +18,7 @@
 
 #include "kernel_tiling/kernel_tiling.h"
 #include "../inc/platform.h"
+#include "kernel_operator.h"
 #include "log_softmax_grad_base.h"
 
 namespace LogSoftmaxGradOps

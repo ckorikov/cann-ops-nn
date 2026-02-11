@@ -12,6 +12,7 @@
  * \file log_softmax_grad.cpp
  * \brief
  */
+#include "kernel_operator.h"
 #include "arch35/log_softmax_grad_ar_small_r.h"
 #include "arch35/log_softmax_grad_ar_full_load.h"
 #include "arch35/log_softmax_grad_ar_recompute.h"
