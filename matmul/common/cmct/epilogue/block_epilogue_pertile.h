@@ -52,6 +52,7 @@ constexpr uint32_t Y_IDX = 0;
 constexpr uint32_t X2SCALE_IDX = 1;
 constexpr uint32_t X1SCALE_IDX = 2;
 constexpr uint32_t BIAS_IDX = 3;
+constexpr int32_t BIAS_PIPE_V_MTE_FLAG = 2;
 } // namespace
 
 QBMM_BLOCK_EPILOGUE_PERTILE_CLASS_LOCAL_PARAMS
@@ -66,22 +67,22 @@ public:
                 AscendC::SetFlag<AscendC::HardEvent::MTE3_V>(0);
                 AscendC::SetFlag<AscendC::HardEvent::MTE3_V>(1);
             }
+            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG);
+            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG + 1);
         }
     }
 
     __aicore__ inline ~BlockEpiloguePertile()
     {
-        AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(0);
-        AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(1);
         if ASCEND_IS_AIV {
+            AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(0);
+            AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(1);
             if constexpr (!AscendC::IsSameType<CType, YType>::value) {
                 AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(0);
                 AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(1);
             }
-            if (isBias_) {
-                AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(biasPingPongID_);
-                AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(biasPingPongID_ ^ 1);
-            }
+            AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG);
+            AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG + 1);
         }
     }
 
@@ -232,9 +233,8 @@ __aicore__ inline void BlockEpiloguePertile<QBMM_BLOCK_EPILOGUE_PERTILE_FUNC_LOC
             AscendC::TPosition::VECCALC, x1ScaleUbOffset + PER_BLOCK_SIZE * QBMM_MAX_STEP_SCALEA_K * sizeof(X1ScaleType),
             PER_BLOCK_SIZE * QBMM_MAX_STEP_SCALEA_K);
         if (params->isBias == 1) {
-            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(
-                biasPingPongID_);
-            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(biasPingPongID_ ^ 1);
+            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG + biasPingPongID_);
+            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG + biasPingPongID_ ^ 1);
             isBias_ = true;
             constexpr uint32_t afterx1ScaleUbOffset =
                 x1ScaleUbOffset + 2 * PER_BLOCK_SIZE * QBMM_MAX_STEP_SCALEA_K * sizeof(X1ScaleType);
@@ -348,7 +348,7 @@ __aicore__ inline void BlockEpiloguePertile<QBMM_BLOCK_EPILOGUE_PERTILE_FUNC_LOC
     bias4N0Gm2UbParams.blockLen = validN0Align;
     bias4N0Gm2UbParams.srcStride = 0;
     bias4N0Gm2UbParams.dstStride = 0;
-    AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(biasPingPongID_);
+    AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG + biasPingPongID_);
     auto biasUb = biasPingPongID_ == 2 ? biasUbPing_ : biasUbPong_;
     AscendC::DataCopyPad(biasUb, biasGlobal_[ubParams_.offsetBias[0]], bias4N0Gm2UbParams, padParams);
     if (ubParams_.validN[1] != 0) {
@@ -361,7 +361,7 @@ __aicore__ inline void BlockEpiloguePertile<QBMM_BLOCK_EPILOGUE_PERTILE_FUNC_LOC
             biasUb[Align(ubParams_.validN[0], UB_ALIGN_SIZE / sizeof(BiasType))], biasGlobal_[ubParams_.offsetBias[1]],
             bias4N1Gm2UbParams, padParams);
     }
-    AscendC::SetFlag<AscendC::HardEvent::MTE2_V>(biasPingPongID_);
+    AscendC::SetFlag<AscendC::HardEvent::MTE2_V>(BIAS_PIPE_V_MTE_FLAG + biasPingPongID_);
 }
 QBMM_BLOCK_EPILOGUE_PERTILE_CLASS_LOCAL_PARAMS
 template <class T>
@@ -779,7 +779,7 @@ __aicore__ inline void BlockEpiloguePertile<QBMM_BLOCK_EPILOGUE_PERTILE_FUNC_LOC
     if constexpr (AscendC::IsSameType<CalcType, BiasType>::value) {
         if (isBias_) {
             auto biasUb = biasPingPongID_ == 2 ? biasUbPing_ : biasUbPong_;
-            AscendC::WaitFlag<AscendC::HardEvent::MTE2_V>(biasPingPongID_);
+            AscendC::WaitFlag<AscendC::HardEvent::MTE2_V>(BIAS_PIPE_V_MTE_FLAG + biasPingPongID_);
             auto mmAddUbAddr = reinterpret_cast<__ubuf__ CalcType*>(mmAddUb.GetPhyAddr());
             auto biasUbAddr = reinterpret_cast<__ubuf__ BiasType*>(biasUb.GetPhyAddr());
             if (ubParams_.ndNum == 1) {
@@ -791,7 +791,7 @@ __aicore__ inline void BlockEpiloguePertile<QBMM_BLOCK_EPILOGUE_PERTILE_FUNC_LOC
                     (__ubuf__ CalcType*)mmAddUbAddr, (__ubuf__ BiasType*)biasUbAddr, ubParams_.validM,
                     ubParams_.validN[0], ubParams_.validN[1]);
             }
-            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(biasPingPongID_);
+            AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(BIAS_PIPE_V_MTE_FLAG + biasPingPongID_);
             biasPingPongID_ = biasPingPongID_ ^ 1;
         }
     }
