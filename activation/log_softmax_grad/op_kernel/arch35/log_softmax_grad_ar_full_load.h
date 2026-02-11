@@ -17,7 +17,6 @@
 #define LOG_SOFTMAX_GRAD_AR_FULL_LOAD_H
 
 #include "kernel_tiling/kernel_tiling.h"
-#include "kernel_operator.h"
 #include "../inc/platform.h"
 #include "log_softmax_grad_base.h"
 
