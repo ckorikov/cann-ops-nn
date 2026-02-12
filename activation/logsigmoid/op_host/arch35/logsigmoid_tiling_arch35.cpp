@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file log_sigmoid_tiling_arch35.cpp
+ * \file logsigmoid_tiling_arch35.cpp
  * \brief
  */
 
@@ -24,10 +24,10 @@
 #include "register/op_impl_registry.h"
 #include "register/tilingdata_base.h"
 
-#include "log_sigmoid_tiling_arch35.h"
+#include "logsigmoid_tiling_arch35.h"
 
-#include "../op_kernel/arch35/log_sigmoid_dag.h"
-#include "../op_kernel/arch35/log_sigmoid_struct.h"
+#include "../op_kernel/arch35/logsigmoid_dag.h"
+#include "../op_kernel/arch35/logsigmoid_struct.h"
 #include "common/inc/tiling_base/tiling_util.h"
 #include "atvoss/elewise/elewise_tiling.h"
 
@@ -35,7 +35,7 @@ using namespace ge;
 using namespace LogSigmoidOp;
 
 namespace optiling {
-const size_t LOG_SIGMOID_SYS_WORKSPACE = 16777216; // 16M
+const size_t logsigmoid_SYS_WORKSPACE = 16777216; // 16M
 
 ge::graphStatus LogSigmoidTiling::CheckDtype()
 {
@@ -109,7 +109,7 @@ ge::graphStatus LogSigmoidTiling::RunTiling()
 
     // set workspace, tilingkey and blocknum
     size_t* currentWorkspace = tilingContext->GetWorkspaceSizes(1);
-    currentWorkspace[0] = LOG_SIGMOID_SYS_WORKSPACE;
+    currentWorkspace[0] = logsigmoid_SYS_WORKSPACE;
     const uint64_t tilingKey = GET_TPL_TILING_KEY(static_cast<uint64_t>(tiling->scheMode), dType);
     tilingContext->SetTilingKey(tilingKey);
     tilingContext->SetBlockDim(tiling->blockNum);

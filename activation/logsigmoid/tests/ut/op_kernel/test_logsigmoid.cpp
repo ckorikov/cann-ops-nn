@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file test_log_sigmoid.cpp
+ * \file test_logsigmoid.cpp
  * \brief
  */
 
@@ -23,24 +23,24 @@
 #include "../data_utils.h"
 #include "../tiling_test_help.h"
 #include "../atvoss_elewise_op_test_help.h"
-#include "log_sigmoid.cpp"
+#include "logsigmoid.cpp"
 
 using namespace LogSigmoidOp;
 
-class log_sigmoid_test : public testing::Test
+class logsigmoid_test : public testing::Test
 {
 protected:
     static void SetUpTestCase()
     {
-        std::cout << "log_sigmoid_test SetUp\n" << std::endl;
-        system("cp -r ../../../../../../../activation/log_sigmoid/tests/ut/op_kernel/log_sigmoid_data ./");
-        system("chmod -R 755 ./log_sigmoid_data/");
-        system("cd ./log_sigmoid_data/ && rm -rf ./*bin");
+        std::cout << "logsigmoid_test SetUp\n" << std::endl;
+        system("cp -r ../../../../../../../activation/logsigmoid/tests/ut/op_kernel/logsigmoid_data ./");
+        system("chmod -R 755 ./logsigmoid_data/");
+        system("cd ./logsigmoid_data/ && rm -rf ./*bin");
     }
     static void TearDownTestCase()
     {
-        std::cout << "log_sigmoid_test TearDown\n" << std::endl;
-        system("rm -rf log_sigmoid_data");
+        std::cout << "logsigmoid_test TearDown\n" << std::endl;
+        system("rm -rf logsigmoid_data");
     }
 };
 
@@ -62,7 +62,7 @@ void InvokeLogSigmoidKernel(
         if (tilingInfo.tilingKey == GET_TPL_TILING_KEY(CUSTOM_ELEWISE_PARAM(logSigmoidParams, Index, 1))) {
             ICPU_SET_TILING_KEY(tilingInfo.tilingKey);
             std::cout << __func__ << " Params:" << ToString(logSigmoidParams[Index]) << std::endl;
-            auto func = log_sigmoid<CUSTOM_ELEWISE_PARAM(logSigmoidParams, Index, 1)>;
+            auto func = logsigmoid<CUSTOM_ELEWISE_PARAM(logSigmoidParams, Index, 1)>;
             AscendC::SetKernelMode(KernelMode::AIV_MODE);
             ICPU_RUN_KF(func, tilingInfo.blockNum, x, y, workspace, tiling);
         } else {
@@ -72,13 +72,13 @@ void InvokeLogSigmoidKernel(
 }
 
 // 数据路径配置
-const std::string INPUT_FILE_PATH = "log_sigmoid_data/x.bin";
-const std::string OUTPUT_FILE_PATH = "log_sigmoid_data/y.bin";
+const std::string INPUT_FILE_PATH = "logsigmoid_data/x.bin";
+const std::string OUTPUT_FILE_PATH = "logsigmoid_data/y.bin";
 
 // 生成golden数据
 static void GenGolden(int64_t dataSize, const std::string& typeStr)
 {
-    auto cmd = "cd ./log_sigmoid_data/ && rm -rf ./*bin && python3 gen_data.py '[" + std::to_string(dataSize) + "]' '" +
+    auto cmd = "cd ./logsigmoid_data/ && rm -rf ./*bin && python3 gen_data.py '[" + std::to_string(dataSize) + "]' '" +
                typeStr + "'";
     system(cmd.c_str());
 }
@@ -86,7 +86,7 @@ static void GenGolden(int64_t dataSize, const std::string& typeStr)
 // 比较数据
 static int32_t CompareData(std::string typeStr)
 {
-    auto cmd = "cd ./log_sigmoid_data/ && python3 compare_data.py '" + typeStr + "'";
+    auto cmd = "cd ./logsigmoid_data/ && python3 compare_data.py '" + typeStr + "'";
     return system(cmd.c_str());
 }
 
@@ -132,17 +132,17 @@ void TestLogSigmoid(const std::vector<int64_t>& shapeX, int inDType, int64_t dty
     EXPECT_EQ(CompareData(typeStr), 0);
 }
 
-TEST_F(log_sigmoid_test, case_half_001)
+TEST_F(logsigmoid_test, case_half_001)
 {
     TestLogSigmoid({16, 4}, DT_FLOAT16, sizeof(uint16_t), "float16");
 }
 
-TEST_F(log_sigmoid_test, case_bfloat16_001)
+TEST_F(logsigmoid_test, case_bfloat16_001)
 {
     TestLogSigmoid({16, 4}, DT_BF16, sizeof(uint16_t), "bfloat16");
 }
 
-TEST_F(log_sigmoid_test, case_float_001)
+TEST_F(logsigmoid_test, case_float_001)
 {
     TestLogSigmoid({16, 4}, DT_FLOAT, sizeof(float), "float32");
 }

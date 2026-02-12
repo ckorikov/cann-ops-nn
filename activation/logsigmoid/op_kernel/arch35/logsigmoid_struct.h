@@ -9,14 +9,14 @@
  */
 
 /* !
- * \file log_sigmoid_struct.h
+ * \file logsigmoid_struct.h
  * \brief
  */
 
 #include "ascendc/host_api/tiling/template_argument.h"
 
-#ifndef LOG_SIGMOID_STRUCT_H_
-#define LOG_SIGMOID_STRUCT_H_
+#ifndef LOGSIGMOID_STRUCT_H_
+#define LOGSIGMOID_STRUCT_H_
 
 namespace LogSigmoidOp {
 #define TPL_FP16 1
@@ -35,4 +35,4 @@ ASCENDC_TPL_SEL(ASCENDC_TPL_ARGS_SEL(
     ASCENDC_TPL_DTYPE_SEL(dType, TPL_FP16, TPL_BF16, TPL_FP32)));
 } // namespace LogSigmoidOp
 
-#endif // LOG_SIGMOID_STRUCT_H_
+#endif // LOGSIGMOID_STRUCT_H_

@@ -7,8 +7,8 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-#ifndef OP_API_INC_LOG_SIGMOID_H_
-#define OP_API_INC_LOG_SIGMOID_H_
+#ifndef OP_API_INC_LOGSIGMOID_H_
+#define OP_API_INC_LOGSIGMOID_H_
 
 #include "aclnn/aclnn_base.h"
 #include "aclnn_util.h"
@@ -67,4 +67,4 @@ ACLNN_API aclnnStatus aclnnLogSigmoidForward(void* workspace, uint64_t workspace
 }
 #endif
 
-#endif  // OP_API_INC_LOG_SIGMOID_H_
+#endif  // OP_API_INC_LOGSIGMOID_H_

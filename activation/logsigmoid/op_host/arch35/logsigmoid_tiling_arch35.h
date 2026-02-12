@@ -10,11 +10,11 @@
  */
 
 /*!
- * \file log_sigmoid_tiling_arch35.h
+ * \file logsigmoid_tiling_arch35.h
  * \brief
  */
-#ifndef OPS_BUILD_IN_OP_TILING_RUNTIME_LOG_SIGMOID_TILING_ARCH35_H
-#define OPS_BUILD_IN_OP_TILING_RUNTIME_LOG_SIGMOID_TILING_ARCH35_H
+#ifndef OPS_BUILD_IN_OP_TILING_RUNTIME_LOGSIGMOID_TILING_ARCH35_H
+#define OPS_BUILD_IN_OP_TILING_RUNTIME_LOGSIGMOID_TILING_ARCH35_H
 
 #include "register/tilingdata_base.h"
 #include "atvoss/elewise/elewise_tiling.h"
@@ -38,4 +38,4 @@ private:
     gert::TilingContext* tilingContext;
 };
 } // namespace optiling
-#endif // OPS_BUILD_IN_OP_TILING_RUNTIME_LOG_SIGMOID_TILING_H
+#endif // OPS_BUILD_IN_OP_TILING_RUNTIME_LOGSIGMOID_TILING_H

@@ -9,12 +9,12 @@
  */
 
 /* !
- * \file log_sigmoid_dag.h
+ * \file logsigmoid_dag.h
  * \brief
  */
 
-#ifndef CANN_CUSTOM_OPS_LOG_SIGMOID_DAG_H
-#define CANN_CUSTOM_OPS_LOG_SIGMOID_DAG_H
+#ifndef CANN_CUSTOM_OPS_LOGSIGMOID_DAG_H
+#define CANN_CUSTOM_OPS_LOGSIGMOID_DAG_H
 #include "atvoss/util/dag.h"
 #include "atvoss/util/vec.h"
 #include "atvoss/util/placeholder.h"
@@ -116,4 +116,4 @@ template<typename T>
 };
 
 };     // namespace LogSigmoidDag
-#endif // CANN_CUSTOM_OPS_LOG_SIGMOID_DAG_H
+#endif // CANN_CUSTOM_OPS_LOGSIGMOID_DAG_H

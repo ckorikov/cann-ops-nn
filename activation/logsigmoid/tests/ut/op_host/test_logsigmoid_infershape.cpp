@@ -15,7 +15,7 @@
 #include "infershape_test_util.h"
 #include "register/op_impl_registry.h"
 #include "kernel_run_context_facker.h"
-#include "../../../op_graph/log_sigmoid_proto.h"
+#include "../../../op_graph/logsigmoid_proto.h"
 #include "exe_graph/runtime/storage_format.h"
 #include "exe_graph/runtime/storage_shape.h"
 #include "log/log.h"
@@ -24,15 +24,15 @@
 class LogSigmoidTest : public testing::Test {
  protected:
   static void SetUpTestCase() {
-    std::cout << "log_sigmoid test SetUp" << std::endl;
+    std::cout << "logsigmoid test SetUp" << std::endl;
   }
 
   static void TearDownTestCase() {
-    std::cout << "log_sigmoid test TearDown" << std::endl;
+    std::cout << "logsigmoid test TearDown" << std::endl;
   }
 };
 
-TEST_F(LogSigmoidTest, log_sigmoid_infershape_test) {
+TEST_F(LogSigmoidTest, logsigmoid_infershape_test) {
   ge::op::LogSigmoid op;
 
   std::vector<std::pair<int64_t, int64_t>> shape_range = {{1, 16}, {1, 16}};
