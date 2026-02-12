@@ -43,8 +43,7 @@ done
 #搜索变更文件清单，将存在于valid_dirs清单中的算子保存到ops_name中，路径中需要出现'op_kernel'
 
 ops_name=()
-ops_name_mirror=()
-
+found_mirror_update=false
 mapfile -t lines < ${pr_file}
 for file_path in "${lines[@]}"
 do
@@ -72,10 +71,8 @@ do
         fi
     done
 
-    #如果file_path为scripts/ci/mirror_update_time.txt，则将准备好的需验证算子列表加到ops_name_mirror中
-    if [[ "$file_path" == "scripts/ci/mirror_update_time.txt" ]]; then
-        operator_list=("conv2d_v2" "conv3d_v2")
-        ops_name_mirror=("${operator_list[@]}")
+    if [[ "$file_path" == "scripts/ci/mirror_update_time.txt" ]]; then 
+        found_mirror_update=true;
     fi
 
 done
@@ -96,17 +93,34 @@ do
     done
 done
 
-#新增对需验证算子列表的ut校验，包括host,api,kernel
-for name in "${ops_name_mirror[@]}"
-do
-    for soc_version in "${supportedSocVersion[@]}"
+#更新镜像验证全量算子UT
+if [[ "$found_mirror_update" == "true" ]]; then
+    foreach_ops=("foreach_abs" "foreach_add_list")
+    control_ops=("assert")
+    index_ops=("embedding_dense_grad_v2" "scatter_elements_v2")
+    vfusion_ops=("scaled_masked_softmax_v2")
+    rnn_ops=()
+    pooling_ops=("avg_pool3_d" "max_pool_grad_with_argmax_v3")
+    activation_ops=("ge_glu_grad_v2" "swi_glu")
+    loss_ops=("logit" "logit_grad")
+    optim_ops=("apply_adam_w_v2" "apply_fused_ema_adam")
+    norm_ops=("add_layer_norm" "rms_norm_grad")
+    quant_ops=("dequant_swiglu_quant" "dynamic_quant")
+    matmul_ops=("mat_mul_v3" "quant_batch_matmul_v4" "weight_quant_batch_matmul_v2")
+    conv_ops=("conv2d_v2" "conv3d_v2" "conv3d_backprop_filter_v2" "conv3d_backprop_input_v2" "conv3d_transpose_v2")
+    operator_list=("${foreach_ops[@]}" "${control_ops[@]}" "${index_ops[@]}" "${vfusion_ops[@]}" "${rnn_ops[@]}" "${pooling_ops[@]}" "${activation_ops[@]}" "${loss_ops[@]}" "${optim_ops[@]}" "${norm_ops[@]}" "${quant_ops[@]}" "${matmul_ops[@]}" "${conv_ops[@]}")
+
+    for name in "${operator_list[@]}"
     do
-        echo "[EXECUTE_COMMAND] bash build.sh -u --ops=$name --cov --soc=$soc_version"
-        bash build.sh -u --ops=$name --cov --soc=$soc_version --cann_3rd_lib_path=${ASCEND_3RD_LIB_PATH} -j16
-        status=$?
-        if [ $status -ne 0 ]; then
-            echo "${name} ut fail"
-            exit 1
-        fi
+        for soc_version in "${supportedSocVersion[@]}"
+        do
+            echo "[EXECUTE_COMMAND] bash build.sh -u --opkernel --ops=$name --cov --soc=$soc_version"
+            bash build.sh -u --opkernel --ops=$name --cov --soc=$soc_version --cann_3rd_lib_path=${ASCEND_3RD_LIB_PATH} -j16
+            status=$?
+            if [ $status -ne 0 ]; then
+                echo "${name} ${soc_version} kernel ut fail"
+                exit 1
+            fi
+        done
     done
-done
+fi
