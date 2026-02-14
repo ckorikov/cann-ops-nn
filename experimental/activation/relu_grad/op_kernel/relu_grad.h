@@ -22,6 +22,19 @@
 
 #include "kernel_operator.h"
 
+// 需要的常量 命名规则为scalar_输入数据的数据类型_参数名
+constexpr float scalar_float = 0.0;
+constexpr float scalar_half = 0.0;
+constexpr float scalar_bf16_A = 0.000000000000000000000000000000000000011754943508222875079687365372;
+constexpr float scalar_bf16_B = 0.0;
+constexpr int scalar_bf16_C = 274877906944;
+constexpr int scalar_bf16_D = 17592186044416;
+constexpr float scalar_uint8orint8_A = 0.000000059604644775390625;
+constexpr float scalar_uint8orint8_B = 0.0;
+constexpr int scalar_uint8orint8_C = 4096;
+constexpr int scalar_int32_A = 0;
+constexpr int scalar_int32_B = 1;
+
 namespace NsReluGrad {
 
 using namespace AscendC;
@@ -118,8 +131,8 @@ __aicore__ inline void KernelReluGrad<TYPE_GRADIENTS>::Compute(int32_t progress)
         AscendC::LocalTensor<float> yLocal = inQueueY.DeQue<float>();
         AscendC::LocalTensor<float> outLocal = outQueueOut.AllocTensor<float>();
         AscendC::LocalTensor<uint8_t> mask1Local = tmpQueueMask1.AllocTensor<uint8_t>();
-        AscendC::CompareScalar(mask1Local, yLocal, static_cast<float>(0.0), AscendC::CMPMODE::LE, this->processDataNum);
-        AscendC::Duplicate(yLocal, static_cast<float>(0.0), this->processDataNum);
+        AscendC::CompareScalar(mask1Local, yLocal, static_cast<float>(scalar_float), AscendC::CMPMODE::LE, this->processDataNum);
+        AscendC::Duplicate(yLocal, static_cast<float>(scalar_float), this->processDataNum);
         AscendC::Select(outLocal, mask1Local, yLocal, xLocal, AscendC::SELMODE::VSEL_TENSOR_TENSOR_MODE, this->processDataNum);
         outQueueOut.EnQue<float>(outLocal);
         inQueueX.FreeTensor(xLocal);
@@ -130,20 +143,20 @@ __aicore__ inline void KernelReluGrad<TYPE_GRADIENTS>::Compute(int32_t progress)
         AscendC::LocalTensor<TYPE_GRADIENTS> outLocal = outQueueOut.AllocTensor<TYPE_GRADIENTS>();
         if constexpr (std::is_same_v<TYPE_GRADIENTS, float16_t>) {
             AscendC::LocalTensor<uint8_t> mask1Local = tmpQueueMask1.AllocTensor<uint8_t>();
-            AscendC::CompareScalar(mask1Local, yLocal, static_cast<half>(0.0), AscendC::CMPMODE::LE, this->processDataNum);
-            AscendC::Duplicate(yLocal, static_cast<half>(0.0), this->processDataNum);
+            AscendC::CompareScalar(mask1Local, yLocal, static_cast<half>(scalar_half), AscendC::CMPMODE::LE, this->processDataNum);
+            AscendC::Duplicate(yLocal, static_cast<half>(scalar_half), this->processDataNum);
             AscendC::Select(outLocal, mask1Local, yLocal, xLocal, AscendC::SELMODE::VSEL_TENSOR_TENSOR_MODE, this->processDataNum);
         } else if constexpr (std::is_same_v<TYPE_GRADIENTS, bfloat16_t>) {
             AscendC::LocalTensor<float> tmp1Local = tmpQueue1.AllocTensor<float>();
             AscendC::LocalTensor<float> tmp2Local = tmpQueue2.AllocTensor<float>();
             AscendC::Cast(tmp1Local, yLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
-            AscendC::Duplicate(tmp2Local, static_cast<float>(0.000000000000000000000000000000000000011754943508222875079687365372), this->processDataNum);
+            AscendC::Duplicate(tmp2Local, static_cast<float>(scalar_bf16_A), this->processDataNum);
             AscendC::Min(tmp1Local, tmp1Local, tmp2Local, this->processDataNum);
-            AscendC::Duplicate(tmp2Local, static_cast<float>(0.0), this->processDataNum);
+            AscendC::Duplicate(tmp2Local, static_cast<float>(scalar_bf16_B), this->processDataNum);
             AscendC::Max(tmp2Local, tmp1Local, tmp2Local, this->processDataNum);
-            AscendC::Duplicate(tmp1Local, static_cast<float>(274877906944), this->processDataNum);
+            AscendC::Duplicate(tmp1Local, static_cast<float>(scalar_bf16_C), this->processDataNum);
             AscendC::Mul(tmp2Local, tmp2Local, tmp1Local, this->processDataNum);
-            AscendC::Duplicate(tmp1Local, static_cast<float>(17592186044416), this->processDataNum);
+            AscendC::Duplicate(tmp1Local, static_cast<float>(scalar_bf16_D), this->processDataNum);
             AscendC::Mul(tmp2Local, tmp2Local, tmp1Local, this->processDataNum);
             AscendC::Mul(tmp2Local, tmp2Local, tmp1Local, this->processDataNum);
             AscendC::Cast(tmp1Local, xLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
@@ -153,22 +166,22 @@ __aicore__ inline void KernelReluGrad<TYPE_GRADIENTS>::Compute(int32_t progress)
             AscendC::LocalTensor<half> tmp1Local = tmpQueue1.AllocTensor<half>();
             AscendC::LocalTensor<half> tmp2Local = tmpQueue2.AllocTensor<half>();
             AscendC::Cast(tmp1Local, yLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
-            AscendC::Duplicate(tmp2Local, static_cast<half>(0.000000059604644775390625), this->processDataNum);
+            AscendC::Duplicate(tmp2Local, static_cast<half>(scalar_uint8orint8_A), this->processDataNum);
             AscendC::Min(tmp1Local, tmp1Local, tmp2Local, this->processDataNum);
-            AscendC::Duplicate(tmp2Local, static_cast<half>(0.0), this->processDataNum);
+            AscendC::Duplicate(tmp2Local, static_cast<half>(scalar_uint8orint8_B), this->processDataNum);
             AscendC::Max(tmp2Local, tmp1Local, tmp2Local, this->processDataNum);
-            AscendC::Duplicate(tmp1Local, static_cast<half>(4096), this->processDataNum);
+            AscendC::Duplicate(tmp1Local, static_cast<half>(scalar_uint8orint8_C), this->processDataNum);
             AscendC::Mul(tmp2Local, tmp1Local, tmp2Local, this->processDataNum);
             AscendC::Mul(tmp2Local, tmp2Local, tmp1Local, this->processDataNum);
             AscendC::Cast(tmp1Local, xLocal, AscendC::RoundMode::CAST_NONE, this->processDataNum);
             AscendC::Mul(tmp2Local, tmp2Local, tmp1Local, this->processDataNum);
             AscendC::Cast(outLocal, tmp2Local, AscendC::RoundMode::CAST_RINT, this->processDataNum);
         } else {
-            AscendC::Duplicate(outLocal, static_cast<int32_t>(1), this->processDataNum);
+            AscendC::Duplicate(outLocal, static_cast<int32_t>(scalar_int32_B), this->processDataNum);
             AscendC::Min(outLocal, yLocal, outLocal, this->processDataNum);
-            AscendC::Duplicate(yLocal, static_cast<int32_t>(0), this->processDataNum);
+            AscendC::Duplicate(yLocal, static_cast<int32_t>(scalar_int32_A), this->processDataNum);
             AscendC::Max(outLocal, outLocal, yLocal, this->processDataNum);
-            AscendC::Duplicate(yLocal, static_cast<int32_t>(1), this->processDataNum);
+            AscendC::Duplicate(yLocal, static_cast<int32_t>(scalar_int32_B), this->processDataNum);
             AscendC::Mul(outLocal, outLocal, yLocal, this->processDataNum);
             AscendC::Mul(outLocal, outLocal, yLocal, this->processDataNum);
             AscendC::Mul(outLocal, xLocal, outLocal, this->processDataNum);
