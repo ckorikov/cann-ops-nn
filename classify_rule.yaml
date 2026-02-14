@@ -1096,6 +1096,7 @@ HPTG3@ops-nn:
         - ops/ops-nn/optim/apply_adagrad_d/op_kernel/arch35/
         - ops/ops-nn/optim/apply_adagrad_d/op_kernel/apply_adagrad_d_apt.cpp
         - ops/ops-nn/optim/apply_adagrad_d/op_kernel/apply_adagrad_d_struct.h
+        - ops/ops-nn/optim/apply_adam/
         - ops/ops-nn/optim/apply_adam_w/docs/aclnnApplyAdamW.md
         - ops/ops-nn/optim/apply_adam_w/op_api/
         - ops/ops-nn/optim/apply_adam_w/op_host/arch35/
@@ -1125,6 +1126,7 @@ HPTG3@ops-nn:
         - ops/ops-nn/loss/mse_loss/examples/
         - ops/ops-nn/loss/sparse_softmax_cross_entropy_with_logits/tests/
         - ops/ops-nn/optim/apply_adam_w/examples/
+        - ops/ops-nn/optim/apply_adam/tests/
       non_delivery: null
       open_source: null
 
