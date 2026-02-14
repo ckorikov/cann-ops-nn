@@ -23,7 +23,7 @@
 namespace InplaceIndexFillSimt {
 using namespace AscendC;
 
-constexpr uint32_t THREAD_NUM = 512;
+constexpr uint32_t THREAD_NUM = 1024;
 
 template <typename T_X, typename INDEX_TYPE, typename COM_T>
 class InplaceIndexFillSimtImpl {
