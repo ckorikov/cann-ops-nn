@@ -103,22 +103,6 @@ static const std::initializer_list<op::DataType> BIAS_TYPE_SUPPORT_LIST = {op::D
                                                                            op::DataType::DT_FLOAT};
 static const std::initializer_list<op::DataType> Y_SCALE_SUPPORT_LIST = {op::DataType::DT_UINT64};
 
-inline static void FirstPrint(bool& isFirstToPrint, const char* interfaceName, bool isExecutorInterface)
-{
-    if (isFirstToPrint) {
-        if (isExecutorInterface) {
-            OP_LOGW("%s is scheduled to be deprecated in December 2026, "
-                        "and will be replaced by the aclnnQuantMatmulV5. "
-                        "We apologize for any inconvenience caused and appreciate your timely migration to the new interface.", interfaceName);
-        } else {
-            OP_LOGW("%s is scheduled to be deprecated in December 2026, "
-                        "and will be replaced by the aclnnQuantMatmulV5GetWorkspaceSize. "
-                        "We apologize for any inconvenience caused and appreciate your timely migration to the new interface.", interfaceName);
-        }
-        isFirstToPrint = false;
-    }
-}
-
 static inline bool isA8W4Float(const aclTensor* x1, const aclTensor* x2)
 {
     return x1->GetDataType() == op::DataType::DT_FLOAT8_E4M3FN &&
@@ -1619,7 +1603,7 @@ aclnnStatus aclnnQuantMatmulV3GetWorkspaceSize(const aclTensor *x1, const aclTen
                                                bool transposeX2, const aclTensor *out, uint64_t *workspaceSize,
                                                aclOpExecutor **executor) {
     static bool isFirstToPrint = true;
-    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV3GetWorkspaceSize", false);
+    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV3GetWorkspaceSize", "aclnnQuantMatmulV5GetWorkspaceSize");
     L2_DFX_PHASE_1(aclnnQuantMatmulV3, DFX_IN(x1, x2, scale, offset, bias), DFX_OUT(out));
     auto uniqueExecutor = CREATE_EXECUTOR();
     const aclTensor *tempPtr = nullptr;
@@ -1641,7 +1625,7 @@ aclnnStatus aclnnQuantMatmulV4GetWorkspaceSize(const aclTensor *x1, const aclTen
                                                const aclTensor *out, uint64_t *workspaceSize,
                                                aclOpExecutor **executor) {
     static bool isFirstToPrint = true;
-    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV4GetWorkspaceSize", false);
+    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV4GetWorkspaceSize", "aclnnQuantMatmulV5GetWorkspaceSize");
     L2_DFX_PHASE_1(aclnnQuantMatmulV4, DFX_IN(x1, x2, scale, offset, pertokenScaleOptional, bias), DFX_OUT(out));
     auto uniqueExecutor = CREATE_EXECUTOR();
     const aclTensor *tempYScalePtr = nullptr;
@@ -1897,7 +1881,7 @@ affinity format.");
 aclnnStatus aclnnQuantMatmulV3(void *workspace, uint64_t workspaceSize,
                                aclOpExecutor *executor, aclrtStream stream) {
     static bool isFirstToPrint = true;
-    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV3", true);
+    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV3", "aclnnQuantMatmulV5");
     L2_DFX_PHASE_2(aclnnQuantMatmulV3);
     return CommonOpExecutorRun(workspace, workspaceSize, executor, stream);
 }
@@ -1905,7 +1889,7 @@ aclnnStatus aclnnQuantMatmulV3(void *workspace, uint64_t workspaceSize,
 aclnnStatus aclnnQuantMatmulV4(void *workspace, uint64_t workspaceSize,
                                aclOpExecutor *executor, aclrtStream stream) {
     static bool isFirstToPrint = true;
-    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV4", true);
+    FirstPrint(isFirstToPrint, "aclnnQuantMatmulV4", "aclnnQuantMatmulV5");
     L2_DFX_PHASE_2(aclnnQuantMatmulV4);
     return CommonOpExecutorRun(workspace, workspaceSize, executor, stream);
 }
