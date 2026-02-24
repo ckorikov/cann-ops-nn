@@ -80,6 +80,8 @@ set(ASCEND_ALL_COMPUTE_UNIT
 set(VENDOR_NAME
     "custom"
     CACHE STRING "vendor name")
+set(BISHENG_FLAGS "" CACHE STRING "bisheng compiler flags")
+# 定义缓存变量TILING_KEY，初始默认值可以为空
 set(TILING_KEY "" CACHE STRING " tiling key")
 
 if(NOT ${BUILD_MODE} STREQUAL "" AND NOT ${BUILD_MODE} STREQUAL "FALSE")

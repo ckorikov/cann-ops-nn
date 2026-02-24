@@ -92,9 +92,9 @@ function get_simplified_key_config_file() {
 
 main() {
   echo "[INFO]excute file: $0"
-  if [ $# -lt 8 ]; then
+  if [ $# -lt 9 ]; then
     echo "[ERROR]input error"
-    echo "[ERROR]bash $0 {op_type} {soc_version} {output_path} {task_path} {enable_debug} {enable_oom} {enable_dump_cce} tiling_key={tiling_key}"
+    echo "[ERROR]bash $0 {op_type} {soc_version} {output_path} {task_path} {enable_debug} {enable_oom} {enable_dump_cce} bisheng_flags={bisheng_flags} tiling_key={tiling_key}"
     exit 1
   fi
   local workdir=$(
@@ -111,7 +111,8 @@ main() {
   local enable_debug=$5
   local enable_oom=$6
   local enable_dump_cce=$7
-  local tiling_key="${8#*=}"
+  local bisheng_flags=$8
+  local tiling_key="${9#*=}"
   local is_need_gen_opc_info=TRUE
   local python_arg=${HI_PYTHON}
   if [ "${python_arg}" = "" ]; then
