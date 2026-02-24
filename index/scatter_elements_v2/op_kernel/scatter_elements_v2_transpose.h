@@ -75,7 +75,7 @@ public:
                     }
                     uint64_t transposeCols = j == batchCores ? extraCols : baseCols; // 要处理的列数
                     uint64_t transposeStartCol = j * baseCols; // 要处理的起始列
-                    this->GetFreeCore(coreId); // 获取空闲核，用于处理当前块
+                    this->GetNextCore(coreId); // 获取下一个核，用于处理当前块
                     if (GetBlockIdx() != coreId) {
                         continue;
                     }
@@ -112,7 +112,7 @@ private:
         }
     }
 
-    __aicore__ inline void GetFreeCore(uint32_t& coreId) {
+    __aicore__ inline void GetNextCore(uint32_t& coreId) {
         coreId += 1;
         if (coreId == this->coreNums) {
             coreId = 0;
@@ -146,7 +146,7 @@ private:
                 // 从全局内存加载当前块到ub
                 this->LoadDataToUb(srcOffset, rowSize, colSize);
                 this->PIPE_MTE2_S();
-                this->DoTranspose(BASE_TILE_SIZE);
+                this->DoTranspose(BASE_TILE_SIZE); // 无论有多少数据，都是做128 * 128的转置
                 this->PIPE_V_S();
                 // 存储当前块到全局内存
                 this->StoreDataToGm(dstOffset, rowSize, colSize);
