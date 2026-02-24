@@ -24,6 +24,10 @@
 - `quant_alg=0`（标准 MX floor-log2）：适用于 FP4 和 FP8 所有输出类型
 - `quant_alg=1`（ceil exponent）：**仅适用于 FP8**（E4M3FN / E5M2），FP4 + quant_alg=1 不合法
   - 原因：quant_alg=1 的 ceil exponent 算法通过 `amax(block) / amax(DType)` 计算 scale，然后对指数向上取整以防止量化溢出。该算法的 VF 实现路径（vfComputeScale 的 ceil 变体）仅针对 FP8 做了硬件适配。FP4 的值域极小（E2M1 最大值仅为 6.0），ceil exponent 会导致大量值被量化到零，实际精度不可接受，因此 MX 规范中也不推荐 FP4 使用此算法。
+  - 参考来源：
+    1. **dynamic_mx_quant 算子 README**（`ops-nn/quant/dynamic_mx_quant/README.md:16`）：明确描述 `scale_alg` 仅在 `dst_type 为 FLOAT8_E4M3FN、FLOAT8_E5M2 时` 生效，FP4 输出类型不涉及 scale_alg 选择。
+    2. **dynamic_mx_quant tiling 校验代码**（`ops-nn/quant/dynamic_mx_quant/op_host/arch35/dynamic_mx_quant_tiling_arch35.cpp:214-215`）：`scaleAlg == 1 && Y_SUPPORT_DTYPE_FP4_SET.count(yDtype) != 0` 时直接报错 `"When y's data type is FLOAT4_E2M1/FLOAT4_E1M2, scaleAlg must be set to 0."`
+    3. **dynamic_mx_quant optimize tiling 校验代码**（`ops-nn/quant/dynamic_mx_quant/op_host/arch35/dynamic_mx_quant_optimize_tiling_arch35.cpp:477-478`）：同样的校验逻辑。
 
 ### 舍入模式约束（round_mode）
 - **FP8 输出**：仅支持 `"rint"`。
