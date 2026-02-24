@@ -564,7 +564,7 @@ bool MatmulV3BaseTiling::NeedNd2NzVnchw(uint64_t outerSize, uint64_t innerSize, 
     if (matFormat == ge::FORMAT_ND) {
         bool innerAlign = Is256BAlign(innerSize, dtypeSize);
         // 外轴<=8192 会导致数据量增大减慢搬运, 192B为最大奇数内轴长度, 384B为最大偶数内轴长度
-        bool willFitVnchwCond = outerSize > 8192UL && (innerSize > 1UL) && (innerSize * dtypeSize <= 192UL ||
+        bool willFitVnchwCond = outerSize > 16UL && (innerSize > 1UL) && (innerSize * dtypeSize <= 192UL ||
                                 (innerSize * dtypeSize <= 384UL && innerSize % 2UL == 0) ||
                                 (innerSize * dtypeSize <= CACHELINE && innerSize % 4UL == 0UL));
         bool willInnerSizeEqualC0 = (innerSize == (32UL / dtypeSize));
