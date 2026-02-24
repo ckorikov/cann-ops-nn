@@ -135,7 +135,7 @@ public:
         return {0, 0, 0, batchAL1_};
     }
 
-    __aicore__ inline BlockCoord GetBlockCoord(int tileIdx)
+    __aicore__ inline BlockCoord GetBlockCoord(int64_t tileIdx)
     {
         int64_t curLoopIdx = tileIdx / blockNum_;
         // 如果是主块

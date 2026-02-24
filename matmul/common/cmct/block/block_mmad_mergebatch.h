@@ -242,6 +242,7 @@ public:
         for (uint64_t iterB1 = 0; iterB1 < batchL0LoopNum; ++iterB1) {
             uint64_t realBatchL0 =
                 (iterB1 + 1 == batchL0LoopNum) ? (realBatchBL1 - iterB1 * batchL0_) : batchL0_;
+            realBatchL0_ = realBatchL0;
             // L1和L0之间的k轴循环
             uint64_t batchIdx = iterB0 * CeilDiv(batchAL1_, batchBL1_) + iterB1;
             uint64_t l0cBatchOffset = batchIdx * batchL0_ * alignedM_ * alignedN_ * (AType::isTrans ? batchL0_ : 1);
@@ -256,7 +257,7 @@ public:
                 uint64_t al1Offset = AType::isTrans
                                         ? ((iterB0 * batchBL1_ + iterB1 * batchL0_) * alignedM_ * realKAlign +
                                             iterK0 * baseK_ * AscendC::AuxGetC0Size<A_T>())
-                                        : (iterK0 * baseK_ * alignedM_);
+                                        : (iterK0 * baseK_ * CeilAlign(realBatchL0 * m_, AscendC::BLOCK_CUBE));
                 AscendC::WaitFlag<AscendC::HardEvent::M_MTE1>(l0EventID_ & 0x1);
                 CopyInA2(a2Local, al1Local[al1Offset], realBatchL0, realKl1, realK0);
                 // 搬运BL0
@@ -329,7 +330,6 @@ public:
             return;
         }
         curBatchAL1_ = curBatchAL1;
-        realBatchL0_ = batchL0_;
         l0cDBOffset_ = curBatchAL1_ * alignedN_ * alignedM_ * (l0cEventID_ & 0x1);
         if constexpr (AType::isTrans) {
             l0cDBOffset_ *= curBatchAL1_;
@@ -354,7 +354,7 @@ public:
                 for (uint64_t iterB0 = 0; iterB0 < batchLoopNum; ++iterB0) {
                     // 搬运BL1
                     uint64_t realBatchBL1 =
-                        (iterB0 + 1 == batchLoopNum) ? (batchAL1_ - iterB0 * batchBL1_) : batchBL1_;
+                        (iterB0 + 1 == batchLoopNum) ? (curBatchAL1_ - iterB0 * batchBL1_) : batchBL1_;
                     AscendC::LocalTensor<B_T> bl1Local = l1Local_[al1Size_ * BUFFER_NUM +
                         bl1Size_ * (bL1EventID_ & 0x1)];
                     // false: (b, k, n)  true: (b, n, k)

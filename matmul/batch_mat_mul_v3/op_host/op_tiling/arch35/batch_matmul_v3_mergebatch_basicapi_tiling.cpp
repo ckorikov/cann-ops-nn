@@ -39,8 +39,8 @@ bool BatchMatMulV3MergeBatchBasicApiTiling::IsCapable()
         return false;
     }
     c0Size_ = BLOCK_BYTE_SIZE / args_.aDtypeSize;
-    alignKValue_ =  ops::CeilAlign(args_.kValue, c0Size_);
-    alignMValue_ =  ops::CeilAlign(args_.mValue, BASIC_BLOCK_SIZE_16);
+    alignKValue_ = ops::CeilAlign(args_.kValue, c0Size_);
+    alignMValue_ = ops::CeilAlign(args_.mValue, BASIC_BLOCK_SIZE_16);
     alignNValue_ = ops::CeilAlign(args_.nValue, BASIC_BLOCK_SIZE_16);
     // shape check, aligned k shape should be at least 64
     if (alignKValue_ < 64UL || args_.mValue > args_.nValue) {
