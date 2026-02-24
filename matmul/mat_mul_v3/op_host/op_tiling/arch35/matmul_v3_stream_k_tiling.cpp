@@ -32,7 +32,7 @@ bool CheckStreamKSKTilingDefault(const MatmulV3CompileInfo & /* compileInfo */, 
 
 bool CheckStreamKSKTilingDav3510(const MatmulV3CompileInfo &compileInfo, const MatMulV3Args &args)
 {
-    constexpr uint64_t STREAM_K_MIN_K_THRESHOLD = 8192UL;
+    constexpr uint64_t STREAM_K_MIN_K_THRESHOLD = 16UL;
     // 判断k轴是否大于32*256 / DtypeSize_, 小于就不走stream-k
     if (ops::CeilAlign(static_cast<uint64_t>(args.kValue), BASIC_BLOCK_SIZE_256) <
         std::max(STREAM_K_MIN_K_THRESHOLD, compileInfo.aicNum * BASIC_BLOCK_K_256_BYTE) / args.aDtypeSize) {
@@ -68,7 +68,7 @@ bool CheckStreamKDPSKTilingDefault(const MatmulV3CompileInfo & /* compileInfo */
 
 bool CheckStreamKDPSKTilingDav3510(const MatmulV3CompileInfo &compileInfo, const MatMulV3Args &args)
 {
-    constexpr uint64_t STREAM_K_MIN_K_THRESHOLD = 8192UL;
+    constexpr uint64_t STREAM_K_MIN_K_THRESHOLD = 16UL;
     // 如果k轴小于32*256/DtypeSize_ 或 mn轴不是256对齐 或 输入是fp32类型，不走stream-k-dpsk
     if (args.mValue % BASIC_BLOCK_SIZE_256 != 0UL || args.nValue % BASIC_BLOCK_SIZE_256 != 0UL ||
         args.kValue <
