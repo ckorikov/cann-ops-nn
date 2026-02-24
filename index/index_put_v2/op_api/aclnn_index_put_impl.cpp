@@ -873,34 +873,6 @@ static bool IndicesBroadcastUndeter(FVector<const aclTensor*, DIMLIMIT>& allIndi
 }
 } // namespace
 
-
-static bool IndicesBroadcast(FVector<const aclTensor*, DIMLIMIT>& allIndices, aclOpExecutor* executor)
-{
-    for (int i = 0; i < static_cast<int>(allIndices.size()); i++) {
-        if (allIndices[i]->GetViewShape().GetDimNum() != 0 &&
-            allIndices[i]->GetViewShape().GetShapeSize() != 0) {  // Find first unscalar tensor
-            auto tensorShapeDim = allIndices[i]->GetViewShape().GetDimNum();
-            std::vector<int64_t> tensorShape(tensorShapeDim);
-            for (int j = 0; j < static_cast<int>(tensorShapeDim); j++) {
-                tensorShape[j] = allIndices[i]->GetViewShape().GetDim(j);
-            }
-            auto valueShapeBroad = executor->AllocIntArray(tensorShape.data(), tensorShapeDim);
-            auto dstDtype = allIndices[i]->GetDataType();  // sometimes indices dtypes are not same, need cast.
-            for (int j = 0; j < static_cast<int>(allIndices.size()); j++) {
-                if (allIndices[j]->GetDataType() != dstDtype) {
-                    allIndices[j] = l0op::Cast(allIndices[j], op::DataType::DT_INT32, executor);
-                    allIndices[j] = l0op::Cast(allIndices[j], dstDtype, executor);
-                }
-                if (!allIndices[j]->IsEmpty()) {  // scalar tensor need broadcast, empty tensor not
-                    allIndices[j] = l0op::BroadcastTo(allIndices[j], valueShapeBroad, executor);
-                }
-            }
-            break;
-        }
-    }
-    return true;
-}
-
 static const aclTensor* IndexPutV2Process(const aclTensor* selfCast, const aclTensor* valuesCast,
                                           const aclTensorList* indices, const bool accumulate,
                                           const FVector<int64_t, 8> masks, int64_t masksNum, const bool isNonContiguous, 
@@ -1090,7 +1062,7 @@ static bool IsNonContiguousScene(const aclTensor* self, const aclTensorList* ind
     return true;
 }
 
-static bool IsIndexPutV2Scene(const aclTensor *selfRef, const bool accumulate) 
+static bool IsIndexPutV2Scene() 
 {
   if (Ops::NN::AclnnUtil::IsRegbase()) {
       int64_t deterministicValue = 0;
@@ -1136,7 +1108,7 @@ aclnnStatus aclnnIndexPutImplGetWorkspaceSize(aclTensor *selfRef,
   const aclTensor* selfRefContiguous = selfRef;
   const aclTensor* valuesContiguous = values;
   auto socVersion = GetCurrentPlatformInfo().GetSocVersion();
-  bool isIndexPutV2 = IsIndexPutV2Scene(selfRef, accumulate);
+  bool isIndexPutV2 = IsIndexPutV2Scene();
   bool nonContiguous = IsNonContiguousScene(selfRef, indices, values, allDefinedIndices, masks, indicesNum, masksNum, 
                         selfRefContiguous, valuesContiguous,  uniqueExecutor.get());    // 是否满足非连续场景条件
   bool isSupportAiCpu = IsAiCPUSupportCheckIndicesArch3510(selfRef, allDefinedIndices, values);
