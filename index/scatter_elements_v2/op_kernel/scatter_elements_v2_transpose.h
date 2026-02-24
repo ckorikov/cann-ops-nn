@@ -68,6 +68,8 @@ public:
     }
 
     __aicore__ inline void Process() {
+        // todo1: rows < 64 或者 cols < 64 时，搬入搬出都可以整块，大幅提升性能。
+        // todo2：rows * cols < 16384时，单核单次可以处理多个batch，大幅提升性能。
         this->InitGatherIndices();
         this->PIPE_V_S();
         if (this->cols >= this->rows) {
