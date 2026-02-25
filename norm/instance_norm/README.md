@@ -61,9 +61,9 @@
       <td>ND</td>
     </tr>
     <tr>
-      <td>dataFormat</td>
+      <td>data_format</td>
       <td>可选属性</td>
-      <td><ul><li>指定输入x的数据格式。</li><li>默认值为NDHWC。</li><li>参数dataFormat仅支持"NHWC"、"NCHW"、"NDHWC"、"NCDHW"、"ND"。</li></ul></td>
+      <td><ul><li>指定输入x的数据格式。</li><li>默认值为NDHWC。</li><li>参数data_format仅支持"NHWC"、"NCHW"、"NDHWC"、"NCDHW"、"ND"。</li></ul></td>
       <td>STRING</td>
       <td>-</td>
     </tr>
