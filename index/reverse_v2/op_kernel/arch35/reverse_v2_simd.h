@@ -25,8 +25,8 @@
 #include "kernel_operator.h"
 #include "../inc/platform.h"
 #include "platform/platform_info.h"
-#include "util/math_util.h"
-#include "util/platform_util.h"
+#include "op_kernel/math_util.h"
+#include "op_kernel/platform_util.h"
 
 namespace ReverseV2
 {
