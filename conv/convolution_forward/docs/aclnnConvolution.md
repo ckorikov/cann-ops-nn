@@ -7,8 +7,8 @@
 | <term>Ascend 950PR/Ascend 950DT</term>                       |    √     |
 | <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>       |    √     |
 | <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>       |    √     |
-|  <term>Atlas 200I/500 A2 推理产品</term>                      |     ×    |
-|  <term>Atlas 推理系列产品</term>                              |     ×    |
+|  <term>Atlas 200I/500 A2 推理产品</term>                      |     √    |
+|  <term>Atlas 推理系列产品</term>                              |     √    |
 |  <term>Atlas 训练系列产品</term>                              |     ×    |
 
 ## 功能说明
@@ -322,6 +322,8 @@ aclnnStatus aclnnConvolution(
      <th><term>约束类型</term></th>
      <th><term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>、<term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term></th>
      <th><term>Ascend 950PR/Ascend 950DT</term></th>
+     <th><term>Atlas 200I/500 A2 推理产品</term></th>
+     <th><term>Atlas 推理系列产品</term></th>
    </tr>
    </thead>
    <tbody>
@@ -342,6 +344,8 @@ aclnnStatus aclnnConvolution(
             </ul>
         </ul>
      </td>
+     <td>-</td>
+     <td>-</td>
    </tr>
    <tr>
      <th scope="row">bias</th>
@@ -360,6 +364,8 @@ aclnnStatus aclnnConvolution(
           </ul>
         </ul>
      </td>
+     <td>-</td>
+     <td>-</td>
    </tr>
    <tr>
      <th scope="row">stride</th>
@@ -369,6 +375,8 @@ aclnnStatus aclnnConvolution(
      <td>
         conv3d transposed=true场景，strideD、strideH、strideW应该大于等于1。conv3d transposed=false场景，strideH、strideW应该在[1,63]的范围内，strideD应该在[1, 1000000]的范围内。
      </td>
+     <td>-</td>
+     <td>-</td>
    </tr>
    <tr>
      <th scope="row">padding</th>
@@ -378,6 +386,8 @@ aclnnStatus aclnnConvolution(
      <td>
         conv3d transposed=true场景，paddingD、paddingH、paddingW应该大于等于0。conv3d transposed=false场景，paddingH、paddingW应该在[0,255]范围内，paddingD应该在[0, 1000000]的范围内。
      </td>
+     <td>-</td>
+     <td>-</td>
    </tr>
    <tr>
      <th scope="row">dilation</th>
@@ -387,6 +397,8 @@ aclnnStatus aclnnConvolution(
      <td>
         conv3d transposed=true场景，dilationD、dilationH、dilationW应该大于等于1。conv3d transposed=false场景，dilationH、dilationW应该在[1,255]范围内，dilationD应该在[1, 1000000]的范围内。
      </td>
+     <td>-</td>
+     <td>-</td>
    </tr>
    <tr>
      <th scope="row">cubeMathType</th>
@@ -405,6 +417,8 @@ aclnnStatus aclnnConvolution(
           <li>为 3（USE_HF32）时，当输入是 FLOAT 转换为 HFLOAT32 计算。</li>
         </ul>
      </td>
+     <td>-</td>
+     <td>-</td>
    </tr>
    <tr>
      <th scope="row">其他约束</th>
@@ -413,6 +427,15 @@ aclnnStatus aclnnConvolution(
      </td>
      <td>
         transposed为true的场景，支持1D、2D和3D卷积，支持空 Tensor。
+     </td>
+     <td>
+        <ul>
+          <li>input, weight, bias中每一组tensor的每一维大小都应不大于1000000。</li>
+          <li>支持transposed等于false且只支持conv2d。</li>
+        </ul>
+     </td>
+     <td>
+        input, weight, bias中每一组tensor的每一维大小都应不大于1000000。
      </td>
    </tr>
    </tbody>
