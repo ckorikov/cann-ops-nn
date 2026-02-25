@@ -21,7 +21,7 @@ using Ops::NN::MathUtil;
 
 namespace optiling {
 namespace matmul_v3_advanced {
-constexpr uint64_t FP32_SPLIT_K_THRESHOLD = 8192UL;
+constexpr uint64_t FP32_SPLIT_K_THRESHOLD = 16UL;
 using namespace strategy;
 
 // 注册BASIC_ASWT作为基础API实现的模板策略

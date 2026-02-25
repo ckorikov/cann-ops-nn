@@ -23,7 +23,7 @@ namespace MatmulV3Advanced {
 using namespace AscendC;
 using namespace matmul;
 
-constexpr uint64_t FP32_SPLIT_K_THRESHOLD = 8192UL;
+constexpr uint64_t FP32_SPLIT_K_THRESHOLD = 16UL;
 
 struct AswBlockOffset {
     uint64_t offsetA = 0UL;
