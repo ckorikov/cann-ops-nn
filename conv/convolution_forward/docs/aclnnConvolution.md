@@ -316,6 +316,8 @@ aclnnStatus aclnnConvolution(
     <col style="width:150px">
     <col style="width:450px">
     <col style="width:550px">
+    <col style="width:350px">
+    <col style="width:350px">
     </colgroup>
    <thead>
     <tr>
@@ -343,7 +345,9 @@ aclnnStatus aclnnConvolution(
             </ul>
      </td>
      <td>-</td>
-     <td>-</td>
+     <td>
+        input的H、W维度应小于等于4096，weight的D、H、W维度应小于等于255。
+     </td>
    </tr>
    <tr>
      <th scope="row">bias</th>
@@ -426,12 +430,15 @@ aclnnStatus aclnnConvolution(
      </td>
      <td>
         <ul>
+          <li>当前仅支持2D卷积且仅支持transposed等于false，暂不支持1D、3D卷积。</li>
           <li>input, weight, bias中每一组tensor的每一维大小都应不大于1000000。</li>
-          <li>支持transposed等于false且只支持conv2d。</li>
         </ul>
      </td>
      <td>
-        input, weight, bias中每一组tensor的每一维大小都应不大于1000000。
+        <ul>
+          <li>支持1D和2D卷积，3D卷积正向场景仅支持FLOAT16。</li>
+          <li>input, weight, bias中每一组tensor的每一维大小都应不大于1000000。</li>
+        </ul>
      </td>
    </tr>
    </tbody>
