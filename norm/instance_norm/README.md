@@ -6,22 +6,22 @@
 |:-------------------------|:----------:|
 |  <term>Ascend 950PR/Ascend 950DT</term>   |     √    |
 |  <term>Atlas A3 训练系列产品/Atlas A3 推理系列产品</term>   |     ×    |
-|  <term>Atlas A2 训练系列产品/Atlas 800I A2 推理产品/A200I A2 Box 异构组件</term>     |     ×    |
+|  <term>Atlas A2 训练系列产品/Atlas A2 推理系列产品</term>     |     ×    |
 |  <term>Atlas 200I/500 A2 推理产品</term>    |     ×    |
-|  <term>Atlas 推理系列产品 </term>    |     ×    |
+|  <term>Atlas 推理系列产品</term>    |     ×    |
 |  <term>Atlas 训练系列产品</term>    |     ×    |
-|  <term>Atlas 200/300/500 推理产品</term>       |     ×    |
+
 
 ## 功能说明
 
-- 接口功能：用于执行Instance Normalization（实例归一化）操作。与[BatchNorm](../../batch_norm_v3/docs/README.md)相比，InstanceNorm在每个样本的实例上进行归一化，而不是在整个批次上进行归一化，这使得该函数更适合处理图像等数据。
+- 算子功能：用于执行Instance Normalization（实例归一化）操作。与[BatchNorm](../batch_norm_v3/README.md)相比，InstanceNorm在每个样本的实例上进行归一化，而不是在整个批次上进行归一化，这使得该函数更适合处理图像等数据。
 - 计算公式：
 
   $$
   y = {{x-E(x)}\over\sqrt {Var(x) + ε}} * γ + β
   $$
 
-- **参数说明：**
+## 参数说明
 
 <table style="undefined;table-layout: fixed; width: 1005px"><colgroup>
   <col style="width: 170px">
