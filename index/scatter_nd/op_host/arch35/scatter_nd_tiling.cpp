@@ -82,11 +82,11 @@ static bool CheckScatterNdTensorShape(const gert::TilingContext* context, const 
                   return false);
 
   OP_CHECK_IF(
-      indices_dims - 1 + output_dims - indices_last_dim != updates_dims,
+      output_dims - indices_last_dim != updates_dims - indices_dims + 1,
       OP_LOGE(context->GetNodeName(),
-                                      "output's shape and updates'shape are not equal in some dimensions, indices_dims "
-                                      "- 1 + output_dims - indices_last_dim = %ld, updates_dims = %ld.",
-                                      indices_dims - 1 + output_dims - indices_last_dim, updates_dims),
+                                      "output's shape and updates'shape are not equal in some dimensions "
+                                      "output_dims - indices_last_dim = %ld, updates_dims - indices_dims + 1 = %ld.",
+                                      output_dims - indices_last_dim, updates_dims - indices_dims + 1),
       return false);
 
   for (int64_t i = 0; i < indices_dims - 1; i++) {
@@ -395,6 +395,26 @@ static ge::graphStatus Tiling4ScatterNd(gert::TilingContext* context) {
   OP_LOGD(context->GetNodeName(), "ScatterNdTiling running begin");
   auto compile_info = reinterpret_cast<const ScatterNdCompileInfo*>(context->GetCompileInfo());
   OP_CHECK_NULL_WITH_CONTEXT(context, compile_info);
+  CalcShapeInfo calc_shape_info;
+
+  const gert::StorageShape* indices_storage_shape = context->GetInputShape(SC_IN_INDICES_IDX);
+  OP_CHECK_NULL_WITH_CONTEXT(context, indices_storage_shape);
+  calc_shape_info.indices_shape = Ops::Base::EnsureNotScalar(indices_storage_shape->GetStorageShape());
+
+  const gert::StorageShape* x_storage_shape = context->GetInputShape(SC_IN_X_IDX);
+  OP_CHECK_NULL_WITH_CONTEXT(context, x_storage_shape);
+  calc_shape_info.var_shape = Ops::Base::EnsureNotScalar(x_storage_shape->GetStorageShape());
+
+  const gert::StorageShape* y_storage_shape = context->GetOutputShape(SC_OUT_Y_IDX);
+  OP_CHECK_NULL_WITH_CONTEXT(context, y_storage_shape);
+  calc_shape_info.out_shape = Ops::Base::EnsureNotScalar(y_storage_shape->GetStorageShape());
+
+  CalParams cal_params;
+
+  cal_params.indices_back = calc_shape_info.indices_shape.GetDim(calc_shape_info.indices_shape.GetDimNum() - 1);
+  OP_CHECK_IF(!CheckScatterNdTensorShape(context, calc_shape_info, cal_params.indices_back),
+                  OP_LOGE(context->GetNodeName(), "CheckScatterNdTensorShape is failed!"),
+                  return false);
 
   OP_LOGD(context->GetNodeName(), "ScatterNdTiling is ascendc. runing Smit tiling.");
   return TilingScatterNd(context);
