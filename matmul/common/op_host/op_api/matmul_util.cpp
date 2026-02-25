@@ -432,9 +432,10 @@ static const bool CheckMatmulV3Support(
     const bool transposeX2, const int64_t opImplModeEnum)
 {
     bool enableForceGrpAccForFp32 =
-        opImplModeEnum == 0x4 && mmOpInfo.shapeInfo.kDim >= 2048 && mmOpInfo.ori_info.self_dtype == DataType::DT_FLOAT;
+        opImplModeEnum == 0x4 && mmOpInfo.shapeInfo.kDim >= 2048 && mmOpInfo.ori_info.ori_info == DataType::DT_FLOAT;
     return CheckAscendCScenario(x1, x2, bias, mmOpInfo, transposeX1, transposeX2) ||
-           CheckAscendCScenario2(x1, x2, mmOpInfo, transposeX1, transposeX2) || enableForceGrpAccForFp32;
+           CheckAscendCScenario2(x1, x2, mmOpInfo, transposeX1, transposeX2) || enableForceGrpAccForFp32 ||
+           (mmOpInfo.support_info.mat2_dtype == ge::FORMAT_FRACTAL_NZ && mmOpInfo.ori_info.mat2_dtype == DataType::DT_FLOAT);
 }
 
 static const bool CheckSupportInfoFormatNzNzNd(MmOpInfo& mmOpInfo)
