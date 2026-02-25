@@ -22,9 +22,9 @@ OP_TYPE_REGISTER(AdaptiveAvgPool3d);
 static constexpr size_t DIM_D = 0;
 static constexpr size_t DIM_H = 1;
 static constexpr size_t DIM_W = 2;
-static constexpr size_t SUB_DIM_D = -2;
-static constexpr size_t SUB_DIM_H = -1;
-static constexpr size_t SUB_DIM_W = 0;
+static constexpr size_t SUB_DIM_D = -3;
+static constexpr size_t SUB_DIM_H = -2;
+static constexpr size_t SUB_DIM_W = -1;
 
 static const aclTensor* AdaptiveAvgPool3dAiCore(
     const aclTensor* self, const aclIntArray* outputSize, aclTensor* out, aclOpExecutor* executor)
