@@ -49,8 +49,11 @@ public:
     __aicore__ inline void Compute();
     template <const MicroAPI::RegTrait& Trait>
     __aicore__ inline void ConCProcVF(__local_mem__ computeType* yAddr, __local_mem__ T1* gradAddr);
+    template <const MicroAPI::RegTrait& Trait>
     __aicore__ inline void ConCMergeWProcVF(__local_mem__ computeType* yAddr, __local_mem__ T1* gradAddr);
-    __aicore__ inline void ConCMergeHWProcVF(__local_mem__ computeType* yAddr, __local_mem__ T1* gradAddr, __local_mem__ uint32_t* helpAddr);
+    template <const MicroAPI::RegTrait& Trait>
+    __aicore__ inline void ConCMergeHWProcVF(
+        __local_mem__ computeType* yAddr, __local_mem__ T1* gradAddr, __local_mem__ uint32_t* helpAddr);
     // __aicore__ inline void ConCMergeHWProcVFInt64(__local_mem__ computeType* yAddr, __local_mem__ T1* gradAddr, __local_mem__ uint32_t* helpAddr);
     __aicore__ inline void ProcessNoGradBlock();
     __aicore__ inline void CopyOut();
@@ -230,9 +233,9 @@ __aicore__ inline void AvgPoolV2GradKernelNHWC<T1, T3, HAS_DIVISOR, IS_CHECK_RAN
         uint16_t hConcurrentCount = concurrencyCount / wFullBatchCount;
         if (hConcurrentCount < 2) {
             if constexpr (std::is_same<T3, int64_t>::value) {
-                ConCMergeWProcVF<Ascend::MicroAPI::RegTraitNumTwo>(yAddr, gradAddr);
+                ConCMergeWProcVF<AscendC::MicroAPI::RegTraitNumTwo>(yAddr, gradAddr);
             } else {
-                ConCMergeWProcVF<Ascend::MicroAPI::RegTraitNumOne>(yAddr, gradAddr);
+                ConCMergeWProcVF<AscendC::MicroAPI::RegTraitNumOne>(yAddr, gradAddr);
             }
         } else {
             LocalTensor<uint32_t> helpTensor = helpBuf_.Get<uint32_t>();
@@ -240,7 +243,7 @@ __aicore__ inline void AvgPoolV2GradKernelNHWC<T1, T3, HAS_DIVISOR, IS_CHECK_RAN
             if constexpr (std::is_same<T3, int64_t>::value) {
                 // ConCMergeHWProcVFInt64(yAddr, gradAddr, helpAddr);
             } else {
-                ConCMergeHWProcVF(yAddr, gradAddr, helpAddr);
+                ConCMergeHWProcVF<AscendC::MicroAPI::RegTraitNumOne>(yAddr, gradAddr, helpAddr);
             }
         }
     }
@@ -480,6 +483,59 @@ __aicore__ inline void ComputeOutWHIndex(
     AscendC::MicroAPI::Adds(
         wIndexReg, (AscendC::MicroAPI::RegTensor<int32_t>&)outWStart, (-curWIndex - padW) * cOutputAligned, maskT);
     AscendC::MicroAPI::Adds(hIndexReg, (AscendC::MicroAPI::RegTensor<int32_t>&)outHStart, -curHIndex - padH, maskT);
+}
+
+template <typename T>
+__aicore__ inline void GenInitial3DIndices(
+    MicroAPI::RegTensor<T>& indexReg, int64_t colGenRate, int64_t rowGenRate, int64_t colNum, int64_t fullBatchColNum,
+    int64_t cOutputActual, int64_t cOutputAligned)
+{
+    AscendC::MicroAPI::Arange(indexReg, 0);
+    AscendC::MicroAPI::RegTensor<T> segmentScalarReg;
+    AscendC::MicroAPI::RegTensor<T> segmentIncReg;
+    AscendC::MicroAPI::RegTensor<T> segmentScalarReg2;
+    AscendC::MicroAPI::RegTensor<T> segmentIncReg2;
+    AscendC::MicroAPI::RegTensor<T> constReg;
+    AscendC::MicroAPI::MaskReg preg = AscendC::MicroAPI::CreateMask<T, AscendC::MicroAPI::MaskPattern::ALL>();
+    AscendC::MicroAPI::Duplicate(constReg, T(fullBatchColNum * cOutputActual));
+
+    AscendC::MicroAPI::Div(segmentScalarReg, indexReg, constReg, preg);
+
+    AscendC::MicroAPI::Muls(segmentIncReg, segmentScalarReg, T(fullBatchColNum * cOutputActual), preg);
+    AscendC::MicroAPI::Sub(segmentIncReg, indexReg, segmentIncReg, preg);
+
+    AscendC::MicroAPI::Muls(segmentScalarReg, segmentScalarReg, T(rowGenRate * colNum * cOutputAligned), preg);
+
+    AscendC::MicroAPI::Duplicate(constReg, T(cOutputActual));
+    AscendC::MicroAPI::Div(segmentScalarReg2, segmentIncReg, constReg, preg);
+
+    AscendC::MicroAPI::Muls(segmentIncReg2, segmentScalarReg2, T(cOutputActual), preg);
+    AscendC::MicroAPI::Sub(segmentIncReg2, segmentIncReg, segmentIncReg2, preg);
+
+    AscendC::MicroAPI::Muls(segmentScalarReg2, segmentScalarReg2, T(colGenRate * cOutputAligned), preg);
+
+    AscendC::MicroAPI::Add(indexReg, segmentIncReg2, segmentScalarReg2, preg);
+    AscendC::MicroAPI::Add(indexReg, indexReg, segmentScalarReg, preg);
+}
+
+template <typename T>
+__aicore__ inline void Gen3DIndexOne(
+    MicroAPI::RegTensor<T>& indexReg, int64_t rowGenRate, int64_t colNum, int64_t cOutputActual, int64_t cOutputAligned)
+{
+    AscendC::MicroAPI::Arange(indexReg, 0);
+    AscendC::MicroAPI::RegTensor<T> segmentScalarReg;
+    AscendC::MicroAPI::RegTensor<T> segmentIncReg;
+    AscendC::MicroAPI::RegTensor<T> constReg;
+    AscendC::MicroAPI::MaskReg preg = AscendC::MicroAPI::CreateMask<T, AscendC::MicroAPI::MaskPattern::ALL>();
+    AscendC::MicroAPI::Duplicate(constReg, T(cOutputActual));
+
+    AscendC::MicroAPI::Div(segmentScalarReg, indexReg, constReg, preg);
+
+    AscendC::MicroAPI::Muls(segmentIncReg, segmentScalarReg, T(cOutputActual), preg);
+    AscendC::MicroAPI::Sub(segmentIncReg, indexReg, segmentIncReg, preg);
+
+    AscendC::MicroAPI::Muls(segmentScalarReg, segmentScalarReg, T(rowGenRate * colNum * cOutputAligned), preg);
+    AscendC::MicroAPI::Add(indexReg, segmentScalarReg, segmentIncReg, preg);
 }
 
 template <typename T1, typename T3, const uint32_t HAS_DIVISOR, const uint32_t IS_CHECK_RANGE, const uint32_t COUNT_PAD>
