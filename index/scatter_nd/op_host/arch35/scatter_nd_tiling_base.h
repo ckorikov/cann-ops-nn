@@ -53,69 +53,6 @@ struct CalcShapeInfo {
   gert::Shape out_shape;
 };
 
-struct ScatterNdTilingParams {
-  int64_t updates_last_num;
-  int64_t var_num;
-  int64_t var_loop_num;
-  int64_t var_last_num;
-  int64_t var_each_core_burst_len;
-  int64_t var_last_core_set_zero_loop_num;
-  int64_t var_last_core_set_zero_last_num;
-  int64_t indices_each_core_data;
-  int64_t indices_last_core_data;
-  int64_t each_core_indices_loop_num;
-  int64_t each_core_indices_last_num;
-  int64_t last_core_indices_loop_num;
-  int64_t last_core_indices_last_num;
-  int64_t tiling_core_num;
-  int64_t var_last_core_burst_len;
-  int64_t max_indice;
-  int64_t var_each_core_data;
-  int64_t tiling_mode;
-  int64_t indice_step;
-  int64_t core_num;
-  int64_t updates_data_num;
-  int64_t indices_loop_num;
-  int64_t indices_last_num;
-  int64_t updates_num;
-  int64_t updates_loop_num;
-  int64_t indices_last_dim;
-  int64_t var_offset[7] = {0, 0, 0, 0, 0, 0, 0};
-  int64_t var_each_core_set_zero_loop_num;
-  int64_t var_each_core_set_zero_last_num;
-
-  void Init() {
-    var_each_core_data = 0;
-    indices_last_dim = 0;
-    var_each_core_set_zero_loop_num = 0;
-    var_each_core_set_zero_last_num = 0;
-    var_last_core_set_zero_loop_num = 0;
-    var_last_core_set_zero_last_num = 0;
-    indices_each_core_data = 0;
-    indices_last_core_data = 0;
-    each_core_indices_loop_num = 0;
-    each_core_indices_last_num = 0;
-    last_core_indices_loop_num = 0;
-    last_core_indices_last_num = 0;
-    tiling_core_num = 0;
-    tiling_mode = TILING_MODE_1;
-    indice_step = 0;
-    core_num = 0;
-    updates_data_num = 0;
-    indices_loop_num = 0;
-    indices_last_num = 0;
-    updates_num = 0;
-    updates_loop_num = 0;
-    updates_last_num = 0;
-    var_num = 0;
-    var_loop_num = 0;
-    var_last_num = 0;
-    var_each_core_burst_len = 0;
-    var_last_core_burst_len = 0;
-    max_indice = 0;
-  }
-};
-
 // div 0 check
 constexpr int64_t ZERO = 0;
 

@@ -20,54 +20,8 @@
 namespace optiling {
 static constexpr size_t SC_IN_INDICES_IDX = 0;
 static constexpr size_t SC_IN_X_IDX = 1;
-static constexpr size_t SC_IN_SHAPE_IDX = 2;
 static constexpr size_t SC_OUT_Y_IDX = 0;
 
-static const int64_t OUT_SPECIAL_DIM_0 = 640000;
-static const int64_t OUT_SPECIAL_DIM_1 = 1;
-static const int64_t OUT_SPECIAL_DIM_2 = 80;
-static const int64_t OUT_SPECIAL_DIM_3 = 300000;
-static const int64_t OUT_SPECIAL_DIM_4 = 256;
-static const int64_t OUT_SPECIAL_DIM_5 = 279424;
-
-// 32b aligned, ub can store all updates, not atomic
-static const int64_t TILING_MODE_8 = 8;
-// 32b aligned, ub can't store all var and updates, not atomic
-static const int64_t TILING_MODE_9 = 9;
-// update_data_num is less than 1 block, ub can store all var and updates, not atomic
-static const int64_t TILING_MODE_10 = 10;
-// update_data_num is less than 1 block, ub can store all var, not atomic
-static const int64_t TILING_MODE_11 = 11;
-// update_data_num is less than 1 block, ub can store all updates, not atomic
-static const int64_t TILING_MODE_12 = 12;
-// update_data_num is less than 1 block, ub can't store all var and updates, not atomic
-static const int64_t TILING_MODE_13 = 13;
-// update_data_num is more than 1 block, not atomic, and less than updateubnum
-static const int64_t TILING_MODE_14 = 14;
-// update_data_num is more than 1 block, not atomic, and more than updateubnum
-static const int64_t TILING_MODE_15 = 15;
-// high perf branch, update_data_num is less than 1 block
-static const int64_t TILING_MODE_16 = 16;
-// high perf branch, update_data_num is 32b aligned
-static const int64_t TILING_MODE_17 = 17;
-
-struct CalParams {
-  int64_t indices_back;
-
-  int64_t core_num;
-  int64_t ub_size;
-  int64_t update_size;
-  int64_t indices_size;
-  int64_t support_atomic;
-  int64_t need_cast;
-
-  int64_t var_num;
-  int64_t indices_num;
-  int64_t updates_num;
-  int64_t update_data_num;
-  int64_t max_indice;
-  int64_t updates_data_each_block;
-};
 
 static bool CheckScatterNdTensorShape(const gert::TilingContext* context, const CalcShapeInfo& calc_shape_info,
                                       const int64_t indices_last_dim) {
