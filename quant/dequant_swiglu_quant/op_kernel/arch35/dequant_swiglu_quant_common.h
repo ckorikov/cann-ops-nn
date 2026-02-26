@@ -184,6 +184,7 @@ __aicore__ inline void Int32Dequant(__ubuf__ TXtype* xPtr, __ubuf__ float* dstPt
         AscendC::MicroAPI::Add(vreg0, vreg0, vreg16, mask);
       }
     }
+    // test
     // x:int32->float32
     AscendC::MicroAPI::Cast<float, TXtype, CAST_INT32_TO_FP32>(vreg1, vreg0, mask);
     // x * weight

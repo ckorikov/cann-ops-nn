@@ -66,7 +66,7 @@ TEST_F(dequant_swiglu_quant_test, test_dequant_swiglu_quant_1)
     uint8_t *scale = (uint8_t *)AscendC::GmAlloc(inDimx * 1 * sizeof(int32_t));
 
     uint64_t tilingKey = 0;
-    uint32_t blockDim = 36;
+    uint32_t blockDim = 24;
     size_t workspaceFileSize = 32;
     size_t tilingDataSize = sizeof(DequantSwigluQuantBaseTilingData);
     uint8_t *workspace = (uint8_t *)AscendC::GmAlloc(workspaceFileSize);
