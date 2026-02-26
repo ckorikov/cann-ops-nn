@@ -37,7 +37,10 @@
 #else
 #include "kernel_operator.h"
 #endif
-
+#if defined(ORIG_DTYPE_X1) && defined(ORIG_DTYPE_X2) && defined(DT_INT4) && \
+ORIG_DTYPE_X1 == DT_INT4 && ORIG_DTYPE_X2 == DT_INT4
+#include "arch35/qbmm_int4_to_int8_preprocess_cmct.h"
+#endif
 #ifdef __CCE_KT_TEST__
 #define UT_STATIC static
 #else
@@ -95,6 +98,12 @@ using namespace matmul;
         FORMAT_X2 == FORMAT_ND
 #else
 #define CUBE_TEMPLATE_ND false
+#endif
+
+#if defined(ORIG_DTYPE_X1) && defined(ORIG_DTYPE_X2) && defined(DT_INT4)
+#define CUBE_TEMPLATE_INT4  (ORIG_DTYPE_X1 == DT_INT4 && ORIG_DTYPE_X2 == DT_INT4)
+#else
+#define CUBE_TEMPLATE_INT4 false
 #endif
 
 #if defined(FORMAT_X1) && FORMAT_X1 == FORMAT_FRACTAL_NZ
@@ -174,6 +183,16 @@ UT_STATIC __global__ __aicore__ void quant_batch_matmul_v3(
 
     REGISTER_TILING_DEFAULT(DequantBmm::QuantBatchMatmulV3TilingDataParams);
 
+    if constexpr (A4W4) {
+        GM_ADDR x1_out, GM_ADDR x2_out;
+        Int4ToInt8Op op;
+        op.Init(x1, x2, x1_out, x2_out, x1_len, x2_len, workspace, pipe);
+        op.process();
+        SyncAll();
+        x1=x1_out;
+        x2=x2_out;
+        pipe.reset();
+    }
 #if (ORIG_DTYPE_SCALE == DT_FLOAT || ORIG_DTYPE_SCALE == DT_BF16)
     if constexpr (TPL_BIASMODE == TPL_EXCLUDE_FROM_TEMPLATE) {         // Bias Mode = 0;
         if constexpr (TPL_KERNELTYPE == TPL_VEC_EPILOGUE_WITH_MMAPI) { // Kernel Type = 2;
