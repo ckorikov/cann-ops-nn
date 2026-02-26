@@ -391,8 +391,18 @@ static ge::graphStatus SetMatmulDimensions(
 static ge::graphStatus GetShape(const gert::TilingContext &context, MatmulV3Args &args)
 {
     // get transpose
-    args.isATrans = *context.GetAttrs()->GetAttrPointer<bool>(0);
-    args.isBTrans = *context.GetAttrs()->GetAttrPointer<bool>(1);
+    if (strcmp(context.GetNodeType(), "GemmV3") == 0) {
+        OP_LOGI(args.opName, "=== is GemmV3 === \n");
+        args.isATrans = *context.GetAttrs()->GetAttrPointer<bool>(2);
+        args.isBTrans = *context.GetAttrs()->GetAttrPointer<bool>(3);
+    } else {
+        OP_LOGI(args.opName, "=== non GemmV3 === \n");
+        args.isATrans = *context.GetAttrs()->GetAttrPointer<bool>(0);
+        args.isBTrans = *context.GetAttrs()->GetAttrPointer<bool>(1);
+    }
+    
+    OP_LOGI(args.opName, "=== args.isATrans === : %d\n", args.isATrans);
+    OP_LOGI(args.opName, "=== args.isBTrans === : %d\n", args.isBTrans);
 
     // get (m, k, n)
     int64_t mkDims[TWO_BATCH_DIM];
