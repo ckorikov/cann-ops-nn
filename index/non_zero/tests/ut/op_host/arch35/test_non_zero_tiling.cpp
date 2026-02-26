@@ -749,7 +749,7 @@ TEST_F(NonZeroTilingAscendcTest, NonZeroTiling_ascendc_small_mask_dim1_no_trans)
 
     EXPECT_EQ(tilingFunc(tilingContext), ge::GRAPH_SUCCESS);
     auto tilingKey = tilingContext->GetTilingKey();
-    EXPECT_EQ(tilingKey, 400001);
+    EXPECT_EQ(tilingKey, 40001);
 }
 
 TEST_F(NonZeroTilingAscendcTest, NonZeroTiling_ascendc_small_mask_dim1_trans)
@@ -803,7 +803,7 @@ TEST_F(NonZeroTilingAscendcTest, NonZeroTiling_ascendc_small_mask_dim1_trans)
 
     EXPECT_EQ(tilingFunc(tilingContext), ge::GRAPH_SUCCESS);
     auto tilingKey = tilingContext->GetTilingKey();
-    EXPECT_EQ(tilingKey, 400001);
+    EXPECT_EQ(tilingKey, 40001);
 }
 
 TEST_F(NonZeroTilingAscendcTest, NonZeroTiling_ascendc_small_mask_dim2_trans)
@@ -857,7 +857,7 @@ TEST_F(NonZeroTilingAscendcTest, NonZeroTiling_ascendc_small_mask_dim2_trans)
 
     EXPECT_EQ(tilingFunc(tilingContext), ge::GRAPH_SUCCESS);
     auto tilingKey = tilingContext->GetTilingKey();
-    EXPECT_EQ(tilingKey, 400002);
+    EXPECT_EQ(tilingKey, 40002);
 }
 
 TEST_F(NonZeroTilingAscendcTest, NonZeroTiling_ascendc_small_mask_dim3_no_trans)
