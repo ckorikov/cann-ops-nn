@@ -869,7 +869,7 @@ protected:
                     this->offsetWorkspaceC_ = block_idx * this->streamkWorkspaceSize_;
                     while (this->dw_.Iterate()) {
                         this->dw_.GetTensorC(this->workspaceGm_[this->offsetWorkspaceC_], enAtomic, false);
-                        enAtomic = 1U;
+                        // enAtomic = 1U;
                     }
                     this->dw_.ctx.isFirstIter_ = true;
 #else
